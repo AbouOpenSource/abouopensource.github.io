@@ -117,5 +117,7 @@ initMosaic()
 
 // Use the local simulator when previewing the two sites together.
 if (location.origin === "http://127.0.0.1:4174") {
-  document.querySelector('[data-kind="engine"] .project-name')?.setAttribute("href", "http://127.0.0.1:5173/engine-sim/")
+  const simulator = "http://127.0.0.1:5173/engine-sim/"
+  document.querySelector('.course[data-title="EngineSim"]').href = simulator
+  document.querySelector('[data-kind="engine"] .project-name').href = simulator + "#simulateur"
 }
