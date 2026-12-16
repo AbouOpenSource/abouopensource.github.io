@@ -209,7 +209,7 @@ figure svg{font-size:18px}
 
 figure .timeline{width:100%;font-size:16px}
 
-.ref{display:block;margin:0 0 18px;font-size:12px;letter-spacing:.03em}
+
 .profiles h4{font:600 16px Manrope,Arial,sans-serif;margin:22px 0 10px}
 .profiles small{display:block;margin-top:6px}
 .bar{display:grid;grid-template-columns:36px 1fr 102px;align-items:center;gap:8px;font:13px/1.9 Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -221,7 +221,7 @@ figure .timeline{width:100%;font-size:16px}
 .key span{margin-left:18px}
 .stats strong{overflow-wrap:anywhere}
 @media print{.profiles{break-inside:auto}.profiles h4{break-after:avoid}.scroll{overflow:visible}tr{break-inside:avoid}.bar,.key{print-color-adjust:exact}}
-.lesson .plan li{margin:.55em 0}.lesson .plan a:hover{text-decoration:underline}.ref{color:#44615a}h2:has(+.ref){margin-bottom:6px}sup{font-size:.73em}
+.lesson .plan li{margin:.55em 0}.lesson .plan a:hover{text-decoration:underline}sup{font-size:.73em}
 
 /* Fractions dans le texte, les tableaux et les équations isolées. */
 math:not([display="block"]){math-style:normal;margin-inline:.12em}

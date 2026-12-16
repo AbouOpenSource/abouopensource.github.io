@@ -36,11 +36,10 @@
 <p>La boulangerie prévoit un achat dans un an et un autre dans trois ans. La banque propose un taux différent pour chaque durée.</p>
 <p>La courbe des taux montre les taux observés le même jour pour plusieurs durées. On l’appelle aussi « structure par terme ». Pour comparer les taux, garde la même devise, des risques de crédit proches et des règles de calcul comparables.</p>
 <h2 id="methode-1">Choisir un taux de référence</h2>
-<small class="ref">Support 6 · p. 2–10</small>
-<p>Un billet de trésorerie doit rembourser 100 000 € dans 185 jours. Cherche un BTF de durée voisine ou un taux Euribor comparable. Pour une obligation d’entreprise à dix ans, le support utilise une OAT de durée voisine ou le TEC 10.</p>
+<p>Un billet de trésorerie doit rembourser 100 000 € dans 185 jours. Cherche un BTF de durée voisine ou un taux Euribor comparable. Pour une obligation d’entreprise à dix ans, on utilise une OAT de durée voisine ou le TEC 10.</p>
 <p>Si le BTF rapporte 3 % et que la prime de l’entreprise vaut 0,60 point, le taux retenu est de 3,60 %. En base 360, le prix du billet est de <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>100 000</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mn>0,036</mn><mo>×</mo><mfrac><mrow><mn>185</mn></mrow><mrow><mn>360</mn></mrow></mfrac><mo>)</mo></mrow></mrow></mfrac></math> ≈ 98 183,60 €. Une autre référence peut donner une autre prime. Garde toujours la référence associée à la prime.</p>
 <h3>Lire une courbe à une date précise</h3>
-<p>Le tableau reprend les observations de l’Euribor du 13 novembre 2023 dans le support. Tous les taux sont observés le même jour.</p>
+<p>Le tableau reprend les observations de l’Euribor du 13 novembre 2023. Tous les taux sont observés le même jour.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Durée</th><th scope="col">1 semaine</th><th scope="col">1 mois</th><th scope="col">3 mois</th><th scope="col">6 mois</th><th scope="col">12 mois</th></tr></thead>
 <tbody><tr><td>Euribor</td><td>3,875 %</td><td>3,819 %</td><td>4,002 %</td><td>4,085 %</td><td>4,040 %</td></tr>
 </tbody></table></div>
@@ -56,7 +55,6 @@
 <p>À court terme, commence par calculer le facteur d’actualisation. À 3,60 % simple sur 90 jours en base 360, D = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1,009</mn></mrow></mfrac></math>.</p>
 <p>En base 365 fixe, le même placement affiche un taux simple de 3,60 % × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>365</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math> = 3,65 %. Son taux annuel composé en base 365 vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mn>1,009</mn></mrow><mrow><mfrac><mrow><mn>365</mn></mrow><mrow><mn>90</mn></mrow></mfrac></mrow></msup><mo>−</mo><mn>1</mn></math>.</p>
 <h2 id="methode-2">Construire la courbe à partir de paiements uniques</h2>
-<small class="ref">Support 6 · p. 11–16</small>
 <p>Un titre zéro coupon coûte P et verse F une seule fois dans n années. Le facteur d’actualisation vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>P</mi></mrow><mrow><mi>F</mi></mrow></mfrac></math>. Pour obtenir le taux annuel composé, calcule <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mi>P</mi></mrow></mfrac><mo>)</mo></mrow><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></msup></math> − 1.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Durée</th><th scope="col">Prix</th><th scope="col">Paiement final</th><th scope="col">Taux zéro</th></tr></thead>
 <tbody><tr><td>1 an</td><td>100 €</td><td>103 €</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>103</mn></mrow><mrow><mn>100</mn></mrow></mfrac></math> − 1 = 3 %</td></tr>
@@ -74,7 +72,6 @@
 <p>La première donne 4 D₁ + 104 D₂ = 98. La seconde donne 9 D₁ + 109 D₂ = 107,30. Soustrais la première équation de la seconde. Il reste 5 D₁ + 5 D₂ = 9,30. Donc D₁ + D₂ = 1,86.</p>
 <p>La première équation devient 4 × 1,86 + 100 D₂ = 98. On obtient D₂ = 0,9056, puis D₁ = 0,9544. Les taux zéro valent donc <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>0,9544</mn></mrow></mfrac></math> − 1 ≈ 4,78 % et <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><msqrt><mn>0,9056</mn></msqrt></mrow></mfrac></math> − 1 ≈ 5,08 %.</p>
 <h2 id="methode-4">Quand les titres ne valent pas le pair</h2>
-<small class="ref">Support 6 · p. 17–24</small>
 <p>Commence par ranger les paiements de trois titres par date. Les prix sont ceux observés aujourd’hui. Les trois titres ont le même risque et les mêmes règles de règlement.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Titre</th><th scope="col">Prix</th><th scope="col">An 1</th><th scope="col">An 2</th><th scope="col">An 3</th></tr></thead>
 <tbody><tr><td>A</td><td>100 €</td><td>106 €</td><td>—</td><td>—</td></tr>
@@ -94,7 +91,6 @@
 <div class="eq"><div><small>Facteur de la dernière échéance</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>n</mi></mrow></msub><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mrow><mi>D</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>+</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>n</mi></mrow></msub></mrow></mfrac></math></div><div><small>Taux au pair</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>c</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msub></mrow><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mi>D</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac></math></div></div>
 <p>En pratique, les prix d’achat et de vente diffèrent. Il manque aussi des prix pour certaines dates. On estime alors les valeurs manquantes entre deux points connus. C’est l’interpolation. On peut, par exemple, interpoler les logarithmes des facteurs.</p>
 <h2 id="methode-5">Combiner un taux monétaire et des taux au pair</h2>
-<small class="ref">Support 6 · p. 25–30</small>
 <p>L’Euribor à un an vaut 5 % en Exact/360. L’année compte 365 jours. Le facteur de croissance est 1 + 0,05 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>365</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math>. Le taux zéro à un an vaut donc environ 5,07 %. Il faut convertir cette première cotation avant de poursuivre.</p>
 <p>Les taux au pair à deux et trois ans sont de 5,50 % et 6 %. Pour un nominal de 1 €, la deuxième obligation vaut 0,055 D₁ + 1,055 D₂ = 1. La troisième vaut 0,06 D₁ + 0,06 D₂ + 1,06 D₃ = 1.</p>
 <p>On obtient un taux zéro d’environ 5,51 % à deux ans et 6,04 % à trois ans. Le calcul suppose ici que les titres valent le pair et viennent de verser un coupon. Un rendement observé sur une obligation décotée ne se substitue pas directement à son taux facial.</p>
@@ -106,7 +102,6 @@
 <p>Ce raisonnement suppose que tu peux prêter et emprunter aux mêmes conditions. Si deux suites de paiements identiques avaient des prix différents, un arbitrage serait possible.</p>
 <figure id="curve"></figure>
 <h2 id="methode-6">Emprunter trois mois dans neuf mois</h2>
-<small class="ref">Support 6 · p. 31–37</small>
 <p>Une entreprise aura besoin de 100 000 € dans neuf mois. Elle remboursera trois mois plus tard. Elle peut attendre et subir le taux du moment. Elle peut aussi placer ses propres fonds aujourd’hui. Dans ce cas, elle immobilise sa trésorerie.</p>
 <p>Pour fixer le coût sans mise initiale, elle emprunte sur douze mois et place le montant reçu sur neuf mois. Le taux à neuf mois est de 3,40 %. Celui à douze mois est de 3,50 %. Les durées valent ici <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>9</mn></mrow><mrow><mn>12</mn></mrow></mfrac></math> et <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>12</mn></mrow><mrow><mn>12</mn></mrow></mfrac></math>.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Opération</th><th scope="col">Aujourd’hui</th><th scope="col">Mois 9</th><th scope="col">Mois 12</th></tr></thead>
@@ -123,8 +118,7 @@
 <p>Le taux à terme, ou « forward », dépend des prix du jour et des primes de risque. Dans un an, le taux du marché pourra être différent. Si tu attends pour replacer ton argent, tu risques d’obtenir un taux plus bas. C’est le risque de réinvestissement.</p>
 <p>Si les taux futurs dépassent les taux à terme, renouveler ses placements peut rapporter davantage. S’ils sont plus bas, le placement long au taux fixé dès le départ peut être plus avantageux.</p>
 <h2 id="methode-x">Construire toute une courbe à terme</h2>
-<small class="ref">Support 6 · p. 38–49</small>
-<p>Dans la notation du support, f(T,n) indique un départ dans T années et une durée de n années. Ainsi f(1,3) couvre les années 2, 3 et 4. Le remboursement a lieu à la fin de l’année 4.</p>
+<p>Ici, f(T,n) indique un départ dans T années et une durée de n années. Ainsi f(1,3) couvre les années 2, 3 et 4. Le remboursement a lieu à la fin de l’année 4.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Durée depuis aujourd’hui</th><th scope="col">1 an</th><th scope="col">2 ans</th><th scope="col">3 ans</th><th scope="col">4 ans</th></tr></thead>
 <tbody><tr><td>Taux zéro</td><td>5,00 %</td><td>5,60 %</td><td>6,00 %</td><td>6,20 %</td></tr>
 </tbody></table></div>
@@ -156,7 +150,7 @@
 <a href="taux-flottant.html"><small>Cours suivant →</small>Les obligations à taux flottant</a>
 </div>
 <footer>
-<p>D’après le support du Cnam <strong>structure-par-terme.pdf</strong> de Bertrand Djembissi. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<p>Inspiré du cours GFN133 de Bertrand Djembissi au Cnam.</p>
 <a href="#haut">↑ Retour au début</a>
 </footer>
 </main>

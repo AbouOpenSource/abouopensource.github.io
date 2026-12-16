@@ -43,7 +43,6 @@
 <figure id="van"></figure>
 <p>Le four rapporte donc 22,68 € de plus que ce qu’exige un rendement de 5 %. Si le prix tient exactement compte du rendement exigé et du risque, la VAN vaut zéro. Le placement peut quand même rapporter des intérêts.</p>
 <h2 id="methode-2">Gagner 20 € et avoir une VAN négative</h2>
-<small class="ref">Support 3 · p. 1–16</small>
 <p>Un équipement coûte 100 €. Il rapporte 30 € par an pendant quatre ans. Au total, on reçoit 120 €. La différence de 20 € ignore les dates. À 10 %, les mêmes recettes valent beaucoup moins aujourd’hui.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Année</th><th scope="col">Flux</th><th scope="col">Calcul</th><th scope="col">Valeur actuelle</th></tr></thead>
 <tbody><tr><td>0</td><td>−100 €</td><td>−100</td><td>−100,00 €</td></tr>
@@ -61,7 +60,6 @@
 <p>Les deux versements de 550 € ont une valeur actuelle (VA) de 1 022,68 €. Si chaque versement arrive une période plus tôt, multiplie cette valeur par 1+r. S’il arrive une période plus tard, divise-la par 1+r.</p>
 <p>Dans un tableur en français, saisis le taux en B1 et la dépense initiale en B2 avec un signe moins. Inscris les deux recettes en C2 et D2. Tape =B2+VAN(B1;C2:D2). La fonction VAN suppose que la première recette arrive dans une période.</p>
 <h2 id="methode-3">Quatre chemins vers le même résultat</h2>
-<small class="ref">Support 3 · p. 7–14</small>
 <p>Pour le même équipement, tu peux actualiser séparément les quatre recettes, comme dans le tableau. Tu peux aussi les regrouper en partant de la dernière année.</p>
 <p>À la fin de l’année 3, les deux derniers versements valent ensemble 30 + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><mn>1,10</mn></mrow></mfrac></math> = 57,27 €. En année 2, on obtient 30 + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>57,27</mn></mrow><mrow><mn>1,10</mn></mrow></mfrac></math> ≈ 82,07 €. En année 1, on trouve 104,61 €. En revenant à aujourd’hui, on retrouve 95,10 € avant la dépense.</p>
 <p>La troisième méthode utilise la suite géométrique. Pose q = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow></mrow></mfrac></math>. La somme des facteurs est S = q + q² + … + qⁿ. Soustrais qS de S. Les termes communs disparaissent. Il reste S(1 − q) = q − qⁿ⁺¹. On retrouve S = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>[</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mo>−</mo><mi>n</mi></mrow></msup><mo>]</mo></mrow></mrow><mrow><mi>r</mi></mrow></mfrac></math> pour r différent de zéro.</p>
@@ -79,7 +77,6 @@
 <p>Un projet coûte 100 € et rapporte 110 € dans un an. Son TRI est de 10 %. Si la banque prête les 100 € à 6 %, elle récupère 106 €. Il reste 4 € à l’entrepreneur. À 10 %, la banque récupère les 110 €. Le taux négocié détermine donc le partage du gain.</p>
 <p>Dans cet exemple, 10 % est le taux maximal que les recettes permettent de payer. Si la banque exige davantage, le projet seul ne suffit plus à la rembourser.</p>
 <h2 id="methode-4">Lire la VAN comme une fonction du taux</h2>
-<small class="ref">Support 3 · p. 15–31</small>
 <p>Après une dépense initiale, si toutes les recettes sont positives, la VAN diminue quand le taux augmente. Le TRI est le point où la courbe coupe la ligne zéro. Pour un financement dont tous les signes sont inversés, la courbe monte. Le même taux annule les deux VAN.</p>
 <figure id="threshold"></figure>
 <h3>Approcher le TRI par interpolation</h3>
@@ -98,7 +95,6 @@
 <p>Après chaque paiement, tu peux vérifier le capital restant dû. Actualise les versements restants au taux du contrat, puis additionne-les.</p>
 <p>Si tu paies chaque mois, utilise le taux mensuel et compte en mois. Si tu paies tous les six mois, utilise le taux semestriel. Pour un taux annuel effectif de 6 %, il vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><mn>1,06</mn></msqrt><mo>−</mo><mn>1</mn></math>.</p>
 <h2 id="methode-5">Contrôler chaque ligne de l’échéancier</h2>
-<small class="ref">Support 3 · p. 32–41</small>
 <p>Un emprunt indivis est accordé par un seul prêteur. Une émission obligataire répartit au contraire la dette entre plusieurs titres. Pour vérifier un prêt, commence par le solde avant paiement. Calcule les intérêts, puis retire-les du versement. Tu obtiens la part de capital remboursée.</p>
 <p>Pour un capital initial B₀ et n échéances, l’amortissement constant vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><msub><mi>B</mi><mrow><mn>0</mn></mrow></msub></mrow><mrow><mi>n</mi></mrow></mfrac></math> à chaque date. Avec une annuité constante A, les intérêts diminuent. Le capital remboursé augmente. Il passe de M à M × (1 + r) à l’échéance suivante, car le paiement reste identique.</p>
 <p>Le solde après k paiements constants vaut A × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>[</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mo>−</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo></mrow></mrow></msup><mo>]</mo></mrow></mrow><mrow><mi>r</mi></mrow></mfrac></math>. Si r vaut zéro, multiplie simplement A par le nombre de paiements restants. À la fin, la somme des amortissements doit égaler le montant emprunté.</p>
@@ -110,10 +106,9 @@
 <p>La méthode proportionnelle multiplie le taux mensuel par 12. On retrouve 10 %. Cet exemple illustre le taux effectif global (TEG).</p>
 <p>La méthode composée tient compte des intérêts sur les intérêts. On obtient environ 10,47 %. Cet exemple illustre le taux annuel effectif global (TAEG). Pour un contrat réel, le calcul réglementaire dépend des frais et des dates de paiement.</p>
 <h2 id="partie-6">Quel est l’effet des frais sur un prêt de cinq ans ?</h2>
-<p>Reprenons le prêt du support. La banque prête 100 000 €. Le taux est de 5 % par semestre. Il y a dix versements d’environ 12 950 €. Sans frais, le taux annuel effectif vaut 1,05² − 1 = 10,25 %.</p>
+<p>La banque prête 100 000 €. Le taux est de 5 % par semestre. Il y a dix versements d’environ 12 950 €. Sans frais, le taux annuel effectif vaut 1,05² − 1 = 10,25 %.</p>
 <p>La banque retient maintenant 4 683,52 € au départ. Tu reçois 95 316,48 €. Les dix versements restent identiques. Le TRI des sommes réellement échangées passe à environ 6 % par semestre. Le coût annuel atteint donc environ 12,36 %.</p>
 <h2 id="methode-x">Reconstituer les dix semestres</h2>
-<small class="ref">Support 3 · p. 42–48</small>
 <p>Le tableau ci-dessous part du taux contractuel de 5 % par semestre. Le versement exact vaut 100 000 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>0,05</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mn>1,05</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mo>)</mo></mrow></mrow></mfrac></math>. Les valeurs du tableau sont arrondies après chaque calcul pour l’affichage.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Semestre</th><th scope="col">Dette au départ (€)</th><th scope="col">Intérêts (€)</th><th scope="col">Capital remboursé (€)</th><th scope="col">Versement (€)</th><th scope="col">Dette à la fin (€)</th></tr></thead>
 <tbody><tr><td>1</td><td>100 000,00</td><td>5 000,00</td><td>7 950,46</td><td>12 950,46</td><td>92 049,54</td></tr>
@@ -150,7 +145,7 @@
 <a href="marche-monetaire.html"><small>Cours suivant →</small>Le marché monétaire</a>
 </div>
 <footer>
-<p>D’après le support du Cnam <strong>Mathfi-133_PART2.pdf</strong> de Bertrand Djembissi. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<p>Inspiré du cours GFN133 de Bertrand Djembissi au Cnam.</p>
 <a href="#haut">↑ Retour au début</a>
 </footer>
 </main>
