@@ -122,7 +122,7 @@
 <p>Si l’émission comporte 100 obligations de 1 000 €, rembourser 20 titres chaque année réduit aussi la dette de 20 000 €. Les titulaires des titres remboursés récupèrent tout. Les autres continuent de toucher leurs coupons.</p>
 <h3>Qui peut modifier les paiements ?</h3>
 <p>Une clause de rachat peut permettre à l’émetteur de rembourser avant la date prévue. Une clause de revente peut donner ce choix au porteur. Pour évaluer le titre, vérifie qui décide, à quelle date et à quel prix.</p>
-<p>L’indexation peut porter sur le remboursement, sur le coupon ou sur les deux. Un contrat peut suivre les prix à la consommation, un panier d’actions ou le prix de l’électricité. Avec un indice initial de 120 et un indice final de 126, le coefficient est de 126 / 120 = 1,05. Un capital de 1 000 € intégralement indexé devient 1 050 €.</p>
+<p>L’indexation peut porter sur le remboursement, sur le coupon ou sur les deux. Un contrat peut suivre les prix à la consommation, un panier d’actions ou le prix de l’électricité. Avec un indice initial de 120 et un indice final de 126, le coefficient est de <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>126</mn></mrow><mrow><mn>120</mn></mrow></mfrac></math> = 1,05. Un capital de 1 000 € intégralement indexé devient 1 050 €.</p>
 
 <h2 id="partie-4">Du coupon au rendement actuariel</h2>
 <p>Le contrat fixe le coupon. Le rendement dépend aussi du prix que tu paies. Quel taux donne aux paiements promis une valeur actuelle égale à ce prix ? C’est le rendement actuariel y, autrement dit le TRI de l’obligation.</p>
@@ -131,7 +131,7 @@
 <p>Pourquoi Lina paie-t-elle 972,77 € ? Le marché demande un rendement de 5 %. À ce taux, les trois paiements valent aujourd’hui 38,10 €, 36,28 € et 898,39 €. Leur somme donne 972,77 €.</p>
 <p>Si le rendement demandé tombe à 4 %, le titre vaut 1 000 €. À 3 %, il vaut 1 028,29 €. Plus le rendement demandé baisse, plus le prix monte. À 0 %, additionne simplement les paiements.</p>
 <figure id="bond"></figure>
-<p>Divise le coupon annuel par le prix payé. Tu obtiens le rendement courant, soit 40 / 972,77 ≈ 4,11 %. Il ne tient pas compte du gain au remboursement.</p>
+<p>Divise le coupon annuel par le prix payé. Tu obtiens le rendement courant, soit <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>40</mn></mrow><mrow><mn>972,77</mn></mrow></mfrac></math> ≈ 4,11 %. Il ne tient pas compte du gain au remboursement.</p>
 <p>Pour que le capital de Lina augmente de 5 % par an en moyenne, deux conditions doivent être remplies. L’entreprise doit payer les sommes prévues aux dates prévues. Lina doit aussi pouvoir réinvestir les coupons à 5 % jusqu’à la fin.</p>
 <h2 id="methode-5">Passer du prix au taux et revenir au prix</h2>
 <small class="ref">Support 5 · p. 42–47</small>
@@ -149,12 +149,12 @@
 <small class="ref">Support 5 · p. 46–49, 54–61</small>
 <p>Le 6 novembre 2017, Lina évalue une obligation qui verse 30 € chaque 6 août. Elle rembourse 1 000 € le 6 août 2028. Le dernier coupon date du 6 août 2017. Il s’est écoulé 92 jours sur 365.</p>
 <p>Le premier versement à venir est celui du 6 août 2018. Le dernier est celui du 6 août 2028. En comptant les deux dates, on trouve 2028 − 2018 + 1 = 11 paiements. Le dernier vaut 1 030 €.</p>
-<p>Au taux annuel de 2 %, la valeur juste après le dernier coupon serait de 30 × (1 − 1,02⁻¹¹) / 0,02 + 1 000 / 1,02¹¹. Pour arriver au 6 novembre, multiplie ce résultat par 1,02<sup>92/365</sup>.</p>
+<p>Au taux annuel de 2 %, la valeur juste après le dernier coupon serait de 30 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mn>1,02</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup><mo>)</mo></mrow></mrow><mrow><mn>0,02</mn></mrow></mfrac></math> + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1 000</mn></mrow><mrow><msup><mn>1,02</mn><mrow><mn>11</mn></mrow></msup></mrow></mfrac></math>. Pour arriver au 6 novembre, multiplie ce résultat par <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>1,02</mn><mrow><mfrac><mrow><mn>92</mn></mrow><mrow><mn>365</mn></mrow></mfrac></mrow></msup></math>.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Étape</th><th scope="col">Calcul</th><th scope="col">Résultat</th></tr></thead>
 <tbody><tr><td>Prix plein</td><td>Valeur des 11 paiements au 6 novembre</td><td>1 103,36 €</td></tr>
-<tr><td>Coupon couru</td><td>30 × 92/365</td><td>7,56 €</td></tr>
+<tr><td>Coupon couru</td><td>30 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>92</mn></mrow><mrow><mn>365</mn></mrow></mfrac></math></td><td>7,56 €</td></tr>
 <tr><td>Prix au pied</td><td>1 103,36 − 7,56</td><td>1 095,80 €</td></tr>
-<tr><td>Cours affiché</td><td>100 × prix au pied / 1 000</td><td>109,58 %</td></tr>
+<tr><td>Cours affiché</td><td>100 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mtext>prix au pied</mtext></mrow><mrow><mn>1 000</mn></mrow></mfrac></math></td><td>109,58 %</td></tr>
 </tbody></table></div>
 <p>Avec seulement dix paiements, on obtiendrait 1 095,28 € de prix plein. C’est le calcul illustré dans le support, ramené à un nominal de 1 000 €. Il correspond à une échéance en août 2027.</p>
 <h3>Lire une ligne de cotation</h3>
@@ -184,20 +184,20 @@
 <p>Le <a href="risque-de-taux.html">cours 9</a> reprend cette obligation pour calculer sa duration, sa sensibilité et sa convexité pas à pas.</p>
 <h2 id="partie-9">Revendre avant le terme</h2>
 <p>Lina achète une obligation à 980 €. Un an plus tard, elle reçoit 40 € et revend aussitôt son titre à 960 €. Elle perd 20 € à la revente. Avec le coupon, elle gagne donc 20 €, soit 2,04 % de sa mise.</p>
-<p>Pour plusieurs années, ajoute au prix de vente la valeur des coupons réinvestis jusqu’à cette date. Divise le total par le prix plein payé au départ. Pour obtenir le rendement annuel, élève le résultat à la puissance 1/n, puis retire 1. Ici, n est le nombre d’années de détention.</p>
+<p>Pour plusieurs années, ajoute au prix de vente la valeur des coupons réinvestis jusqu’à cette date. Divise le total par le prix plein payé au départ. Pour obtenir le rendement annuel, élève le résultat à la puissance <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac></math>, puis retire 1. Ici, n est le nombre d’années de détention.</p>
 <h2 id="exercices">À toi de jouer</h2>
 <small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Une obligation de 1 000 € de nominal cote 101,20. Le coupon annuel est de 60 €. Un quart de l’année s’est écoulé depuis le dernier coupon. Combien paies-tu ?</summary>
 <p>Le cours correspond à 1 012 €. Ajoute un quart de 60 €, soit 15 € de coupon couru. Tu paies 1 027 € avant frais.</p>
 </details>
 <details><summary>Une obligation zéro coupon de deux ans paie 100 €. Que se passe-t-il si le taux passe de 4 à 5 % aujourd’hui ?</summary>
-<p>Le prix passe de 100/1,04² = 92,46 € à 100/1,05² = 90,70 €. Tu recevras toujours 100 € si l’émetteur rembourse. Aujourd’hui, ces 100 € valent moins.</p>
+<p>Le prix passe de <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>100</mn></mrow><mrow><msup><mn>1,04</mn><mrow><mn>2</mn></mrow></msup></mrow></mfrac></math> = 92,46 € à <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>100</mn></mrow><mrow><msup><mn>1,05</mn><mrow><mn>2</mn></mrow></msup></mrow></mfrac></math> = 90,70 €. Tu recevras toujours 100 € si l’émetteur rembourse. Aujourd’hui, ces 100 € valent moins.</p>
 </details>
 
 <details><summary>Une obligation de nominal 500 € verse 4 % par an. Il reste neuf mois avant le coupon. Le prix plein est de 490 €. Quel est le cours au pied ?</summary>
-<p>Un quart de l’année est passé. Le coupon couru vaut 500 × 4 % × 1/4 = 5 €. Le prix au pied est de 485 €, soit 97 % du nominal.</p>
+<p>Un quart de l’année est passé. Le coupon couru vaut 500 × 4 % × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac></math> = 5 €. Le prix au pied est de 485 €, soit 97 % du nominal.</p>
 </details>
 <details><summary>Une obligation verse 30 € par an et rembourse 1 000 € dans deux ans. Le marché exige 3 %. Combien vaut-elle juste après le coupon ?</summary>
-<p>Le taux facial et le rendement sont égaux. Le prix est au pair. On le vérifie avec 30 / 1,03 + 1 030 / 1,03² = 1 000 €.</p>
+<p>Le taux facial et le rendement sont égaux. Le prix est au pair. On le vérifie avec <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><mn>1,03</mn></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1 030</mn></mrow><mrow><msup><mn>1,03</mn><mrow><mn>2</mn></mrow></msup></mrow></mfrac></math> = 1 000 €.</p>
 </details>
 </article>
 <div class="end">

@@ -36,7 +36,7 @@
 <p>Actualiser, c’est calculer ce que vaut aujourd’hui une somme que tu recevras plus tard.</p>
 <h2 id="partie-1">Combien valent les paiements futurs aujourd’hui ?</h2>
 <p>Combien vaut aujourd’hui 1 € que tu recevras dans t années ? Avec un taux annuel composé constant r, la réponse est <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>D</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mi>t</mi></mrow></msup></mrow></mfrac></math>. On appelle D(t) le facteur d’actualisation.</p>
-<p>Pour des intérêts simples, utilise D(t) = 1/(1+rt). En continu, utilise D(t) = exp(−rt). Actualise chaque paiement avant de les additionner.</p>
+<p>Pour des intérêts simples, utilise D(t) = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo>)</mo></mrow></mrow></mfrac></math>. En continu, utilise D(t) = exp(−rt). Actualise chaque paiement avant de les additionner.</p>
 <div class="eq"><div><small>Valeur actuelle des flux futurs</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>VA</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mi>F</mi></mrow><mrow><mi>t</mi></mrow></msub><mi>D</mi><mo>(</mo><mi>t</mi><mo>)</mo></math></div><div><small>Valeur actuelle nette</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>VAN</mi><mo>=</mo><msub><mrow><mi>F</mi></mrow><mrow><mn>0</mn></mrow></msub><mo>+</mo><mi>VA</mi></math></div></div>
 <p>Le signe Σ signifie « additionner ». Le four coûte 1 000 €. Il rapporte 550 € à la fin de chaque année pendant deux ans.</p>
 <p>À 5 %, les premiers 550 € valent aujourd’hui 523,81 €. Les 550 € de la deuxième année valent 498,87 €. Retire le prix du four pour obtenir la valeur actuelle nette (VAN). Ici, la VAN vaut −1 000 + 523,81 + 498,87 = 22,68 €.</p>
@@ -47,10 +47,10 @@
 <p>Un équipement coûte 100 €. Il rapporte 30 € par an pendant quatre ans. Au total, on reçoit 120 €. La différence de 20 € ignore les dates. À 10 %, les mêmes recettes valent beaucoup moins aujourd’hui.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Année</th><th scope="col">Flux</th><th scope="col">Calcul</th><th scope="col">Valeur actuelle</th></tr></thead>
 <tbody><tr><td>0</td><td>−100 €</td><td>−100</td><td>−100,00 €</td></tr>
-<tr><td>1</td><td>30 €</td><td>30 / 1,10</td><td>27,27 €</td></tr>
-<tr><td>2</td><td>30 €</td><td>30 / 1,10²</td><td>24,79 €</td></tr>
-<tr><td>3</td><td>30 €</td><td>30 / 1,10³</td><td>22,54 €</td></tr>
-<tr><td>4</td><td>30 €</td><td>30 / 1,10⁴</td><td>20,49 €</td></tr>
+<tr><td>1</td><td>30 €</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><mn>1,10</mn></mrow></mfrac></math></td><td>27,27 €</td></tr>
+<tr><td>2</td><td>30 €</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><msup><mn>1,10</mn><mrow><mn>2</mn></mrow></msup></mrow></mfrac></math></td><td>24,79 €</td></tr>
+<tr><td>3</td><td>30 €</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><msup><mn>1,10</mn><mrow><mn>3</mn></mrow></msup></mrow></mfrac></math></td><td>22,54 €</td></tr>
+<tr><td>4</td><td>30 €</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><msup><mn>1,10</mn><mrow><mn>4</mn></mrow></msup></mrow></mfrac></math></td><td>20,49 €</td></tr>
 </tbody></table></div>
 <p>En gardant les décimales jusqu’au bout, la valeur actuelle des recettes atteint 95,10 €. La VAN, aussi appelée valeur nette présente (VNP), vaut donc −4,90 €.</p>
 <p>Un prêt de 100 € à 10 % remboursé en quatre versements égaux exige environ 31,55 € par an. Les recettes ne couvrent que 30 €. Il manque 1,55 € chaque année. Actualiser ces manques redonne la perte de 4,90 €.</p>
@@ -63,19 +63,19 @@
 <h2 id="methode-3">Quatre chemins vers le même résultat</h2>
 <small class="ref">Support 3 · p. 7–14</small>
 <p>Pour le même équipement, tu peux actualiser séparément les quatre recettes, comme dans le tableau. Tu peux aussi les regrouper en partant de la dernière année.</p>
-<p>À la fin de l’année 3, les deux derniers versements valent ensemble 30 + 30 / 1,10 = 57,27 €. En année 2, on obtient 30 + 57,27 / 1,10 ≈ 82,07 €. En année 1, on trouve 104,61 €. En revenant à aujourd’hui, on retrouve 95,10 € avant la dépense.</p>
-<p>La troisième méthode utilise la suite géométrique. Pose q = 1 / (1 + r). La somme des facteurs est S = q + q² + … + qⁿ. Soustrais qS de S. Les termes communs disparaissent. Il reste S(1 − q) = q − qⁿ⁺¹. On retrouve S = [1 − (1 + r)⁻ⁿ] / r pour r différent de zéro.</p>
+<p>À la fin de l’année 3, les deux derniers versements valent ensemble 30 + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><mn>1,10</mn></mrow></mfrac></math> = 57,27 €. En année 2, on obtient 30 + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>57,27</mn></mrow><mrow><mn>1,10</mn></mrow></mfrac></math> ≈ 82,07 €. En année 1, on trouve 104,61 €. En revenant à aujourd’hui, on retrouve 95,10 € avant la dépense.</p>
+<p>La troisième méthode utilise la suite géométrique. Pose q = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow></mrow></mfrac></math>. La somme des facteurs est S = q + q² + … + qⁿ. Soustrais qS de S. Les termes communs disparaissent. Il reste S(1 − q) = q − qⁿ⁺¹. On retrouve S = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>[</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mo>−</mo><mi>n</mi></mrow></msup><mo>]</mo></mrow></mrow><mrow><mi>r</mi></mrow></mfrac></math> pour r différent de zéro.</p>
 <p>La quatrième méthode utilise le tableur. Pour quatre recettes en C2 à F2, saisis =B2+VAN(B1;C2:F2). B1 contient 10 % et B2 contient −100. Dans un tableur en anglais, les fonctions VAN et TRI se nomment NPV et IRR.</p>
 
 <h2 id="partie-3">Quel taux annule la VAN ?</h2>
 <p>Le taux de rendement interne (TRI) est un taux qui annule la VAN. Pour le four, la VAN est positive à 6 % et négative à 7 %. Essaie donc 6,5 %. Garde la moitié de l’intervalle où la VAN change de signe.</p>
 <p>Répète cette opération pour trouver le TRI du four, environ 6,60 %. Cette méthode s’appelle la dichotomie. Dans un tableur, tape =TRI(B2:D2). Cette fois, le calcul inclut la dépense initiale.</p>
-<p>Il existe un cas simple. Lina paie 500 €, reçoit 20 € chaque année et récupère exactement 500 € à la fin. Son TRI est égal au coupon annuel divisé par la mise, soit 20 / 500 = 4 %.</p>
+<p>Il existe un cas simple. Lina paie 500 €, reçoit 20 € chaque année et récupère exactement 500 € à la fin. Son TRI est égal au coupon annuel divisé par la mise, soit <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>20</mn></mrow><mrow><mn>500</mn></mrow></mfrac></math> = 4 %.</p>
 <p>Imagine une seule dépense de départ, puis uniquement des recettes. Compare le TRI au rendement d’un autre placement de même risque. Ce rendement de référence est le coût d’opportunité. Si le TRI le dépasse, le projet crée de la valeur.</p>
 <p>Si les flux changent plusieurs fois de signe, il peut y avoir plusieurs TRI. Par exemple, −100, +230, −132 donnent deux réponses possibles, 10 % et 20 %. Compare alors les VAN au taux de référence.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Un seul projet à choisir sur un an</th><th>TRI</th><th>VAN à 5 %</th></tr></thead><tbody><tr><td>A · −100 puis +130</td><td>30 %</td><td>23,81 €</td></tr><tr><td>B · −1 000 puis +1 150</td><td>15 %</td><td>95,24 €</td></tr></tbody></table></div>
 <p>Le projet A offre le meilleur taux de rendement. Mais à 5 %, le projet B rapporte plus d’euros. Cette comparaison suppose que tu peux financer chaque projet et que les risques sont comparables.</p>
-<p>À quel taux les deux VAN sont-elles égales ? Calcule le TRI de la différence entre les flux des deux projets. Tu obtiens 1 020 / 900 − 1 = 13,33 %. Le classement dépend donc du taux choisi.</p>
+<p>À quel taux les deux VAN sont-elles égales ? Calcule le TRI de la différence entre les flux des deux projets. Tu obtiens <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1 020</mn></mrow><mrow><mn>900</mn></mrow></mfrac></math> − 1 = 13,33 %. Le classement dépend donc du taux choisi.</p>
 <p>Un projet coûte 100 € et rapporte 110 € dans un an. Son TRI est de 10 %. Si la banque prête les 100 € à 6 %, elle récupère 106 €. Il reste 4 € à l’entrepreneur. À 10 %, la banque récupère les 110 €. Le taux négocié détermine donc le partage du gain.</p>
 <p>Dans cet exemple, 10 % est le taux maximal que les recettes permettent de payer. Si la banque exige davantage, le projet seul ne suffit plus à la rembourser.</p>
 <h2 id="methode-4">Lire la VAN comme une fonction du taux</h2>
@@ -83,7 +83,7 @@
 <p>Après une dépense initiale, si toutes les recettes sont positives, la VAN diminue quand le taux augmente. Le TRI est le point où la courbe coupe la ligne zéro. Pour un financement dont tous les signes sont inversés, la courbe monte. Le même taux annule les deux VAN.</p>
 <figure id="threshold"></figure>
 <h3>Approcher le TRI par interpolation</h3>
-<p>Pour le four à 1 000 €, la VAN vaut 8,37 € à 6 % et −5,59 € à 7 %. Le passage par zéro se situe à environ 8,37 / (8,37 + 5,59) = 60 % de l’intervalle. Cela donne 6 % + 0,60 × 1 point ≈ 6,60 %. La courbe est légèrement arrondie. Vérifie donc le résultat en recalculant la VAN. À 6,60 %, il reste un écart de cinq centimes. Le TRI exact est légèrement inférieur à 6,60 %.</p>
+<p>Pour le four à 1 000 €, la VAN vaut 8,37 € à 6 % et −5,59 € à 7 %. Le passage par zéro se situe à environ <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>8,37</mn></mrow><mrow><mrow><mo>(</mo><mn>8,37</mn><mo>+</mo><mn>5,59</mn><mo>)</mo></mrow></mrow></mfrac></math> = 60 % de l’intervalle. Cela donne 6 % + 0,60 × 1 point ≈ 6,60 %. La courbe est légèrement arrondie. Vérifie donc le résultat en recalculant la VAN. À 6,60 %, il reste un écart de cinq centimes. Le TRI exact est légèrement inférieur à 6,60 %.</p>
 <h3>Choisir entre deux projets</h3>
 <p>Si les projets sont indépendants et finançables, chacun peut être étudié séparément. Si tu dois choisir un seul projet comparable, la VAN la plus élevée donne le plus grand surplus au taux retenu. Un TRI élevé indique jusqu’à quel coût de financement le projet peut tenir dans le cas simple.</p>
 <p>Quand l’entrepreneur négocie un taux bas, il conserve davantage du surplus. Si le prêteur exige le TRI du projet, il absorbe tout le surplus. Pour un titre acheté à sa juste valeur, le prix est déjà égal à la valeur actuelle des paiements. La VAN initiale est alors nulle pour les deux parties au même taux de référence.</p>
@@ -100,11 +100,11 @@
 <h2 id="methode-5">Contrôler chaque ligne de l’échéancier</h2>
 <small class="ref">Support 3 · p. 32–41</small>
 <p>Un emprunt indivis est accordé par un seul prêteur. Une émission obligataire répartit au contraire la dette entre plusieurs titres. Pour vérifier un prêt, commence par le solde avant paiement. Calcule les intérêts, puis retire-les du versement. Tu obtiens la part de capital remboursée.</p>
-<p>Pour un capital initial B₀ et n échéances, l’amortissement constant vaut B₀ / n à chaque date. Avec une annuité constante A, les intérêts diminuent. Le capital remboursé augmente. Il passe de M à M × (1 + r) à l’échéance suivante, car le paiement reste identique.</p>
-<p>Le solde après k paiements constants vaut A × [1 − (1 + r)<sup>−(n − k)</sup>] / r. Si r vaut zéro, multiplie simplement A par le nombre de paiements restants. À la fin, la somme des amortissements doit égaler le montant emprunté.</p>
+<p>Pour un capital initial B₀ et n échéances, l’amortissement constant vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><msub><mi>B</mi><mrow><mn>0</mn></mrow></msub></mrow><mrow><mi>n</mi></mrow></mfrac></math> à chaque date. Avec une annuité constante A, les intérêts diminuent. Le capital remboursé augmente. Il passe de M à M × (1 + r) à l’échéance suivante, car le paiement reste identique.</p>
+<p>Le solde après k paiements constants vaut A × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>[</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mo>−</mo><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo>)</mo></mrow></mrow></msup><mo>]</mo></mrow></mrow><mrow><mi>r</mi></mrow></mfrac></math>. Si r vaut zéro, multiplie simplement A par le nombre de paiements restants. À la fin, la somme des amortissements doit égaler le montant emprunté.</p>
 
 <h2 id="partie-5">Inclure le coût du financement</h2>
-<p>La banque te prête 1 000 € et retient 20 € de frais. Tu reçois donc 980 €. Un an plus tard, tu rembourses 1 050 €. Le coût réel du prêt sur un an atteint 1 050 / 980 − 1 = 7,14 %.</p>
+<p>La banque te prête 1 000 € et retient 20 € de frais. Tu reçois donc 980 €. Un an plus tard, tu rembourses 1 050 €. Le coût réel du prêt sur un an atteint <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1 050</mn></mrow><mrow><mn>980</mn></mrow></mfrac></math> − 1 = 7,14 %.</p>
 <p>Si tu paies en plusieurs fois, note aussi les frais et les assurances aux dates prévues. Calcule ensuite le taux de la période.</p>
 <p>Prenons un taux nominal annuel de 10 % sans frais. Divise-le par 12 pour obtenir le taux mensuel. Deux méthodes permettent de revenir à un taux annuel.</p>
 <p>La méthode proportionnelle multiplie le taux mensuel par 12. On retrouve 10 %. Cet exemple illustre le taux effectif global (TEG).</p>
@@ -114,7 +114,7 @@
 <p>La banque retient maintenant 4 683,52 € au départ. Tu reçois 95 316,48 €. Les dix versements restent identiques. Le TRI des sommes réellement échangées passe à environ 6 % par semestre. Le coût annuel atteint donc environ 12,36 %.</p>
 <h2 id="methode-x">Reconstituer les dix semestres</h2>
 <small class="ref">Support 3 · p. 42–48</small>
-<p>Le tableau ci-dessous part du taux contractuel de 5 % par semestre. Le versement exact vaut 100 000 × 0,05 / (1 − 1,05⁻¹⁰). Les valeurs du tableau sont arrondies après chaque calcul pour l’affichage.</p>
+<p>Le tableau ci-dessous part du taux contractuel de 5 % par semestre. Le versement exact vaut 100 000 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>0,05</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mn>1,05</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mo>)</mo></mrow></mrow></mfrac></math>. Les valeurs du tableau sont arrondies après chaque calcul pour l’affichage.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Semestre</th><th scope="col">Dette au départ (€)</th><th scope="col">Intérêts (€)</th><th scope="col">Capital remboursé (€)</th><th scope="col">Versement (€)</th><th scope="col">Dette à la fin (€)</th></tr></thead>
 <tbody><tr><td>1</td><td>100 000,00</td><td>5 000,00</td><td>7 950,46</td><td>12 950,46</td><td>92 049,54</td></tr>
 <tr><td>2</td><td>92 049,54</td><td>4 602,48</td><td>8 347,98</td><td>12 950,46</td><td>83 701,56</td></tr>

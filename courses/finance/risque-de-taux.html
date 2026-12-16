@@ -34,7 +34,7 @@
 <h2 id="partie-1">Pourquoi le prix baisse-t-il quand le taux monte ?</h2>
 <p>Reprenons le titre du <a href="obligations.html">cours 5</a>. Il reste trois ans. Lina recevra 40 € dans un an, 40 € dans deux ans et 1 040 € dans trois ans. Le dernier paiement comprend le remboursement de 1 000 €.</p>
 <p>Pour trouver le prix plein P, ramène chaque paiement à aujourd’hui. Le taux y est le rendement exigé par les acheteurs. Dans les calculs, écris 0,05 pour 5 %.</p>
-<div class="eq"><div>P(y) = 40 / (1 + y) + 40 / (1 + y)² + 1 040 / (1 + y)³</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mrow><mo>(</mo><mi>y</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mn>40</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>40</mn></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>1 040</mn></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mn>3</mn></mrow></msup></mrow></mfrac></math></div></div>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Rendement</th><th scope="col">Prix aujourd’hui</th><th scope="col">Écart avec le prix à 5 %</th></tr>
 </thead><tbody>
 <tr><td>4 %</td><td>1 000,00 €</td><td>+27,23 €</td></tr>
@@ -54,38 +54,38 @@
 <tr><td>Total</td><td>1 120 €</td><td>972,77 €</td><td>100 %</td></tr>
 </tbody></table></div>
 <p>Divise chaque valeur actuelle par le prix plein. Tu obtiens le poids du paiement. Multiplie ce poids par le nombre d’années d’attente. Additionne les résultats.</p>
-<div class="eq"><div>D<sub>M</sub> = Σ t × poids du paiement à la date t</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mi>D</mi><mrow><mi>M</mi></mrow></msub><mo>=</mo><mo>∑</mo><mi>t</mi><mo>×</mo><mtext>poids du paiement à la date </mtext><mi>t</mi></math></div></div>
 <p>Pour Lina, cela donne environ 1 × 0,0392 + 2 × 0,0373 + 3 × 0,9235 = 2,8843 ans. Avec les poids non arrondis, on obtient 2,8844 ans.</p>
 <p>Un zéro coupon à trois ans ne verse rien avant la fin. Sa duration vaut exactement trois ans. Essaie maintenant de passer le coupon de 0 % à 8 % dans le simulateur. La date finale reste la même. Que devient la durée moyenne ?</p>
 <figure id="duration"></figure>
 <h2 id="partie-3">La duration modifiée et la sensibilité</h2>
 <p>La duration de Macaulay répond à une question de temps. La duration modifiée aide à répondre à une question de prix. Elle estime la réaction du prix à une petite variation de rendement.</p>
 <p>Avec un coupon annuel et un rendement composé une fois par an, divise la duration de Macaulay par 1 + y. On note S le résultat positif. C’est la convention de sensibilité utilisée ici.</p>
-<div class="eq"><div>S = D<sub>M</sub> / (1 + y) = 2,8844 / 1,05 ≈ 2,7470</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>S</mi><mo>=</mo><mfrac><mrow><msub><mi>D</mi><mrow><mi>M</mi></mrow></msub></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2,8844</mn></mrow><mrow><mn>1,05</mn></mrow></mfrac><mo>≈</mo><mn>2,7470</mn></math></div></div>
 <p>Pour une petite hausse du rendement, le prix baisse. C’est pourquoi la formule de variation commence par un signe moins. Certains documents incluent déjà ce signe dans leur définition de la sensibilité.</p>
-<div class="eq"><div>Variation relative du prix ≈ −S × Δy</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtext>Variation relative du prix</mtext><mo>≈</mo><mo>−</mo><mi>S</mi><mo>×</mo><mi>Δ</mi><mi>y</mi></math></div></div>
 <p>Le symbole Δy signifie « nouveau taux moins ancien taux ». De 5 % à 6 %, Δy vaut 0,01. Le prix devrait donc baisser d’environ 2,747 %. En euros, la baisse estimée atteint 972,77 × 0,02747 ≈ 26,72 €.</p>
 <p>Le prix estimé est de 946,05 €. Le prix exact est de 946,54 €. D’où viennent les 49 centimes d’écart ?</p>
 <h3>Pourquoi diviser par 1 + y ?</h3>
-<p>Un flux F reçu dans t années vaut F / (1 + y)<sup>t</sup>. Sa dérivée par rapport à y vaut −t × F / (1 + y)<sup>t+1</sup>. En additionnant ces dérivées, puis en divisant par le prix, on obtient −D<sub>M</sub> / (1 + y).</p>
-<p>Avec m capitalisations par an et un taux nominal annuel j, utilise S = D<sub>M</sub> / (1 + j/m). Mesure toujours les durées en années. Si les paiements peuvent changer avec les taux, par exemple lors d’un remboursement anticipé, il faut aussi réévaluer ces paiements.</p>
+<p>Un flux F reçu dans t années vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>F</mi></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>t</mi></mrow></msup></mrow></mfrac></math>. Sa dérivée par rapport à y vaut −t × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>F</mi></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow></mfrac></math>. En additionnant ces dérivées, puis en divisant par le prix, on obtient −<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><msub><mi>D</mi><mrow><mi>M</mi></mrow></msub></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow></mrow></mfrac></math>.</p>
+<p>Avec m capitalisations par an et un taux nominal annuel j, utilise S = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><msub><mi>D</mi><mrow><mi>M</mi></mrow></msub></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>j</mi></mrow><mrow><mi>m</mi></mrow></mfrac><mo>)</mo></mrow></mrow></mfrac></math>. Mesure toujours les durées en années. Si les paiements peuvent changer avec les taux, par exemple lors d’un remboursement anticipé, il faut aussi réévaluer ces paiements.</p>
 <h2 id="partie-4">La convexité et la courbure du prix</h2>
 <p>Imagine une règle posée contre une courbe. Près du point de contact, la règle suit bien la courbe. Plus tu t’éloignes, plus l’écart grandit. La sensibilité donne la pente de cette droite. La convexité mesure la courbure.</p>
-<p>Pour chaque paiement, multiplie sa valeur actuelle par t × (t + 1). Additionne ces produits. Divise le total par le prix plein et par (1 + y)².</p>
-<div class="eq"><div>C = Σ [t × (t + 1) × valeur actuelle du paiement] / [P × (1 + y)²]</div></div>
+<p>Pour chaque paiement, multiplie sa valeur actuelle, notée VA<sub>t</sub>, par t × (t + 1). Additionne ces produits. Divise le total par le prix plein et par (1 + y)².</p>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>C</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><mi>t</mi><mo>×</mo><mrow><mo>(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>×</mo><msub><mi>VA</mi><mi>t</mi></msub></mrow><mrow><mi>P</mi><mo>×</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac></math></div></div>
 <p>On obtient C ≈ 10,3262 pour l’obligation de Lina. Le cours 5 utilise aussi la lettre Γ pour cette grandeur. La correction dépend du carré de la variation de taux.</p>
-<div class="eq"><div>ΔP / P ≈ −S × Δy + ½ × C × (Δy)²</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mfrac><mrow><mi>Δ</mi><mi>P</mi></mrow><mrow><mi>P</mi></mrow></mfrac><mo>≈</mo><mo>−</mo><mi>S</mi><mo>×</mo><mi>Δ</mi><mi>y</mi><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>×</mo><mi>C</mi><mo>×</mo><msup><mrow><mo>(</mo><mi>Δ</mi><mi>y</mi><mo>)</mo></mrow><mrow><mn>2</mn></mrow></msup></math></div></div>
 <p>Pour une hausse de 1 point, la correction vaut environ 0,0005163 du prix, soit 0,50 €. Elle porte le prix estimé à 946,55 €. Le calcul exact donne 946,54 €. Les calculs gardent toutes les décimales avant l’arrondi.</p>
 <figure id="convexity"></figure>
 <p>Essaie une baisse de 100 points de base, puis une hausse de même ampleur. La correction est positive dans les deux cas pour ce titre à paiements fixes. Elle augmente le gain estimé et réduit la perte estimée. Pour un grand mouvement, recalcule directement le prix.</p>
 <h2 id="partie-5">DV01 et PVBP en euros</h2>
 <p>Un point de base, abrégé pb, vaut 0,01 point de pourcentage. Passer de 5 % à 5,01 % correspond donc à une hausse de 1 pb. Dans une formule, cette hausse vaut 0,0001.</p>
 <p>La DV01 et la PVBP mesurent l’effet d’un point de base en monnaie. Ici, on affiche une valeur positive pour une obligation détenue. Elle représente la perte approximative si son rendement monte de 1 pb.</p>
-<div class="eq"><div>DV01 ≈ prix plein × S × 0,0001</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtext>DV01</mtext><mo>≈</mo><mtext>prix plein</mtext><mo>×</mo><mi>S</mi><mo>×</mo><mn>0,0001</mn></math></div></div>
 <p>Pour Lina, la DV01 vaut 972,77 × 2,7470 × 0,0001 ≈ 0,2672 € par titre. Pour 100 titres, elle atteint 26,72 € par point de base. Une hausse de 25 pb représente une perte estimée de 668,05 € en utilisant la DV01 non arrondie.</p>
 <h3>Vérifier sans calculer de dérivée</h3>
 <p>Recalcule le prix à 4,99 %, puis à 5,01 %. Tu obtiens 973,0348 € et 972,5003 €. Les deux taux sont séparés de deux points de base. Divise donc la différence des prix par deux.</p>
-<div class="eq"><div>DV01 centrée ≈ [P(y − 0,0001) − P(y + 0,0001)] / 2</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtext>DV01 centrée</mtext><mo>≈</mo><mfrac><mrow><mi>P</mi><mrow><mo>(</mo><mi>y</mi><mo>−</mo><mn>0,0001</mn><mo>)</mo></mrow><mo>−</mo><mi>P</mi><mrow><mo>(</mo><mi>y</mi><mo>+</mo><mn>0,0001</mn><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></mfrac></math></div></div>
 <p>Avec les prix non arrondis, tu retrouves 0,2672 €. Une autre convention donne directement la variation signée pour une hausse de 1 pb. Dans ce cas, le résultat est négatif pour Lina. Vérifie le signe avant d’additionner des positions.</p>
 <h2 id="partie-6">Mesurer le risque d’un portefeuille</h2>
 <p>La boulangerie a placé une réserve dans deux obligations. Leur valeur de marché totale est de 100 000 €. L’obligation A réagit peu aux taux. L’obligation B réagit davantage.</p>
@@ -102,7 +102,7 @@
 <figure id="portfolio"></figure>
 <p>Une seule sensibilité ne décrit pas cette déformation. On peut suivre séparément les taux courts, moyens et longs. Pour chaque échéance de référence, on déplace un seul point de la courbe et on recalcule le portefeuille.</p>
 <h2 id="partie-7">Immuniser une somme à payer</h2>
-<p>La boulangerie devra verser 10 000 € dans trois ans. Elle veut disposer de cette somme à la bonne date. Aujourd’hui, tous les taux valent 5 %. La valeur actuelle de la dépense est de 10 000 / 1,05³ = 8 638,38 €.</p>
+<p>La boulangerie devra verser 10 000 € dans trois ans. Elle veut disposer de cette somme à la bonne date. Aujourd’hui, tous les taux valent 5 %. La valeur actuelle de la dépense est de <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>10 000</mn></mrow><mrow><msup><mn>1,05</mn><mrow><mn>3</mn></mrow></msup></mrow></mfrac></math> = 8 638,38 €.</p>
 <p>Le moyen le plus direct consiste à acheter un zéro coupon qui verse exactement 10 000 € dans trois ans. Si l’émetteur paie comme prévu, la boulangerie peut garder ce titre jusqu’au jour du règlement.</p>
 <h3>Si aucun titre ne correspond à la date</h3>
 <p>Il existe seulement deux zéros coupons. L’un arrive à échéance dans un an. L’autre dans cinq ans. La boulangerie investit la moitié des 8 638,38 € dans chacun. La duration moyenne vaut 0,5 × 1 + 0,5 × 5 = 3 ans.</p>
@@ -114,7 +114,7 @@
 <h2 id="partie-8">Couvrir le risque avec un swap</h2>
 <p>Reprenons le portefeuille de 100 000 €. Sa DV01 vaut 44 € par pb. Pour une hausse de 1 pb, sa variation estimée est de −44 €. La boulangerie veut limiter cette perte à 12 € par pb.</p>
 <p>Dans cet exemple, un <a href="swaps.html">swap où elle paie le fixe</a> gagne 8 € par pb pour 10 000 € de nominal. La boulangerie cherche un gain de 44 − 12 = 32 € par pb. Il lui faut donc quatre fois ce nominal.</p>
-<div class="eq"><div>Nominal du swap = (44 − 12) / 8 × 10 000 = 40 000 €</div></div>
+<div class="eq"><div><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mtext>Nominal du swap</mtext><mo>=</mo><mfrac><mrow><mrow><mo>(</mo><mn>44</mn><mo>−</mo><mn>12</mn><mo>)</mo></mrow></mrow><mrow><mn>8</mn></mrow></mfrac><mo>×</mo><mn>10 000</mn><mo>=</mo><mn>40 000</mn><mtext> €</mtext></math></div></div>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Hausse de 10 pb</th><th scope="col">Variation estimée</th></tr>
 </thead><tbody>
 <tr><td>Obligations seules</td><td>−440 €</td></tr>
@@ -126,7 +126,7 @@
 <h2 id="exercices">À toi de jouer</h2>
 <small>Ouvre chaque question pour lire le corrigé.</small>
 <details><summary>Un zéro coupon rembourse 1 000 € dans cinq ans. Le taux annuel est de 4 %. Quelle est sa duration ?</summary>
-<p>Il n’y a qu’un paiement. La duration de Macaulay vaut cinq ans. La duration modifiée vaut 5 / 1,04 ≈ 4,81. Une hausse de 1 point ferait donc baisser le prix d’environ 4,81 % au premier ordre.</p>
+<p>Il n’y a qu’un paiement. La duration de Macaulay vaut cinq ans. La duration modifiée vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>5</mn></mrow><mrow><mn>1,04</mn></mrow></mfrac></math> ≈ 4,81. Une hausse de 1 point ferait donc baisser le prix d’environ 4,81 % au premier ordre.</p>
 </details>
 <details><summary>Un titre vaut 800 €. Sa sensibilité vaut 3,5. Que devient son prix si le taux baisse de 20 pb ?</summary>
 <p>La variation du taux vaut −0,002. Le prix augmente d’environ 3,5 × 0,002 = 0,7 %. Le gain est de 5,60 €. Le prix estimé est de 805,60 €.</p>
