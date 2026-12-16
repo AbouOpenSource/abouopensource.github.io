@@ -27,7 +27,7 @@
 <li><a href="#partie-4">Couverture, prise de position et arbitrage</a></li>
 <li><a href="#methode-5">Fermer une position avec un second swap</a></li>
 <li><a href="#partie-5">Quel taux fixe équilibre le swap ?</a></li>
-<li><a href="#methode-6">Retrouver les formules du support</a></li>
+<li><a href="#methode-6">Calculer la valeur des deux jambes du swap</a></li>
 <li><a href="#partie-6">Combien vaut un swap déjà signé ?</a></li>
 <li><a href="#methode-7">Vérifier les deux méthodes sur le même échéancier</a></li>
 <li><a href="#partie-7">Mesurer le risque et comprendre les OIS</a></li>
@@ -37,7 +37,7 @@
 <p>La boulangerie emprunte 100 000 €. Son taux suit un indice E auquel la banque ajoute un point de pourcentage. Si E augmente, les intérêts augmentent aussi. Comment prévoir cette dépense ?</p>
 <p>La boulangerie peut conclure un swap de taux. Deux partenaires échangent alors des paiements d’intérêts. Ils les calculent sur un montant de référence, appelé nominal. Dans ce swap, les partenaires n’échangent pas le capital. La boulangerie doit toujours le rembourser à sa banque.</p>
 <h2 id="partie-1">Qui paie le taux fixe et qui paie le taux variable ?</h2>
-<p>Chaque série de paiements s’appelle une « jambe » du swap. La boulangerie paie des intérêts au taux fixe K. En échange, elle reçoit des intérêts calculés au taux variable E. Le support l’appelle « emprunteur du swap ». Son partenaire fait l’inverse. C’est le « prêteur du swap ».</p>
+<p>Chaque série de paiements s’appelle une « jambe » du swap. La boulangerie paie des intérêts au taux fixe K. En échange, elle reçoit des intérêts calculés au taux variable E. On l’appelle « emprunteur du swap ». Son partenaire fait l’inverse. C’est le « prêteur du swap ».</p>
 <p>Chaque jambe a son calendrier et ses règles de calcul. Par exemple, la boulangerie peut payer le fixe une fois par an. Elle peut recevoir tous les six mois les intérêts liés à l’Euribor à six mois.</p>
 <p>Supposons que les dates et les durées soient identiques. Pour une fraction d’année δ, la boulangerie reçoit au total N × (E − K) × δ. Si le résultat est négatif, elle paie la différence.</p>
 <p>Prenons un taux fixe K de 3 %. Sur un an, le coût total du prêt et du swap se calcule ainsi.</p>
@@ -45,7 +45,6 @@
 <p>La boulangerie connaît désormais son coût annuel de 4 %. Si E tombe à 1 %, elle aurait payé seulement 2 % sans swap. En fixant son coût, elle renonce à profiter de cette baisse.</p>
 <p>La protection peut être incomplète si les montants ou les dates diffèrent. Si le prêt et le swap suivent des indices différents, ces indices peuvent évoluer séparément. C’est le risque de base.</p>
 <h2 id="methode-2">Reproduire un swap avec deux prêts</h2>
-<small class="ref">Support 8 · p. 3–6, 14–16</small>
 <p>Le payeur du fixe peut emprunter au taux fixe K et placer le même montant au taux variable E. Les deux contrats commencent ensemble et remboursent le même capital à la même date. Pour simplifier, chaque période dure un an.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Opération</th><th scope="col">Au départ</th><th scope="col">Année intermédiaire</th><th scope="col">Dernière année</th></tr></thead>
 <tbody><tr><td>Emprunt fixe</td><td>+N</td><td>−NK</td><td>−N − NK</td></tr>
@@ -66,7 +65,6 @@
 <p>D paie moins cher dans les deux cas. Son avantage est de 0,75 point à taux fixe et de 0,25 point à taux variable. Elle a donc un avantage comparatif à taux fixe.</p>
 <p>C emprunte à E + 0,50 %. D emprunte à 5,25 %. Dans le swap, C verse 5,25 % à D et reçoit E. C paie finalement 5,75 % et D paie E. Chacune économise 0,25 point avant frais.</p>
 <h2 id="methode-4">Comment répartir les économies ?</h2>
-<small class="ref">Support 8 · p. 7–10</small>
 <p>Reprenons C et D. L’avantage de D est de 0,75 point sur le fixe et de 0,25 point sur le variable. Leur différence vaut 0,50 point. Sur 100 millions d’euros, l’économie totale atteint 500 000 € par an avant frais.</p>
 <p>Appelons K le taux fixe du swap versé par C à D. C paie finalement K + 0,50 %. Pour faire mieux que 6 %, elle doit payer moins de 5,50 % dans le swap.</p>
 <p>D paie finalement E + 5,25 % − K. Pour faire mieux que E + 0,25 %, elle doit recevoir plus de 5 % dans le swap. Les deux sociétés gagnent donc si K est strictement compris entre 5 % et 5,50 %. Le choix de 5,25 % partage le gain en deux parts égales.</p>
@@ -77,7 +75,6 @@
 <p>Imagine que tu empruntes 100 000 € à 1 % pour acheter un titre au pair. Il rapporte E + 0,10 %. Dans un swap, tu verses E et tu reçois 1 % fixe. Les deux paiements liés à E se compensent. Les 1 % reçus couvrent le coût du prêt.</p>
 <p>En théorie, il reste 0,10 %, soit 100 € par an. Est-ce un arbitrage ? Vérifie le risque de défaut, les garanties, les dates et les frais. Ils peuvent faire disparaître le gain.</p>
 <h2 id="methode-5">Fermer une position avec un second swap</h2>
-<small class="ref">Support 8 · p. 11–13</small>
 <p>Une entreprise reçoit 6 % fixe et verse l’Euribor à douze mois. Le nominal est de 1 million d’euros. Le contrat dure cinq ans. Un an plus tard, juste après le paiement, il reste quatre ans. Un nouveau swap de quatre ans propose 5,50 % fixe.</p>
 <p>L’entreprise signe le swap inverse. Elle paie 5,50 % et reçoit le même Euribor aux mêmes dates. Chaque année, les deux montants variables se compensent. Il reste 1 000 000 × (0,06 − 0,055) = 5 000 € par an pendant quatre ans.</p>
 <p>Le total nominal atteint 20 000 €. À un taux annuel constant de 5,50 %, sa valeur actuelle est de 17 525,75 €. Le premier contrat existe toujours. Si les deux partenaires sont différents, le défaut de l’un peut rompre la compensation.</p>
@@ -90,9 +87,8 @@
 <p>Additionne les résultats des périodes successives. La fin de chaque période correspond au début de la suivante. Les facteurs intermédiaires s’annulent.</p>
 <p>Si le swap commence aujourd’hui, D début vaut 1. Reprenons les trois facteurs du <a href="courbe-des-taux.html">cours 6</a>. Pour des paiements annuels, leur somme donne A ≈ 2,8103. Le taux fixe vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mn>0,887588</mn><mo>)</mo></mrow></mrow><mrow><mn>2,8103</mn></mrow></mfrac></math> ≈ 4 %. C’est le taux au pair à trois ans.</p>
 <p>Pour aller plus loin, on peut utiliser plusieurs courbes. Estime chaque taux Fⱼ avec la courbe de son indice. Si le taux est déjà fixé, utilise sa valeur connue. Actualise ensuite chaque paiement selon les garanties du contrat. Le numérateur devient <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∑</mo><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub><mo>×</mo><msup><mrow><msub><mrow><mi>δ</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow><mrow><mtext>variable</mtext></mrow></msup><mo>×</mo><msub><mrow><mi>D</mi></mrow><mrow><mi>j</mi></mrow></msub></math>. Les deux jambes peuvent suivre des calendriers différents.</p>
-<h2 id="methode-6">Retrouver les formules du support</h2>
-<small class="ref">Support 8 · p. 14–20</small>
-<p>Le support appelle JF la jambe fixe et JV la jambe variable. Ajoute le même remboursement fictif aux deux dernières échéances. La jambe fixe devient une obligation à taux fixe. La jambe variable devient une obligation révisable.</p>
+<h2 id="methode-6">Calculer la valeur des deux jambes du swap</h2>
+<p>On note JF la jambe fixe et JV la jambe variable. Ajoute le même remboursement fictif aux deux dernières échéances. La jambe fixe devient une obligation à taux fixe. La jambe variable devient une obligation révisable.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Position</th><th scope="col">Ce que tu reçois</th><th scope="col">Ce que tu paies</th><th scope="col">Valeur</th></tr></thead>
 <tbody><tr><td>Swap prêteur</td><td>Fixe</td><td>Variable</td><td>V(JF) − V(JV)</td></tr>
 <tr><td>Swap emprunteur</td><td>Variable</td><td>Fixe</td><td>V(JV) − V(JF)</td></tr>
@@ -111,8 +107,7 @@
 <div class="eq"><div><small>Receveur du fixe</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>fixe reçu</mtext></mrow></msub><mo>=</mo><mi>N</mi><mo>(</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext>ancien</mtext></mrow></msub><mo>−</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext>nouveau</mtext></mrow></msub><mo>)</mo><mi>A</mi></math></div><div><small>Payeur du fixe</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>fixe payé</mtext></mrow></msub><mo>=</mo><mo>−</mo><msub><mrow><mi>V</mi></mrow><mrow><mtext>fixe reçu</mtext></mrow></msub></math></div></div>
 <p>Ici, A ≈ 2,698. La valeur est donc de −0,50 × 2,698 = −1,349 €. Pour un nominal de 100 millions d’euros, elle atteint environ −1,349 million d’euros. Cette valeur tient compte de tous les paiements restants.</p>
 <h2 id="methode-7">Vérifier les deux méthodes sur le même échéancier</h2>
-<small class="ref">Support 8 · p. 17–22</small>
-<p>Le swap du support est signé le 1er octobre pour quatre ans. Un an plus tard, la jambe fixe a encore trois paiements et la jambe variable six. Le taux fixe d’origine est de 5 %. Le nouveau taux fixe est de 5,5 %. Après la révision, la jambe variable avec remboursement fictif vaut 100 € pour 100 € de nominal.</p>
+<p>Le swap de cet exemple est signé le 1er octobre pour quatre ans. Un an plus tard, la jambe fixe a encore trois paiements et la jambe variable six. Le taux fixe d’origine est de 5 %. Le nouveau taux fixe est de 5,5 %. Après la révision, la jambe variable avec remboursement fictif vaut 100 € pour 100 € de nominal.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Échéance</th><th scope="col">Facteur à 5,5 %</th><th scope="col">Flux fixe avec capital fictif</th><th scope="col">Écart avec un swap neuf</th></tr></thead>
 <tbody><tr><td>Dans un an</td><td>0,947867</td><td>5 €</td><td>−0,50 €</td></tr>
 <tr><td>Dans deux ans</td><td>0,898452</td><td>5 €</td><td>−0,50 €</td></tr>
@@ -129,8 +124,7 @@
 <p>L’indice dépend de la monnaie. On utilise par exemple l’€STR en euros, le SONIA en livres sterling et le TONA en yens. On trouve aussi le SARON en francs suisses et les Fed Funds ou le SOFR aux États-Unis.</p>
 <p>Après la crise de 2008, les banques ont privilégié les prêts de très courte durée. Les swaps OIS ont pris plus de place sur le marché. Pour un contrat garanti en espèces, on utilise souvent une courbe OIS adaptée à la garantie pour actualiser les paiements.</p>
 <h2 id="methode-x">Mesurer la variation en euros</h2>
-<small class="ref">Support 8 · p. 23–26</small>
-<p>La valeur du swap receveur du fixe est la différence entre les deux obligations. Pour chaque obligation, une petite hausse du taux donne une variation proche de −V × S × Δy. En soustrayant les variations, on obtient la formule du support.</p>
+<p>La valeur du swap receveur du fixe est la différence entre les deux obligations. Pour chaque obligation, une petite hausse du taux donne une variation proche de −V × S × Δy. Pour le receveur du fixe, soustrais la variation de la jambe variable à celle de la jambe fixe.</p>
 <p>Supposons que chaque jambe, capital fictif compris, vaille 1 million d’euros. La sensibilité fixe vaut 2,7 et la sensibilité variable 0,2. Pour une hausse de 1 point de base, le receveur du fixe perd environ (2,7 − 0,2) × 1 000 000 × 0,0001 = 250 €. Le payeur du fixe gagne environ 250 €.</p>
 <h3>Calculer le règlement d’un OIS</h3>
 <p>Un OIS peut prévoir un seul règlement en fin de période. Multiplie les facteurs journaliers 1 + rᵢ × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><msub><mi>j</mi><mrow><mi>i</mi></mrow></msub></mrow><mrow><mn>360</mn></mrow></mfrac></math>. Le nombre jᵢ indique combien de jours couvre le taux observé. Retire 1 au produit et multiplie par le nominal. Tu obtiens les intérêts variables.</p>
@@ -157,7 +151,7 @@
 <a href="risque-de-taux.html"><small>Cours suivant →</small>Mesure et gestion du risque de taux</a>
 </div>
 <footer>
-<p>D’après le support du Cnam <strong>swaps-s08.pdf</strong> de Riadh Belhaj, revu par Gilles Desvilles. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<p>Inspiré du cours GFN133 de Bertrand Djembissi au Cnam.</p>
 <a href="#haut">↑ Retour au début</a>
 </footer>
 </main>

@@ -37,7 +37,6 @@
 <p>Lina achète une obligation à taux fixe. Tant que le capital reste le même, elle connaît ses coupons à l’avance. Avec une obligation à taux flottant, ou « floater », les intérêts suivent un indice.</p>
 <p>Pour lire le contrat, pose trois questions. Quand observe-t-on l’indice ? Quand les intérêts commencent-ils à courir ? Quand Lina les reçoit-elle ?</p>
 <h2 id="methode-1">Pourquoi le prix varie-t-il moins à la révision ?</h2>
-<small class="ref">Support 7 · p. 3–7</small>
 <p>Une obligation de 100 € doit verser 10 € dans un an et rendre les 100 €. Si le rendement demandé est de 10 %, son prix est de <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>110</mn></mrow><mrow><mn>1,10</mn></mrow></mfrac></math> = 100 €. Si le marché passe à 11 % et que le coupon est fixe, elle ne vaut plus que <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>110</mn></mrow><mrow><mn>1,11</mn></mrow></mfrac></math> ≈ 99,10 €.</p>
 <p>Si le contrat permet de fixer immédiatement le nouveau coupon à 11 €, le paiement devient 111 €. Le prix revient à <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>111</mn></mrow><mrow><mn>1,11</mn></mrow></mfrac></math> = 100 €. Entre deux révisions, le coupon déjà fixé ne suit pas immédiatement le marché.</p>
 <p>Pour un nominal de 1 €, les paiements successifs sont C₁, C₂, puis les coupons suivants. Si le titre arrive à échéance à la date T, le dernier paiement est 1 + C<sub>T</sub>. Pour passer au nominal N, multiplie les montants par N une seule fois.</p>
@@ -50,7 +49,6 @@
 <p>Le coupon vaut 10 000 × (0,03 + 0,005) × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>90</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math> = 87,50 €. Si le contrat retient seulement 80 % de l’indice, α vaut 0,8. Le taux passe à 2,90 % et le coupon à 72,50 €.</p>
 <figure id="float"></figure>
 <h2 id="methode-2">Repérer les trois dates sur le calendrier</h2>
-<small class="ref">Support 7 · p. 5–8</small>
 <p>Le titre de 200 000 € verse ses intérêts le 10 mars, le 10 juin, le 10 septembre et le 10 décembre. Il suit l’Euribor à trois mois majoré de 0,60 point. On compte les jours réels sur une base de 360.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Date</th><th scope="col">Ce qui se passe</th></tr></thead>
 <tbody><tr><td>10 juin</td><td>On observe le taux de 3 %. La nouvelle période commence.</td></tr>
@@ -63,8 +61,7 @@
 <p>Dans ce cours, « révisable » signifie que le taux est fixé en début de période. On dit aussi « prédéterminé ». Lina connaît dès le début du trimestre les intérêts qu’elle recevra à la fin.</p>
 <p>Avec un taux variable « postdéterminé », le calcul utilise les taux observés pendant la période. Lina doit attendre la fin pour connaître le montant exact.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Produit</th><th>Début</th><th>En cours de période</th><th>Fin</th></tr></thead><tbody><tr><td>Révisable trimestriel</td><td>Fixer le taux à trois mois</td><td>Le coupon est connu</td><td>Payer puis réviser</td></tr><tr><td>Variable annuel capitalisé</td><td>Fixer le premier trimestre</td><td>Renouveler et capitaliser chaque trimestre</td><td>Payer les intérêts cumulés</td></tr></tbody></table></div><h2 id="methode-3">Reproduire chaque paiement par un placement court</h2>
-<small class="ref">Support 7 · p. 8–12</small>
-<p>Le support appelle « plain vanilla » le cas standard que l’on peut reproduire avec des placements successifs. Prenons deux trimestres égaux. Le taux annuel du premier vaut 4 %. Le deuxième taux, connu trois mois plus tard, vaut 6 %.</p>
+<p>On appelle « plain vanilla » le cas standard que l’on peut reproduire avec des placements successifs. Prenons deux trimestres égaux. Le taux annuel du premier vaut 4 %. Le deuxième taux, connu trois mois plus tard, vaut 6 %.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Opération</th><th scope="col">Départ</th><th scope="col">Mois 3</th><th scope="col">Mois 6</th></tr></thead>
 <tbody><tr><td>Premier placement</td><td>−1 000 €</td><td>+1 010 €</td><td>—</td></tr>
 <tr><td>Deuxième placement</td><td>—</td><td>−1 000 €</td><td>+1 015 €</td></tr>
@@ -81,7 +78,6 @@
 <p>Lina attend un coupon de 10 € dans 45 jours. Le taux annuel pour ces 45 jours est de 3,2 %. En base 360, d vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>45</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math>. Le prix est donc de <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1 010</mn></mrow><mrow><mn>1,004</mn></mrow></mfrac></math> = 1 005,98 €.</p>
 <p>Dans ce modèle, la duration est le temps qui reste avant la prochaine révision, soit 45 jours. La sensibilité au taux simple vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>d</mi></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>d</mi><mo>)</mo></mrow></mrow></mfrac></math>, soit environ 0,125 an. Le remboursement final peut être bien plus lointain.</p>
 <h2 id="methode-4">Évaluer le titre avant et après le coupon</h2>
-<small class="ref">Support 7 · p. 12–13</small>
 <p>À la veille du paiement, la durée restante devient presque nulle. Dans le modèle du cours, le prix plein se rapproche de N + C. Une fois le coupon payé, le porteur a reçu C et conserve un titre de valeur N. Il n’a donc pas perdu le montant du coupon.</p>
 <p>Si le prochain taux augmente d’un point et que la sensibilité vaut 0,125, la baisse estimée est de 0,125 × 0,01 = 0,00125. Cela représente environ 0,125 % du prix. Cette estimation suppose que le coupon déjà fixé ne change pas.</p>
 
@@ -92,8 +88,7 @@
 <p>Pour 1 000 € de nominal, le contrat ajoute 0,50 % par an. Le marché demande maintenant 1 %. Il manque donc 5 € par an pendant les deux années restantes.</p>
 <p>Les facteurs d’actualisation sont de 0,96 et 0,92. Leur somme vaut 1,88. À la révision, le titre vaut environ 1 000 − 5 × 1,88 = 990,60 €. Ce calcul suppose une marge exigée stable et des facteurs adaptés au risque du titre.</p>
 <h2 id="methode-5">Évaluer chaque écart de marge</h2>
-<small class="ref">Support 7 · p. 14–16</small>
-<p>Le cours note m la marge du contrat et m* celle que demande le marché. Le support utilise aussi Dᵢ pour une durée. Ici, δᵢ désigne la durée et Dᵢ le facteur d’actualisation. Cette distinction évite de multiplier deux fois par la durée.</p>
+<p>Le cours note m la marge du contrat et m* celle que demande le marché. Ici, δᵢ désigne la durée et Dᵢ le facteur d’actualisation. Cette distinction évite de multiplier deux fois par la durée.</p>
 <p>Pour chaque paiement, calcule N × (m − m*) × δᵢ. Actualise ensuite cette différence. Avec un taux simple rᵢ sur la durée totale tᵢ jusqu’au paiement, le facteur vaut Dᵢ = <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mrow><mi>i</mi></mrow></msub><mo>×</mo><msub><mi>t</mi><mrow><mi>i</mi></mrow></msub><mo>)</mo></mrow></mrow></mfrac></math>.</p>
 <figure id="margin"></figure>
 <p>Si les deux marges sont égales, les écarts valent zéro. Si la marge demandée baisse, le titre peut dépasser le pair. La révision de l’indice ne supprime donc pas le risque lié à la qualité de l’émetteur.</p>
@@ -106,7 +101,6 @@
 <p>À la fin du troisième trimestre, elle a 1 030,30 €. Au bout d’un an, elle atteint 1 040,60 €. Elle reçoit un coupon de 40,60 €. Le capital revient alors à 1 000 €.</p>
 <p>À chaque révision, la valeur du titre inclut les intérêts accumulés. Entre deux révisions, actualise le montant prévu à la prochaine révision. Au cours du troisième trimestre, ce montant est de 1 030,30 €. Dans ce modèle, la duration reste le temps qui sépare Lina de la prochaine révision.</p>
 <h2 id="methode-6">Suivre la valeur entre deux révisions</h2>
-<small class="ref">Support 7 · p. 17–21</small>
 <p>Quand le coupon est payé une fois par an, chaque trimestre conserve les intérêts précédents. Notons Bᵢ le montant accumulé juste après la révision i et avant tout retrait. Il vaut Bᵢ₋₁ × (1 + Iᵢ × δᵢ). Le montant initial B₀ vaut N.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Trimestre</th><th scope="col">Taux annuel</th><th scope="col">Capital de départ</th><th scope="col">Intérêts réinvestis ou versés</th><th scope="col">Solde avant retrait</th></tr></thead>
 <tbody><tr><td>1</td><td>4 %</td><td>1 000,00 €</td><td>10,00 €</td><td>1 010,00 €</td></tr>
@@ -122,7 +116,6 @@
 <p>Lina place 10 000 € à 3,60 % pendant trois jours, puis à 1,80 % pendant un jour. Elle gagne 10 000 × (1,0003 × 1,00005 − 1), soit 3,50 € après arrondi.</p>
 <p>Pour obtenir le taux annuel simple, multiplie le rendement non arrondi par <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>360</mn></mrow><mrow><mn>4</mn></mrow></mfrac></math>. Vérifie dans le contrat les dates d’observation et les éventuels décalages.</p>
 <h2 id="methode-x">Reproduire un coupon lié à l’€STR</h2>
-<small class="ref">Support 7 · p. 20–22</small>
 <p>Le vendredi, une banque place 10 000 € pendant trois jours au taux de 3,60 %. Le lundi, elle récupère 10 003 €. Elle replace la totalité pendant un jour à 1,80 %. Le mardi, elle récupère 10 003,50015 €. Pour reproduire le coupon, elle retire les intérêts et conserve 10 000 €.</p>
 <p>Avec une marge annuelle de 0,50 point ajoutée après la composition, il faut ajouter 10 000 × 0,005 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>4</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math> ≈ 0,56 €. Le coupon atteint alors 4,06 €. Vérifie si le contrat ajoute la marge après le calcul ou à chaque observation. Les deux méthodes peuvent donner des résultats différents.</p>
 
@@ -146,7 +139,7 @@
 <a href="swaps.html"><small>Cours suivant →</small>Les swaps de taux</a>
 </div>
 <footer>
-<p>D’après le support du Cnam <strong>floaters-s07.pdf</strong> de Riadh Belhaj, revu par Gilles Desvilles. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<p>Inspiré du cours GFN133 de Bertrand Djembissi au Cnam.</p>
 <a href="#haut">↑ Retour au début</a>
 </footer>
 </main>
