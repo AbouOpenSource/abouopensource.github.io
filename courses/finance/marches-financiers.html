@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les marchés financiers · GFN133 — Abou Sanou</title>
+<meta name="description" content="Qui prête de l’argent à la boulangerie et qui prend le risque ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch1">
+<header>
+<div class="tag">GFN133 · Cours 01 / 08<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 24H78m-7-6 7 6-7 6M6 16 42 4 78 16M6 32l36 12 36-12"/></svg></div>
+<h1>Les marchés financiers</h1>
+<div class="lead">Qui prête de l’argent à la boulangerie et qui prend le risque ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Prêter directement ou passer par une banque</a></li>
+<li><a href="#partie-2">Qui paie quoi et à quelle date ?</a></li>
+<li><a href="#partie-3">Comment fixer un prix à l’avance ?</a></li>
+<li><a href="#partie-4">Comment les titres s’échangent-ils ?</a></li>
+<li><a href="#partie-5">Pourquoi deux titres identiques ont-ils le même prix ?</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>La boulangerie veut acheter un four à 1 000 €. Elle espère en tirer 1 150 € dans un an. Lina peut lui prêter 1 000 € pour un an. Comment faire ?</p>
+<h2 id="partie-1">Prêter directement ou passer par une banque</h2>
+<p>Lina peut prêter directement à la boulangerie. En échange, elle reçoit un document appelé « titre de dette ». La boulangerie s’engage à lui verser 1 040 € dans un an.</p>
+<p>Si tout se passe comme prévu, Lina gagne 40 €. Il reste 110 € à la boulangerie. Mais si la boulangerie ne rembourse pas tout, Lina reçoit moins que prévu. On parle alors de défaut de paiement.</p>
+<p>Lina peut aussi déposer ses 1 000 € à la banque. La banque prête ensuite à la boulangerie. C’est la banque qui doit rendre son argent à Lina. Lina a donc une créance sur la banque.</p>
+<figure><h3>Le parcours des 1 000 €</h3><small>Financement direct</small><div class="route"><b>Lina</b><span>→</span><b>Boulangerie</b></div><small>Financement indirect</small><div class="route"><b>Lina</b><span>→</span><b>Banque</b><span>→</span><b>Boulangerie</b></div>Les remboursements suivent le chemin inverse.</figure>
+<p>Un ménage, une entreprise ou un État peut avoir de l’argent à prêter. À un autre moment, il peut avoir besoin d’emprunter.</p>
+<p>L’encours est le montant de la dette à une date précise. Imagine que tu dois 1 000 €. Tu empruntes encore 300 € et tu rembourses 200 €. Ton nouvel encours est de 1 100 €.</p>
+<h2 id="partie-2">Qui paie quoi et à quelle date ?</h2>
+<p>Chaque somme versée ou reçue à une date donnée est un flux. Lina note « − » quand elle paie et « + » quand elle reçoit de l’argent. La boulangerie fait l’inverse.</p>
+<p>Avec une obligation, Lina prête de l’argent. Le contrat précise les paiements prévus. Avec une action, Lina possède une part de l’entreprise. Elle peut recevoir une part des bénéfices, appelée dividende. Le dividende et le prix de revente peuvent varier.</p>
+<p>On peut aussi suivre la valeur du titre F au fil du temps. Sans versement intermédiaire, le gain est la différence entre le prix final et le prix initial. Divise ce gain par le prix initial pour obtenir le rendement.</p>
+<p>Si l’évolution est entièrement connue, on dit qu’elle est déterministe. Si elle dépend aussi du hasard, elle est aléatoire. Le support note cette variation dF = μ(t) dt + σ(t) dB(t). Le premier terme décrit la tendance. Le second représente la part imprévisible.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Instrument</th><th>Aujourd’hui</th><th>Dans un an</th></tr></thead><tbody><tr><td>Prêt accordé par Lina</td><td>−1 000 €</td><td>+1 040 € si paiement intégral</td></tr><tr><td>Action achetée 100 €</td><td>−100 €</td><td>Dividende éventuel + prix de vente</td></tr><tr><td>Achat à terme à 70 €</td><td>Souvent 0 € au départ</td><td>Valeur reçue moins 70 €</td></tr></tbody></table></div><h2 id="partie-3">Comment fixer un prix à l’avance ?</h2>
+<p>Une compagnie aérienne achètera du carburant dans six mois. Elle fixe dès aujourd’hui le prix avec le producteur. Ils conviennent de 70 € par unité.</p>
+<p>Si le prix atteint 100 €, la compagnie économise 30 € par unité. S’il tombe à 40 €, elle paie 30 € de plus. Ce que l’un gagne, l’autre le perd.</p>
+<p>Le prix est fixé, mais un partenaire peut manquer à son engagement. C’est le risque de contrepartie. Le carburant prévu au contrat peut aussi différer de celui dont la compagnie a besoin.</p>
+<p>Un contrat à terme ferme oblige les deux parties à respecter l’accord. Pour un « forward », elles négocient directement les conditions. On dit qu’elles traitent de gré à gré. Un « future » suit des règles communes. Les pertes donnent généralement lieu à des versements quotidiens, appelés appels de marge.</p>
+<p>Avec une option, l’acheteur paie une prime pour avoir le choix. Un « call » lui donne le droit d’acheter. Un « put » lui donne le droit de vendre. Le prix convenu s’appelle le prix d’exercice K.</p>
+<p>L’option porte sur un actif ou un indice, appelé sous-jacent. Il peut s’agir d’une action, d’une devise ou d’une matière première. On note S sa valeur à l’échéance.</p>
+<div class="eq"><div><small>Option d’achat</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>achat</mtext></mrow></msub><mo>=</mo><mi>max</mi><mo>(</mo><mi>S</mi><mo>−</mo><mi>K</mi><mo>,</mo><mn>0</mn><mo>)</mo></math></div><div><small>Option de vente</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>vente</mtext></mrow></msub><mo>=</mo><mi>max</mi><mo>(</mo><mi>K</mi><mo>−</mo><mi>S</mi><mo>,</mo><mn>0</mn><mo>)</mo></math></div></div>
+<p>Lina paie 4 € pour avoir le droit d’acheter à 70 €. Si le prix atteint 100 €, elle économise 30 €. Une fois la prime déduite, elle gagne 26 € hors frais de financement.</p>
+<p>Si le prix tombe à 40 €, Lina renonce à acheter à 70 €. Elle perd les 4 € de prime.</p>
+<h2 id="partie-4">Comment les titres s’échangent-ils ?</h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Question</th><th>Distinction</th><th>Exemple</th></tr></thead><tbody><tr><td>Qui reçoit l’argent ?</td><td>Primaire / secondaire</td><td>Émetteur à la création, investisseur vendeur ensuite</td></tr><tr><td>Quand livre-t-on ?</td><td>Comptant / terme</td><td>Paiement rapide ou achat futur à un prix fixé aujourd’hui</td></tr><tr><td>Quelle durée ?</td><td>Monétaire / obligataire</td><td>Trésorerie à 90 jours ou emprunt à dix ans</td></tr><tr><td>Quelles règles ?</td><td>Marché organisé / gré à gré</td><td>Règles du marché ou accord entre deux partenaires</td></tr><tr><td>Où sont les ordres ?</td><td>Centralisé / fragmenté</td><td>Carnet unique ou plusieurs lieux de négociation</td></tr><tr><td>Quand fixe-t-on le cours ?</td><td>Continu / fixing</td><td>À chaque échange ou à une heure prévue</td></tr></tbody></table></div>
+<p>Euronext organise les échanges selon des règles précises. Un courtier met acheteurs et vendeurs en relation. Un négociant achète et vend pour son propre compte.</p>
+<p>Un teneur de marché affiche deux prix. Par exemple, il achète à 99,90 € et vend à 100,10 €. L’écart de 0,20 € s’appelle la fourchette. Si tu achètes puis revends aussitôt aux mêmes prix, tu perds 0,20 € hors frais.</p>
+<p>La profondeur du marché indique combien de titres tu peux échanger à chaque prix. Pour certaines transactions, une chambre de compensation intervient entre les deux parties. Elle leur demande des garanties.</p>
+<p>Le courtier peut facturer une commission. Le teneur de marché, lui, s’engage à afficher ses prix pour une quantité minimale de titres.</p>
+<h2 id="partie-5">Pourquoi deux titres identiques ont-ils le même prix ?</h2>
+<p>À l’équilibre, les acheteurs veulent autant de titres que les vendeurs en proposent. Imagine deux titres identiques. Chacun versera 100 € demain. Le premier coûte 97 € et le second 98 €.</p>
+<p>Supposons que tu puisses vendre un titre emprunté sans frais. C’est une vente à découvert. Tu vends le second titre à 98 € et tu achètes le premier à 97 €. Tu gagnes 1 € aujourd’hui. Demain, les 100 € reçus couvrent les 100 € que tu dois verser.</p>
+<p>Ce gain sans risque s’appelle un arbitrage. Il disparaît quand les prix s’alignent. On peut donc estimer le prix d’un titre en reproduisant ses paiements et ses risques. C’est la valorisation par duplication.</p>
+<p>Quelles informations le prix reflète-t-il déjà ? C’est la question de l’efficience informationnelle. On distingue trois hypothèses.</p>
+<p>Dans la forme faible, le prix tient compte des cours passés. Dans la forme semi-forte, il intègre toutes les informations publiques. Dans la forme forte, il inclut même les informations privées.</p>
+<p>La liquidité indique si tu peux revendre facilement. La sécurité du règlement concerne la bonne exécution du paiement et de la livraison.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Une obligation est revendue pour 980 €. Combien touche l’émetteur sur cette vente ?</summary>
+<p>L’émetteur ne reçoit rien. Sur le marché secondaire, les 980 € vont au vendeur. Le nouvel acheteur aura droit aux prochains paiements.</p>
+</details>
+<details><summary>Deux titres promettent 100 €. Un seul est garanti. Si leurs prix diffèrent, y a-t-il forcément un arbitrage ?</summary>
+<p>Non. En cas de défaut, les montants reçus peuvent différer. Compare aussi les dates, les devises et les conditions de paiement.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="../bond.html"><small>← Sommaire</small>Le parcours</a>
+<a href="taux-interet.html"><small>Cours suivant →</small>Les taux d’intérêt</a>
+</div>
+<footer>
+<p>D’après le support du Cnam <strong>Introduction.pdf</strong> de Bertrand Djembissi. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>

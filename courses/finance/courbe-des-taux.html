@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La courbe des taux · GFN133 — Abou Sanou</title>
+<meta name="description" content="Pourquoi la banque propose-t-elle des taux différents selon la durée ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch6">
+<header>
+<div class="tag">GFN133 · Cours 06 / 08<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 41C19 13 35 7 79 7M5 41H79M24 41V20M47 41V10M70 41V7"/></svg></div>
+<h1>La courbe des taux</h1>
+<div class="lead">Pourquoi la banque propose-t-elle des taux différents selon la durée ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Lire les axes</a></li>
+<li><a href="#partie-2">Séparer les coupons du remboursement</a></li>
+<li><a href="#partie-3">Quand deux dates sont inconnues</a></li>
+<li><a href="#partie-4">Calculer trois facteurs pas à pas</a></li>
+<li><a href="#partie-5">Fixer aujourd’hui le taux d’un emprunt futur</a></li>
+<li><a href="#partie-6">Changer de convention</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>La boulangerie prévoit un achat dans un an et un autre dans trois ans. La banque propose un taux différent pour chaque durée.</p>
+<p>La courbe des taux montre les taux observés le même jour pour plusieurs durées. On l’appelle aussi « structure par terme ». Pour comparer les taux, garde la même devise, des risques de crédit proches et des règles de calcul comparables.</p>
+<h2 id="partie-1">Lire les axes</h2>
+<p>Lis la durée sur l’axe horizontal et le taux sur l’axe vertical. Si la courbe monte, les taux longs dépassent les taux courts. Si elle descend, c’est l’inverse. Le taux le plus élevé peut aussi se trouver au milieu.</p>
+<p>Une courbe compare plusieurs durées à une date précise. Une série du TEC 10 suit le taux à dix ans au fil du temps. La durée reste alors la même.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Courbe</th><th>Question posée</th></tr></thead><tbody><tr><td>Taux actuariels des titres in fine (TATIF)</td><td>Quel taux unique reproduit le prix de chaque titre avec ses coupons ?</td></tr><tr><td>Taux au pair</td><td>Quel coupon ferait valoir 100 à un titre de nominal 100 ?</td></tr><tr><td>Taux zéro coupon au comptant zₜ</td><td>Quel rendement donne un paiement unique à la date t ?</td></tr><tr><td>Taux à terme ou forward</td><td>Quel taux futur peut-on verrouiller avec les prix du jour ?</td></tr></tbody></table></div>
+<p>Deux obligations peuvent être remboursées le même jour et offrir des rendements différents. C’est possible si leurs coupons diffèrent et si les taux varient selon la durée.</p>
+<p>Pour calculer le prix, traite chaque paiement séparément. Dₜ désigne la valeur actuelle de 1 € reçu dans t années.</p>
+<div class="eq"><div><small>Facteur d’actualisation</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>D</mi></mrow><mrow><mi>t</mi></mrow></msub><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mrow><mi>z</mi></mrow><mrow><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><mo>−</mo><mi>t</mi></mrow></msup></math></div><div><small>Taux zéro coupon</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>z</mi></mrow><mrow><mi>t</mi></mrow></msub><mo>=</mo><msup><mrow><msub><mrow><mi>D</mi></mrow><mrow><mi>t</mi></mrow></msub></mrow><mrow><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>t</mi></mrow></mfrac></mrow></msup><mo>−</mo><mn>1</mn></math></div><div><small>Prix</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mi>F</mi></mrow><mrow><mi>t</mi></mrow></msub><msub><mrow><mi>D</mi></mrow><mrow><mi>t</mi></mrow></msub></math></div></div>
+<p>À court terme, commence par calculer le facteur d’actualisation. À 3,60 % simple sur 90 jours en base 360, D = 1/1,009.</p>
+<p>En base 365 fixe, le même placement affiche un taux simple de 3,60 % × 365/360 = 3,65 %. Son taux annuel composé en base 365 vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mn>1,009</mn></mrow><mrow><mfrac><mrow><mn>365</mn></mrow><mrow><mn>90</mn></mrow></mfrac></mrow></msup><mo>−</mo><mn>1</mn></math>.</p>
+<h2 id="partie-2">Séparer les coupons du remboursement</h2>
+<p>Une obligation de 500 € à 4 % sur quatre ans verse quatre coupons de 20 €. Elle rembourse aussi 500 € à la fin. Le démembrement permet de vendre chaque paiement séparément. Si on peut les séparer et les réunir sans frais, leur valeur totale reste la même.</p>
+<p>Comment calculer les facteurs quand on ne connaît pas le prix de chaque paiement ? Crée un tableau avec une ligne par obligation et une colonne par date. Inscris les paiements, puis le prix de chaque obligation à droite.</p>
+<p>Chaque ligne donne une équation. Il faut trois équations indépendantes pour trouver trois facteurs. Si chaque ligne ajoute une seule date, tu peux avancer étape par étape. Cette méthode s’appelle le « bootstrap ».</p>
+<h2 id="partie-3">Quand deux dates sont inconnues</h2>
+<p>Deux obligations arrivent à échéance dans deux ans. La première coûte 98 € et verse 4 €, puis 104 €. La seconde coûte 107,30 € et verse 9 €, puis 109 €. Cherchons D₁ et D₂ ensemble.</p>
+<p>La première donne 4 D₁ + 104 D₂ = 98. La seconde donne 9 D₁ + 109 D₂ = 107,30. Soustrais la première équation de la seconde. Il reste 5 D₁ + 5 D₂ = 9,30. Donc D₁ + D₂ = 1,86.</p>
+<p>La première équation devient 4 × 1,86 + 100 D₂ = 98. On obtient D₂ = 0,9056, puis D₁ = 0,9544. Les taux zéro valent donc 1/0,9544 − 1 ≈ 4,78 % et 1/√0,9056 − 1 ≈ 5,08 %.</p>
+<h2 id="partie-4">Calculer trois facteurs pas à pas</h2>
+<p>Trois obligations valent chacune 100 € juste après le versement du coupon. Chacune rembourse 100 € à la fin. Leurs taux annuels sont de 2 %, 3 % et 4 %.</p>
+<p>La première verse 102 € dans un an. La deuxième verse 3 € la première année, puis 103 € la deuxième. La troisième verse 4 €, puis 4 €, puis 104 €.</p>
+<p>Chaque obligation vaut son nominal. Dans ce cas, son taux de coupon est aussi son taux actuariel. On peut donc partir des taux actuariels des titres in fine (TATIF) au pair pour retrouver les taux zéro.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Maturité</th><th>Isoler le dernier facteur</th><th>D</th><th>Taux zéro</th></tr></thead><tbody><tr><td>1 an</td><td>100 / 102</td><td>0,980392</td><td>2,000 %</td></tr><tr><td>2 ans</td><td>(100 − 3 D₁) / 103</td><td>0,942319</td><td>3,015 %</td></tr><tr><td>3 ans</td><td>(100 − 4 D₁ − 4 D₂) / 104</td><td>0,887588</td><td>4,055 %</td></tr></tbody></table></div>
+<p>Pour la deuxième obligation, retire du prix la valeur actuelle du premier coupon. Tu peux alors calculer D₂. Vérifie ensuite le prix de la troisième obligation avec 4 D₁ + 4 D₂ + 104 D₃ ≈ 100.</p>
+<p>La formule générale utilise un nominal de 1. Écris le taux au pair cₙ sous forme décimale.</p>
+<div class="eq"><div><small>Facteur de la dernière échéance</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>n</mi></mrow></msub><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mrow><mi>D</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>+</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>n</mi></mrow></msub></mrow></mfrac></math></div><div><small>Taux au pair</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>c</mi></mrow><mrow><mi>n</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msub></mrow><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mi>D</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></mfrac></math></div></div>
+<p>En pratique, les prix d’achat et de vente diffèrent. Il manque aussi des prix pour certaines dates. On estime alors les valeurs manquantes entre deux points connus. C’est l’interpolation. On peut, par exemple, interpoler les logarithmes des facteurs.</p>
+<h2 id="partie-5">Fixer aujourd’hui le taux d’un emprunt futur</h2>
+<p>La boulangerie aura besoin de 1 000 € dans un an. Elle veut les rembourser un an plus tard. Elle emprunte aujourd’hui 1 000 × D₁ sur deux ans. Elle place cette même somme pendant un an. Aujourd’hui, les deux opérations se compensent.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Opération</th><th>Aujourd’hui</th><th>An 1</th><th>An 2</th></tr></thead><tbody><tr><td>Emprunt long</td><td>+980,39 €</td><td>0</td><td>−1 040,40 €</td></tr><tr><td>Placement court</td><td>−980,39 €</td><td>+1 000 €</td><td>0</td></tr><tr><td>Total</td><td>0</td><td>+1 000 €</td><td>−1 040,40 €</td></tr></tbody></table></div>
+<p>La boulangerie a fixé son taux pour la deuxième année. Il vaut D₁/D₂ − 1 = 4,0404 %. Pour préparer un placement futur, inverse les opérations.</p>
+<p>Ce raisonnement suppose que tu peux prêter et emprunter aux mêmes conditions. Si deux suites de paiements identiques avaient des prix différents, un arbitrage serait possible.</p>
+<figure id="curve"></figure>
+<h2 id="partie-6">Changer de convention</h2>
+<p>Le placement commence dans T années et dure n années. Compare deux choix. Tu peux placer ton argent dès maintenant jusqu’à T+n. Tu peux aussi le placer jusqu’à T, puis le replacer au taux fixé aujourd’hui.</p>
+<p>En l’absence d’arbitrage, les deux choix donnent le même montant final. Pour trouver le taux à terme, calcule Q = D(T)/D(T+n).</p>
+<div class="eq"><div><small>Rapport des facteurs</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>Q</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>z</mi><mo>(</mo><mi>T</mi><mo>+</mo><mi>n</mi><mo>)</mo><mo>)</mo></mrow><mrow><mi>T</mi><mo>+</mo><mi>n</mi></mrow></msup></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>z</mi><mo>(</mo><mi>T</mi><mo>)</mo><mo>)</mo></mrow><mrow><mi>T</mi></mrow></msup></mrow></mfrac></math></div><div><small>Composé annuel</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>f</mi><mo>=</mo><msup><mrow><mi>Q</mi></mrow><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></msup><mo>−</mo><mn>1</mn></math></div><div><small>Simple</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>f</mi><mo>=</mo><mfrac><mrow><mi>Q</mi><mo>−</mo><mn>1</mn></mrow><mrow><mtext>fraction de période</mtext></mrow></mfrac></math></div><div><small>Continu</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>f</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mo>(</mo><mi>Q</mi><mo>)</mo></mrow><mrow><mi>n</mi></mrow></mfrac></math></div></div>
+<p>Le taux à terme, ou « forward », dépend des prix du jour et des primes de risque. Dans un an, le taux du marché pourra être différent. Si tu attends pour replacer ton argent, tu risques d’obtenir un taux plus bas. C’est le risque de réinvestissement.</p>
+<p>Sur trois ans, la même règle donne (1 + z₃)³ = (1 + z₁) × (1 + f₁,₂) × (1 + f₂,₃). Ici, f₁,₂ est le taux fixé aujourd’hui pour la deuxième année. Le taux f₂,₃ couvre la troisième année.</p>
+<p>Si les taux futurs dépassent les taux à terme, renouveler ses placements peut rapporter davantage. S’ils sont plus bas, le placement long au taux fixé dès le départ peut être plus avantageux.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Un titre verse 5 €, puis 5 €, puis 105 €. Combien vaut-il aujourd’hui avec les trois facteurs du tableau ?</summary>
+<p>Il verse 1 € de plus chaque année que le titre à 4 %. Il vaut donc 100 + D₁ + D₂ + D₃ ≈ 102,81 €.</p>
+</details>
+<details><summary>Quel taux peut-on fixer aujourd’hui pour la troisième année ?</summary>
+<p>D₂/D₃ − 1 ≈ 6,17 %. Le taux zéro à trois ans couvre toute la période. Il vaut environ 4,055 %.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="obligations.html"><small>← Cours précédent</small>Les obligations à taux fixe</a>
+<a href="taux-flottant.html"><small>Cours suivant →</small>Les obligations à taux flottant</a>
+</div>
+<footer>
+<p>D’après le support du Cnam <strong>structure-par-terme.pdf</strong> de Bertrand Djembissi. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>

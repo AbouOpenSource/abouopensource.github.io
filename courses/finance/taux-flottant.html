@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les obligations à taux flottant · GFN133 — Abou Sanou</title>
+<meta name="description" content="Quand peut-on connaître le montant du prochain coupon ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch7">
+<header>
+<div class="tag">GFN133 · Cours 07 / 08<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 33H22V16H42V26H62V7H80M4 41H80"/></svg></div>
+<h1>Les obligations à taux flottant</h1>
+<div class="lead">Quand peut-on connaître le montant du prochain coupon ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Comment calculer le coupon ?</a></li>
+<li><a href="#partie-2">Révisable ou variable ?</a></li>
+<li><a href="#partie-3">Pourquoi le titre retrouve-t-il sa valeur nominale ?</a></li>
+<li><a href="#partie-4">Que se passe-t-il si les investisseurs exigent une marge plus élevée ?</a></li>
+<li><a href="#partie-5">Capitaliser des taux successifs</a></li>
+<li><a href="#partie-6">Passer au jour le jour</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>Lina achète une obligation à taux fixe. Tant que le capital reste le même, elle connaît ses coupons à l’avance. Avec une obligation à taux flottant, ou « floater », les intérêts suivent un indice.</p>
+<p>Pour lire le contrat, pose trois questions. Quand observe-t-on l’indice ? Quand les intérêts commencent-ils à courir ? Quand Lina les reçoit-elle ?</p>
+<h2 id="partie-1">Comment calculer le coupon ?</h2>
+<div class="eq"><div><small>Coupon en euros</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>C</mi><mo>=</mo><mi>N</mi><mo>(</mo><mi>α</mi><mi>I</mi><mo>+</mo><mi>m</mi><mo>)</mo><mi>δ</mi></math></div></div>
+<p>N désigne le nominal et I le taux annuel de référence. Multiplie I par le coefficient α. Ajoute ensuite la marge m prévue au contrat.</p>
+<p>La lettre δ indique la part de l’année couverte par le coupon. On divise souvent le nombre de jours réels par 360. Si N vaut 1, la formule donne les intérêts pour 1 € investi.</p>
+<p>Lina place 10 000 € pendant 90 jours. L’Euribor à trois mois vaut 3 %. Le contrat retient tout l’indice (α = 1) et ajoute 50 points de base. Le taux annuel atteint donc 3,50 %.</p>
+<p>Le coupon vaut 10 000 × (0,03 + 0,005) × 90/360 = 87,50 €. Si le contrat retient seulement 80 % de l’indice, α vaut 0,8. Le taux passe à 2,90 % et le coupon à 72,50 €.</p>
+<figure id="float"></figure>
+<h2 id="partie-2">Révisable ou variable ?</h2>
+<p>Dans ce cours, « révisable » signifie que le taux est fixé en début de période. On dit aussi « prédéterminé ». Lina connaît dès le début du trimestre les intérêts qu’elle recevra à la fin.</p>
+<p>Avec un taux variable « postdéterminé », le calcul utilise les taux observés pendant la période. Lina doit attendre la fin pour connaître le montant exact.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Produit</th><th>Début</th><th>En cours de période</th><th>Fin</th></tr></thead><tbody><tr><td>Révisable trimestriel</td><td>Fixer le taux à trois mois</td><td>Le coupon est connu</td><td>Payer puis réviser</td></tr><tr><td>Variable annuel capitalisé</td><td>Fixer le premier trimestre</td><td>Renouveler et capitaliser chaque trimestre</td><td>Payer les intérêts cumulés</td></tr></tbody></table></div><h2 id="partie-3">Pourquoi le titre retrouve-t-il sa valeur nominale ?</h2>
+<p>Lina place 1 000 € pour trois mois au taux du marché. Chaque trimestre, elle retire les intérêts et replace les 1 000 €. Ce renouvellement s’appelle le « rollover ».</p>
+<p>Dans le modèle du cours, une seule courbe sert à calculer tous les taux. L’indice porte sur trois mois. Le contrat reprend tout l’indice (α = 1), sans marge. Le placement et l’obligation présentent le même risque.</p>
+<p>Le placement reproduit alors les paiements de l’obligation. Juste après le versement du coupon et la révision du taux, les deux valent 1 000 €. L’obligation revient au pair.</p>
+<p>Entre deux révisions, Lina connaît déjà le prochain coupon C. Après son versement, le titre vaudra de nouveau son nominal N dans ce modèle. Pour trouver le prix actuel, actualise N + C. Utilise le taux simple du jour r et la durée restante d en années.</p>
+<div class="eq"><div><small>Prix plein entre deux révisions</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mi>N</mi><mo>+</mo><mi>C</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi><mi>d</mi></mrow></mfrac></math></div></div>
+<p>Lina attend un coupon de 10 € dans 45 jours. Le taux annuel pour ces 45 jours est de 3,2 %. En base 360, d vaut 45/360. Le prix est donc de 1 010/1,004 = 1 005,98 €.</p>
+<p>Dans ce modèle, la duration est le temps qui reste avant la prochaine révision, soit 45 jours. La sensibilité au taux simple vaut d/(1+rd), soit environ 0,125 an. Le remboursement final peut être bien plus lointain.</p>
+<h2 id="partie-4">Que se passe-t-il si les investisseurs exigent une marge plus élevée ?</h2>
+<p>Si l’émetteur paraît moins solide, les investisseurs peuvent demander une marge plus élevée. Appelons m* cette nouvelle marge. Le contrat de Lina garde sa marge initiale m.</p>
+<p>Compare son obligation à un titre qui offre m* et vaut le pair. À chaque période i, Lina reçoit N × (m* − m) × δᵢ de moins. Son titre perd donc de la valeur.</p>
+<div class="eq"><div><small>Valeur à la révision</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>V</mi><mo>≈</mo><mi>N</mi><mo>+</mo><mi>N</mi><mo>(</mo><mi>m</mi><mo>−</mo><msup><mrow><mi>m</mi></mrow><mrow><mo>∗</mo></mrow></msup><mo>)</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mi>δ</mi></mrow><mrow><mi>i</mi></mrow></msub><msub><mrow><mi>D</mi></mrow><mrow><mi>i</mi></mrow></msub></math></div></div>
+<p>Pour 1 000 € de nominal, le contrat ajoute 0,50 % par an. Le marché demande maintenant 1 %. Il manque donc 5 € par an pendant les deux années restantes.</p>
+<p>Les facteurs d’actualisation sont de 0,96 et 0,92. Leur somme vaut 1,88. À la révision, le titre vaut environ 1 000 − 5 × 1,88 = 990,60 €. Ce calcul suppose une marge exigée stable et des facteurs adaptés au risque du titre.</p>
+<h2 id="partie-5">Capitaliser des taux successifs</h2>
+<p>Le taux change chaque trimestre, mais Lina ne reçoit qu’un coupon par an. Les intérêts de chaque trimestre restent donc investis jusqu’au paiement.</p>
+<p>Le signe Π indique qu’il faut multiplier les facteurs. Pour chaque période k, Iₖ est le taux simple et δₖ la durée en années. Ici, α vaut 1 et la marge est nulle.</p>
+<div class="eq"><div><small>Capital accumulé</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>accumulé</mtext></mrow></msub><mo>=</mo><mi>N</mi><munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mo>(</mo><mn>1</mn><mo>+</mo><msub><mrow><mi>I</mi></mrow><mrow><mi>k</mi></mrow></msub><msub><mrow><mi>δ</mi></mrow><mrow><mi>k</mi></mrow></msub><mo>)</mo></math></div><div><small>Coupon versé</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>C</mi><mo>=</mo><msub><mrow><mi>V</mi></mrow><mrow><mtext>accumulé</mtext></mrow></msub><mo>−</mo><mi>N</mi></math></div></div>
+<p>Lina place 1 000 € à 4 % par an pendant quatre trimestres égaux. Chaque trimestre rapporte 1 %. Après trois mois, elle a 1 010 €. Après six mois, elle a 1 020,10 €. Les 20,10 € d’intérêts restent investis.</p>
+<p>À la fin du troisième trimestre, elle a 1 030,30 €. Au bout d’un an, elle atteint 1 040,60 €. Elle reçoit un coupon de 40,60 €. Le capital revient alors à 1 000 €.</p>
+<p>À chaque révision, la valeur du titre inclut les intérêts accumulés. Entre deux révisions, actualise le montant prévu à la prochaine révision. Au cours du troisième trimestre, ce montant est de 1 030,30 €. Dans ce modèle, la duration reste le temps qui sépare Lina de la prochaine révision.</p>
+<h2 id="partie-6">Passer au jour le jour</h2>
+<p>Pour reproduire un coupon lié à l’€STR composé, renouvelle le placement chaque jour ouvré. Replace à la fois le capital et les intérêts. Le taux du vendredi peut couvrir trois jours. Le facteur correspondant vaut alors 1 + r × 3/360.</p>
+<p>Lina place 10 000 € à 3,60 % pendant trois jours, puis à 1,80 % pendant un jour. Elle gagne 10 000 × (1,0003 × 1,00005 − 1), soit 3,50 € après arrondi.</p>
+<p>Pour obtenir le taux annuel simple, multiplie le rendement non arrondi par 360/4. Vérifie dans le contrat les dates d’observation et les éventuels décalages.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Si l’Euribor monte demain, le coupon déjà fixé hier augmente-t-il ?</summary>
+<p>Non. Le coupon déjà fixé reste le même. La prochaine révision utilisera le taux observé à cette date. Le prix du titre peut changer entre-temps.</p>
+</details>
+<details><summary>La marge demandée reste stable. Entre deux coupons, l’obligation vaut-elle toujours son nominal ?</summary>
+<p>Non. Les intérêts s’accumulent et les taux du marché peuvent changer. Dans notre exemple, le titre revient au pair juste après le paiement et la révision.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="courbe-des-taux.html"><small>← Cours précédent</small>La courbe des taux</a>
+<a href="swaps.html"><small>Cours suivant →</small>Les swaps de taux</a>
+</div>
+<footer>
+<p>D’après le support du Cnam <strong>floaters-s07.pdf</strong> de Riadh Belhaj, revu par Gilles Desvilles. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>

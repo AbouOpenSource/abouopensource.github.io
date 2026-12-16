@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les obligations à taux fixe · GFN133 — Abou Sanou</title>
+<meta name="description" content="Pourquoi une obligation de 1 000 € peut-elle coûter 972,77 € ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch5">
+<header>
+<div class="tag">GFN133 · Cours 05 / 08<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 42H79M12 42V33H23V42M34 42V33H45V42M56 42V5H67V42M56 14H67"/></svg></div>
+<h1>Les obligations à taux fixe</h1>
+<div class="lead">Pourquoi une obligation de 1 000 € peut-elle coûter 972,77 € ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Lire la fiche d’émission</a></li>
+<li><a href="#partie-2">Comment acheter et revendre une obligation ?</a></li>
+<li><a href="#partie-3">Ce qui change selon le contrat</a></li>
+<li><a href="#partie-4">Du coupon au rendement actuariel</a></li>
+<li><a href="#partie-5">Que paies-tu entre deux coupons ?</a></li>
+<li><a href="#partie-6">Pourquoi le risque fait-il varier le prix ?</a></li>
+<li><a href="#partie-7">Que se passe-t-il si les deux taux montent ?</a></li>
+<li><a href="#partie-8">Complément · Mesurer l’effet d’une hausse de taux</a></li>
+<li><a href="#partie-9">Revendre avant le terme</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>Lina envisage d’acheter une obligation. Une entreprise veut emprunter 100 000 €. Elle vend 100 obligations à 1 000 € chacune. Ces 1 000 € représentent la valeur nominale de chaque obligation.</p>
+<p>L’entreprise promet de verser 4 % par an pendant trois ans. C’est un coupon annuel de 40 €. Elle doit aussi rembourser les 1 000 € à la fin. C’est un remboursement au pair. Si elle tient ses engagements, Lina recevra 40 €, puis 40 €, puis 1 040 €.</p>
+<p>Les États, les banques et les entreprises peuvent émettre des obligations. Parmi les acheteurs, on trouve des particuliers, des assureurs et des fonds de placement.</p>
+<figure style="max-width:390px;margin-inline:auto"><svg class="timeline" viewBox="0 0 360 238" role="img" aria-label="Lina reçoit 40 € chacune des deux premières années, puis 40 € et 1 000 € la troisième année.">
+<g font-family="Georgia,serif" fill="#202c29">
+<text x="6" y="26" font-size="19" font-style="italic">Ce que reçoit Lina</text>
+<path d="M6 40H354M6 104H354M6 151H354" stroke="#ccd1ca" fill="none"/>
+<g font-family="Manrope,Arial,sans-serif" font-size="13" fill="#53615b">
+<text x="6" y="89">Intérêts</text><text x="6" y="135">Capital</text><text x="6" y="182">Total reçu</text>
+</g>
+<g text-anchor="middle" font-size="17" style="font-variant-numeric:tabular-nums">
+<g font-family="Manrope,Arial,sans-serif" font-size="13"><text x="130" y="63">An 1</text><text x="214" y="63">An 2</text><text x="307" y="63">An 3</text></g>
+<text x="130" y="89">40 €</text><text x="214" y="89">40 €</text><text x="307" y="89">40 €</text>
+<text x="130" y="135">—</text><text x="214" y="135">—</text><text x="307" y="135">1 000 €</text>
+<g fill="#196252" font-size="21"><text x="130" y="183">40 €</text><text x="214" y="183">40 €</text><text x="307" y="183">1 040 €</text></g>
+</g>
+<path d="M7 207H351l-6 -4m6 4-6 4" stroke="#196252" fill="none"/>
+<g fill="#196252"><circle cx="130" cy="207" r="3"/><circle cx="214" cy="207" r="3"/><circle cx="307" cy="207" r="3"/></g>
+</g></svg></figure>
+<h2 id="partie-1">Lire la fiche d’émission</h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Clause</th><th>Ce qu’il faut chercher</th></tr></thead><tbody><tr><td>Émetteur et rang</td><td>Qui doit payer ? Quelles créances passent avant la tienne en cas de liquidation ?</td></tr><tr><td>Nominal N et devise</td><td>Base de calcul du coupon, ici 1 000 €</td></tr><tr><td>Jouissance, règlement et échéance</td><td>Début des intérêts, échange argent contre titres, fin du contrat</td></tr><tr><td>Taux facial et fréquence</td><td>À 4 % par an, tu reçois 40 € par an. Avec deux semestres égaux au taux proportionnel, tu reçois deux fois 20 €.</td></tr><tr><td>Prix d’émission et remboursement</td><td>À 98 %, tu paies 980 €. À 101 %, tu récupères 1 010 € hors coupons.</td></tr><tr><td>Clauses particulières</td><td>Remboursement anticipé, conversion en actions, garanties ou subordination</td></tr></tbody></table></div>
+<p>Au pair signifie « à 100 % de la valeur nominale ». Dans le dernier exemple, Lina paie 980 € pour un nominal de 1 000 €. La différence de 20 € est une décote. Le support l’appelle « prime d’émission ».</p>
+<p>Lina recevra 1 010 € au remboursement. La prime de remboursement est donc de 10 €. Entre l’achat et le remboursement, l’écart total atteint 30 € hors coupons.</p>
+<h2 id="partie-2">Comment acheter et revendre une obligation ?</h2>
+<p>Quand plusieurs banques organisent la vente et recueillent les ordres d’achat, on parle de syndication. Dans une adjudication, l’émetteur classe les offres. Il peut, par exemple, retenir les prix les plus élevés en premier.</p>
+<p>Sur le marché secondaire, le teneur de marché affiche deux prix en pourcentage du nominal. S’il affiche 99,80 et 100,10, tu achètes à 100,10 et tu revends à 99,80. Pour un nominal de 1 000 €, l’écart est de 3 €.</p>
+<p>L’État peut émettre de nouvelles OAT identiques à celles qui circulent déjà. On dit qu’il rouvre une ligne. Les nouveaux titres donnent les mêmes droits aux prochains paiements. Leur prix dépend des taux du jour.</p>
+<p>Le TME indique la moyenne mensuelle des rendements des emprunts d’État qui ont encore plus de sept ans à courir. Le TEC n indique le rendement pour une durée constante de n années. On l’estime à partir de titres de durées voisines.</p>
+<p>Le support présente aussi le TMO, ou taux moyen obligataire. Cet ancien indicateur suivait les émissions des entreprises les mieux notées. Les émissions les plus importantes pesaient davantage dans la moyenne.</p>
+<h2 id="partie-3">Ce qui change selon le contrat</h2>
+<p>Une obligation zéro coupon verse tout à la fin. Une obligation à taux flottant verse des intérêts qui suivent un indice de taux.</p>
+<p>Pour une obligation indexée, un indice économique peut faire varier le capital ou le coupon. Les OATi suivent l’inflation française hors tabac. Les OAT€i suivent celle de la zone euro, également hors tabac.</p>
+<p>Prenons un nominal de 1 000 €. Avec un coefficient de 1,08, le calcul se fait sur 1 080 €. À un taux réel de 2 %, le coupon vaut 21,60 €.</p>
+<p>L’émetteur peut rembourser le capital en une fois ou par parts égales. Il peut aussi verser la même somme chaque année, intérêts compris.</p>
+<p>Parfois, il rembourse les titres par groupes. Vérifie qui reçoit de l’argent à chaque date. Certains porteurs récupèrent-ils tout leur capital ? Ou chacun en récupère-t-il une partie ?</p>
+<h2 id="partie-4">Du coupon au rendement actuariel</h2>
+<p>Le contrat fixe le coupon. Le rendement dépend aussi du prix que tu paies. Quel taux donne aux paiements promis une valeur actuelle égale à ce prix ? C’est le rendement actuariel y, autrement dit le TRI de l’obligation.</p>
+<p>Il reste n années entières. Chaque année, tu reçois un coupon C. À la fin, tu reçois aussi le remboursement R.</p>
+<div class="eq"><div><small>Valeur des coupons et du remboursement</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><mi>C</mi><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mo>−</mo><mi>n</mi></mrow></msup></mrow><mrow><mi>y</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mi>R</mi></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>n</mi></mrow></msup></mrow></mfrac></math></div></div>
+<p>Pourquoi Lina paie-t-elle 972,77 € ? Le marché demande un rendement de 5 %. À ce taux, les trois paiements valent aujourd’hui 38,10 €, 36,28 € et 898,39 €. Leur somme donne 972,77 €.</p>
+<p>Si le rendement demandé tombe à 4 %, le titre vaut 1 000 €. À 3 %, il vaut 1 028,29 €. Plus le rendement demandé baisse, plus le prix monte. À 0 %, additionne simplement les paiements.</p>
+<figure id="bond"></figure>
+<p>Divise le coupon annuel par le prix payé. Tu obtiens le rendement courant, soit 40 / 972,77 ≈ 4,11 %. Il ne tient pas compte du gain au remboursement.</p>
+<p>Pour que le capital de Lina augmente de 5 % par an en moyenne, deux conditions doivent être remplies. L’entreprise doit payer les sommes prévues aux dates prévues. Lina doit aussi pouvoir réinvestir les coupons à 5 % jusqu’à la fin.</p>
+<h2 id="partie-5">Que paies-tu entre deux coupons ?</h2>
+<p>Le vendeur a déjà gagné une partie du prochain coupon. Cette part s’appelle le coupon couru. Le prix affiché l’exclut souvent. On parle de cours au pied du coupon ou « clean price ». On l’exprime souvent en pourcentage du nominal.</p>
+<p>Pour connaître le prix à payer, ajoute le coupon couru au cours converti en euros. Tu obtiens le prix plein ou « dirty price ». Il correspond à la valeur actuelle des paiements restants.</p>
+<div class="eq"><div><small>Coupon couru</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>C</mi></mrow><mrow><mtext>couru</mtext></mrow></msub><mo>=</mo><msub><mrow><mi>C</mi></mrow><mrow><mtext>période</mtext></mrow></msub><mo>×</mo><mfrac><mrow><mtext>jours écoulés</mtext></mrow><mrow><mtext>jours de la période</mtext></mrow></mfrac></math></div><div><small>Prix réglé pour un cours coté en pourcentage</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>P</mi></mrow><mrow><mtext>réglé</mtext></mrow></msub><mo>=</mo><mfrac><mrow><mtext>cours au pied</mtext><mo>×</mo><mi>N</mi></mrow><mrow><mn>100</mn></mrow></mfrac><mo>+</mo><msub><mrow><mi>C</mi></mrow><mrow><mtext>couru</mtext></mrow></msub></math></div></div>
+<p>À mi-parcours, le vendeur a gagné 20 € sur les 40 € du prochain coupon. Pour un nominal de 1 000 €, un cours de 98,50 représente 985 €. Tu paies donc 985 + 20 = 1 005 € hors frais. Tu recevras le coupon entier.</p>
+<p>Chaque jour, le coupon couru augmente. Il revient à zéro au détachement du coupon. Si rien d’autre ne change, le prix plein baisse alors d’environ 40 €.</p>
+<figure id="accrued"></figure>
+<h2 id="partie-6">Pourquoi le risque fait-il varier le prix ?</h2>
+<p>Une agence de notation évalue la capacité de l’émetteur à rembourser ses dettes. Chez S&amp;P et Fitch, BBB− est la dernière note de la catégorie « investissement ». Avec BB+, on entre dans la catégorie « spéculative ». Une note peut changer. Elle ne garantit aucun remboursement.</p>
+<p>Le taux de référence est de 3 %. Les investisseurs demandent 50 points de base de plus pour le risque de crédit. Cette prime porte le rendement demandé à 3,50 %.</p>
+<p>Si la prime atteint 70 points de base, le rendement passe à 3,70 %. Le prix baisse, même si le taux de référence reste stable. L’écart avec le taux de référence s’appelle le « spread ». La facilité de revente et les clauses du contrat jouent aussi sur cet écart.</p>
+<h2 id="partie-7">Que se passe-t-il si les deux taux montent ?</h2>
+<p>Un titre rapporte 4,55 %. Le taux de référence vaut 3,40 %. La prime est donc de 1,15 point, soit 115 points de base.</p>
+<p>Un an plus tard, le taux de référence monte à 3,90 %. La note de l’entreprise passe de BBB à BB. La prime atteint 1,85 point. Le nouveau rendement demandé est de 3,90 % + 1,85 % = 5,75 %. Pour estimer le prix de revente, actualise les paiements restants à ce taux.</p>
+<h2 id="partie-8">Complément · Mesurer l’effet d’une hausse de taux</h2>
+<p>Combien de temps attends-tu en moyenne pour recevoir les paiements ? La duration de Macaulay donne plus de poids aux paiements dont la valeur actuelle est élevée.</p>
+<p>Si tu reçois tout dans trois ans, la duration est de trois ans. Si tu touches des coupons avant cette date, elle diminue. La sensibilité S permet ensuite d’estimer l’effet d’une variation du taux sur le prix.</p>
+<div class="eq"><div><small>Duration de Macaulay</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>D</mi></mrow><mrow><mi>M</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mfrac><mrow><mi>t</mi><msub><mrow><mi>F</mi></mrow><mrow><mi>t</mi></mrow></msub></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>t</mi></mrow></msup></mrow></mfrac></math></div><div><small>Sensibilité</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>S</mi><mo>=</mo><mfrac><mrow><msub><mrow><mi>D</mi></mrow><mrow><mi>M</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>y</mi></mrow></mfrac></math></div><div><small>Convexité</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>Γ</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mfrac><mrow><mi>t</mi><mo>(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo>)</mo><msub><mrow><mi>F</mi></mrow><mrow><mi>t</mi></mrow></msub></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msup></mrow></mfrac></math></div><div><small>Variation relative du prix</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mfrac><mrow><mi>Δ</mi><mi>P</mi></mrow><mrow><mi>P</mi></mrow></mfrac><mo>≈</mo><mo>−</mo><mi>S</mi><mi>Δ</mi><mi>y</mi><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mi>Γ</mi><msup><mrow><mo>(</mo><mi>Δ</mi><mi>y</mi><mo>)</mo></mrow><mrow><mn>2</mn></mrow></msup></math></div></div>
+<p>La convexité se note <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Γ</mi></math>. Elle mesure la courbure du graphique. Pour une petite variation de taux, on peut d’abord utiliser la sensibilité seule.</p>
+<p>Prenons S = 2,75. Le rendement augmente de 20 points de base, soit 0,002. La variation estimée est de −2,75 × 0,002 = −0,55 %. Le prix baisse donc d’environ 0,55 %. Ce calcul suppose que les paiements restent identiques et que tous les taux évoluent de la même façon.</p>
+<h2 id="partie-9">Revendre avant le terme</h2>
+<p>Lina achète une obligation à 980 €. Un an plus tard, elle reçoit 40 € et revend aussitôt son titre à 960 €. Elle perd 20 € à la revente. Avec le coupon, elle gagne donc 20 €, soit 2,04 % de sa mise.</p>
+<p>Pour plusieurs années, ajoute au prix de vente la valeur des coupons réinvestis jusqu’à cette date. Divise le total par le prix plein payé au départ. Pour obtenir le rendement annuel, élève le résultat à la puissance 1/n, puis retire 1. Ici, n est le nombre d’années de détention.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Une obligation de 1 000 € de nominal cote 101,20. Le coupon annuel est de 60 €. Un quart de l’année s’est écoulé depuis le dernier coupon. Combien paies-tu ?</summary>
+<p>Le cours correspond à 1 012 €. Ajoute un quart de 60 €, soit 15 € de coupon couru. Tu paies 1 027 € avant frais.</p>
+</details>
+<details><summary>Une obligation zéro coupon de deux ans paie 100 €. Que se passe-t-il si le taux passe de 4 à 5 % aujourd’hui ?</summary>
+<p>Le prix passe de 100/1,04² = 92,46 € à 100/1,05² = 90,70 €. Tu recevras toujours 100 € si l’émetteur rembourse. Aujourd’hui, ces 100 € valent moins.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="marche-monetaire.html"><small>← Cours précédent</small>Le marché monétaire</a>
+<a href="courbe-des-taux.html"><small>Cours suivant →</small>La courbe des taux</a>
+</div>
+<footer>
+<p>D’après le support du Cnam <strong>MARCHE_OBLIGATAIRE_133.pdf</strong> de Bertrand Djembissi. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>
