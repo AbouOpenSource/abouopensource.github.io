@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Train models within a memory budget — Abou Sanou</title>
+  <meta name="description" content="Split a training batch into smaller steps with PyTorch.">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/portfolio.css">
+</head>
+<body class="reader">
+  <header class="topbar shell">
+    <a class="brand" href="../"><b>AS</b> Abou Sanou</a>
+    <nav><a href="../#courses">← All courses</a><a href="../#projects">Projects</a></nav>
+  </header>
+  <main>
+    <article class="lesson">
+      <header>
+        <p class="eyebrow">Course 03 / ML systems</p>
+        <h1>Train models within a memory budget</h1>
+        <p>Split a training batch into smaller steps with PyTorch.</p>
+        <nav aria-label="On this page">
+          <a href="#concept">Concept</a>
+          <a href="#example">Code example</a>
+          <a href="#exercise">Exercise</a>
+        </nav>
+      </header>
+
+      <!-- Course content -->
+<p>You want to update a model after every 64 examples, but your GPU can process only 16 at a time. You can separate the number of examples in a forward pass from the number used for an optimizer update.</p>
+<h2 id="concept">Accumulate gradients</h2>
+<p>PyTorch adds gradients to the values already stored on each parameter. Clear those values once, process four groups of 16 examples, then update the weights once. The intermediate activations for each group can be released after its backward pass.</p>
+<h2 id="example">One update over four groups</h2>
+<p>Assume that <code>x</code> and <code>y</code> contain 64 examples and their labels, and that the loss function averages the individual losses. The model and optimizer are already initialized.</p>
+<pre><code>optimizer.zero_grad(set_to_none=True)
+for xb, yb in zip(x.split(16), y.split(16)):
+    loss = loss_fn(model(xb), yb)
+    (loss * (len(xb) / len(x))).backward()
+optimizer.step()</code></pre>
+<p>Each group contributes one quarter of its mean loss. Weighting by group size also handles a shorter final group. Layers such as batch normalization can still behave differently because they compute statistics on each group.</p>
+
+      <section id="exercise">
+        <h2>Try it yourself</h2>
+        <p>Repeat with groups of 8 examples. Count the backward passes and optimizer updates. Compare peak memory usage for both group sizes.</p>
+        <a href="https://github.com/AbouOpenSource/end_to_end_memory_control">Explore Memory Control on GitHub ↗</a>
+      </section>
+    </article>
+    <footer class="lesson-footer">
+      <a href="../#courses">← All courses</a>
+      <a href="../#projects">Explore projects →</a>
+    </footer>
+  </main>
+</body>
+</html>

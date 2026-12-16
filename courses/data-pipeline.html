@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build a reliable data pipeline — Abou Sanou</title>
+  <meta name="description" content="How to rerun a batch without counting the same event twice.">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/portfolio.css">
+</head>
+<body class="reader">
+  <header class="topbar shell">
+    <a class="brand" href="../"><b>AS</b> Abou Sanou</a>
+    <nav><a href="../#courses">← All courses</a><a href="../#projects">Projects</a></nav>
+  </header>
+  <main>
+    <article class="lesson">
+      <header>
+        <p class="eyebrow">Course 01 / Data engineering</p>
+        <h1>Build a reliable data pipeline</h1>
+        <p>How to rerun a batch without counting the same event twice.</p>
+        <nav aria-label="On this page">
+          <a href="#concept">Concept</a>
+          <a href="#example">Code example</a>
+          <a href="#exercise">Exercise</a>
+        </nav>
+      </header>
+
+      <!-- Course content -->
+<p>A sensor sends a reading every second. At midnight your pipeline writes the day’s readings to PostgreSQL, then crashes before recording that the job finished. What happens when you run it again?</p>
+<h2 id="concept">Give each event an identity</h2>
+<p>If the job simply appends rows, every reading appears twice. The daily count doubles even though the sensor sent nothing new. A pipeline is <em>idempotent</em> when repeating the same operation leaves the stored result unchanged.</p>
+<p>Suppose the source assigns each reading a permanent, unique event ID. We can use that ID as the primary key and let PostgreSQL reject duplicates.</p>
+<h2 id="example">Replay a batch in SQL</h2>
+<pre><code>CREATE TEMP TABLE readings (
+  event_id text PRIMARY KEY,
+  vibration numeric NOT NULL
+);
+
+INSERT INTO readings VALUES
+  ('e01', 0.21), ('e02', 0.34)
+ON CONFLICT (event_id) DO NOTHING;
+
+SELECT count(*) FROM readings;</code></pre>
+<p>Run the insert and the query again in the same session. The count stays at two. If a source can correct an earlier reading, ignoring every conflict would also discard the correction. In that case, compare versions before updating the stored value.</p>
+
+      <section id="exercise">
+        <h2>Try it yourself</h2>
+        <p>Add a third event and resend the first two. Check both the row count and the sum of the readings. What changes if you reuse an existing ID for a corrected value?</p>
+      </section>
+    </article>
+    <footer class="lesson-footer">
+      <a href="../#courses">← All courses</a>
+      <a href="factor-portfolio.html">Next · Quant finance →</a>
+    </footer>
+  </main>
+</body>
+</html>
