@@ -72,6 +72,88 @@ lab('float','Calculer le prochain coupon sur 10 000 €',[['Indice annuel en %',
 
 lab('swap','Un an de couverture sur 100 000 €',[['Indice E en %',0,7,.1,4]],e=>stats(['Prêt seul',eur(1000*(e+1))],['Solde du swap',eur(1000*(e-3))],['Coût avec le swap',eur(4000)])+'<small>Pour le swap, la boulangerie verse 3 000 € et reçoit '+eur(e*1000)+' au taux variable.</small>')
 
+lab('options','Comparer les gains à l’échéance',[
+  ['Prix du sous-jacent en euros',0,140,1,100]
+],s=>{
+  const gain=x=>[x-70,Math.max(x-70,0)-4,Math.max(70-x,0)-4]
+  const [term,call,put]=gain(s)
+  const line=index=>seq(141).map(x=>[x/140,gain(x)[index],x===s])
+  return plot('Gains nets en fonction du prix final',[['Call',line(1)],['Put',line(2)]],[[0,'0 €'],[.5,'70 €'],[1,'140 €']])
+    +stats(['Achat à terme',eur(term)],['Call après prime',eur(call)],['Put après prime',eur(put)])
+})
+
+lab('frequency','Placer 1 000 € pendant un an',[
+  ['Taux nominal annuel en %',0,15,.1,5],
+  ['Capitalisation',['Annuelle','Semestrielle','Trimestrielle','Mensuelle','Hebdomadaire','Quotidienne','Continue']]
+],(rate,choice)=>{
+  const n=[1,2,4,12,52,365,Infinity][choice]
+  const r=rate/100
+  const factor=n===Infinity?Math.exp(r):(1+r/n)**n
+  return stats(['Capitalisation',n===Infinity?'En continu':n+' par an'],['Taux effectif',pct(factor-1)],['Capital final',eur(1000*factor)])
+    +'<small>Écart avec une capitalisation annuelle de '+eur(1000*(factor-1-r))+'.</small>'
+})
+
+lab('threshold','Quand le four devient-il rentable ?',[
+  ['Taux de référence en %',0,15,.1,6.6]
+],rate=>{
+  const value=r=>550/(1+r/100)+550/(1+r/100)**2-1000
+  const points=seq(151).map(i=>[i/150,value(i/10),i===Math.round(rate*10)])
+  return plot('VAN du four en fonction du taux annuel',[['VAN',points],['Seuil',[[0,0],[1,0]]]],[[0,'0 %'],[.44,'6,6 %'],[1,'15 %']])
+    +stats(['Valeur des recettes',eur(1000+value(rate))],['Prix du four',eur(1000)],['VAN',eur(value(rate))])
+})
+
+lab('auction','Répartir les fonds à taux variable',[
+  ['Montant proposé en millions d’euros',1,120,1,60],
+  ['Règle de taux',['Taux multiples','Taux unique']]
+],(amount,uniform)=>{
+  const amounts=[Math.min(40,amount),Math.max(0,Math.min(50,amount-40)),Math.max(0,amount-90)]
+  const rates=[3.2,3.1,3]
+  const marginal=amount<=40?0:amount<=90?1:2
+  const average=amounts.reduce((total,v,i)=>total+v*rates[i],0)/amount
+  return stats(...amounts.map((v,i)=>['Offre à '+fmt(rates[i])+' %',v+' M€']))
+    +stats(['Taux marginal',fmt(rates[marginal])+' %'],['Part servie à ce taux',pct(amounts[marginal]/[40,50,30][marginal])],['Taux moyen payé',fmt(uniform?rates[marginal]:average)+' %'])
+})
+
+lab('resale','Revendre les 1 000 obligations après un an',[
+  ['Taux de référence en %',0,8,.05,3.9],['Prime en points de base',0,500,5,185]
+],(rate,spread)=>{
+  const price=(n,r)=>seq(n).reduce((sum,i)=>sum+(i===n-1?1055000:55000)/(1+r)**(i+1),0)
+  const initial=price(10,.0455),r=rate/100+spread/10000,sale=price(9,r)
+  return stats(['Rendement demandé',pct(r)],['Prix de revente',eur(sale)],['Gain avec coupon',eur(sale+55000-initial)])
+    +'<small>Rendement sur un an, coupon compris, de '+pct((sale+55000)/initial-1)+'.</small>'
+})
+
+lab('forwards','Comparer les taux du jour et ceux qui commencent dans un an',[
+  ['Taux zéro à un an en %',0,10,.1,5]
+],r=>{
+  const spot=[r,5.6,6,6.2]
+  const future=spot.slice(1).map((v,i)=>100*(((1+v/100)**(i+2)/(1+r/100))**(1/(i+1))-1))
+  const points=values=>values.map((v,i)=>[i/2,v,true])
+  return plot('Taux annuels par durée du placement',[['Départ aujourd’hui',points(spot.slice(0,3))],['Départ dans un an',points(future)]],[[0,'1 an'],[.5,'2 ans'],[1,'3 ans']],'%')
+    +stats(...future.map((v,i)=>['f(1,'+(i+1)+')',fmt(v,3)+' %']))
+    +'<small>Les taux zéro à deux, trois et quatre ans restent à 5,60 %, 6 % et 6,20 %.</small>'
+})
+
+lab('margin','Estimer la valeur à la date de révision',[
+  ['Marge du contrat en points de base',0,300,5,50],
+  ['Marge demandée en points de base',0,300,5,100]
+],(contract,market)=>{
+  const diff=1000*(contract-market)/10000
+  return stats(['An 1 actualisé',eur(diff*.96)],['An 2 actualisé',eur(diff*.92)],['Valeur du titre',eur(1000+diff*1.88)])
+    +'<small>Le nominal vaut 1 000 €. Les facteurs restent fixés à 0,96 et 0,92 pour isoler l’effet de la marge.</small>'
+})
+
+lab('swapvalue','Comparer les deux méthodes sur 100 € de nominal',[
+  ['Taux fixe du contrat en %',0,10,.1,5],['Taux du marché en %',0,10,.1,5.5],
+  ['Années restantes',1,10,1,3],['Position',['Je reçois le fixe','Je paie le fixe']]
+],(fixed,market,n,side)=>{
+  const factors=seq(n).map(i=>(1+market/100)**(-i-1))
+  const a=factors.reduce((total,d)=>total+d,0)
+  const bond=fixed*a+100*factors[n-1],sign=side?-1:1
+  return stats(['Obligation fixe',fmt(bond,3)+' €'],['Par différence',fmt(sign*(bond-100),3)+' €'],['Par swap inverse',fmt(sign*(fixed-market)*a,3)+' €'])
+    +'<small>Après révision, l’obligation variable vaut 100 €. La somme des facteurs vaut '+fmt(a,6)+'.</small>'
+})
+
 let closed=[]
 window.addEventListener('beforeprint',()=>{closed=[...document.querySelectorAll('details:not(.plan):not([open])')];closed.forEach(el=>el.open=true)})
 window.addEventListener('afterprint',()=>closed.forEach(el=>el.open=false))

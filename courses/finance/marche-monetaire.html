@@ -20,12 +20,19 @@
 </header>
 <details class="plan"><summary>Plan du cours</summary><ol>
 <li><a href="#partie-1">Qui emprunte et pour combien de temps ?</a></li>
+<li><a href="#methode-2">Reconnaître les anciennes appellations</a></li>
 <li><a href="#partie-2">Combien payer pour recevoir 10 000 € ?</a></li>
+<li><a href="#methode-3">Séparer les intérêts prévus du gain réalisé</a></li>
 <li><a href="#partie-3">Quand un titre verse plusieurs fois des intérêts</a></li>
+<li><a href="#methode-4">Combien l’entreprise emprunte-t-elle réellement ?</a></li>
 <li><a href="#partie-4">Prêt en blanc, pension et prêt de titres</a></li>
+<li><a href="#methode-5">Suivre les deux côtés d’une pension</a></li>
 <li><a href="#partie-5">Où les banques trouvent-elles l’argent dont elles ont besoin ?</a></li>
+<li><a href="#methode-6">Choisir le bon outil de banque centrale</a></li>
 <li><a href="#partie-6">Comment répartir 60 millions entre les banques ?</a></li>
+<li><a href="#methode-7">Calculer la part de chaque banque</a></li>
 <li><a href="#partie-7">Lire les indices sans confondre les dates</a></li>
+<li><a href="#methode-x">Lire deux séries de taux</a></li>
 <li><a href="#exercices">À toi de jouer</a></li>
 </ol></details>
 <p>La boulangerie doit payer les salaires aujourd’hui. Son client ne la paiera que dans 90 jours. Pour couvrir ce décalage, elle peut demander un crédit à sa banque.</p>
@@ -35,6 +42,20 @@
 <div class="scroll" tabindex="0"><table><thead><tr><th>Émetteur</th><th>Instrument</th><th>Repère</th></tr></thead><tbody><tr><td>Banque ou entreprise éligible</td><td>NEU CP</td><td>Au plus un an à l’origine. Regroupe notamment les anciens certificats de dépôt et billets de trésorerie</td></tr><tr><td>Émetteur éligible</td><td>NEU MTN</td><td>Plus d’un an à l’origine. Succède aux bons à moyen terme négociables (BMTN)</td></tr><tr><td>État français</td><td>BTF</td><td>Bon du Trésor à taux fixe et à intérêt précompté, de court terme</td></tr><tr><td>État français</td><td>OAT</td><td>Obligation assimilable du Trésor. Les anciens BTAN couvraient notamment le moyen terme</td></tr></tbody></table></div>
 <p>En France, certains titres ont changé de nom avec la réforme de 2016. La durée d’origine est celle prévue au départ. La durée résiduelle est le temps qu’il reste avant le remboursement. Une obligation émise pour dix ans reste une obligation, même la veille du remboursement.</p>
 <p>Dans les exercices du Cnam, les titres à court terme ont un paiement final unique. On utilise un taux simple en Exact/360. Pour les titres à moyen terme étudiés ici, le capital est remboursé à la fin. Les exercices utilisent un taux actuariel en Exact/365.</p>
+<h2 id="methode-2">Reconnaître les anciennes appellations</h2>
+<small class="ref">Support 4 · p. 3–15, 31</small>
+<p>Dans les anciens exercices, le nom du titre permet souvent d’identifier l’emprunteur. Le tableau reprend les conventions historiques du support. Les montants indiqués ne décrivent pas les conditions actuelles d’émission.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Sigle</th><th scope="col">Qui emprunte ?</th><th scope="col">Durée initiale étudiée</th><th scope="col">Paiement</th></tr></thead>
+<tbody><tr><td>CD, certificat de dépôt</td><td>Établissement de crédit</td><td>1 jour à 1 an</td><td>Intérêts à la fin dans l’exemple</td></tr>
+<tr><td>BT, billet de trésorerie</td><td>Entreprise non financière</td><td>1 jour à 1 an</td><td>Souvent un seul paiement</td></tr>
+<tr><td>BTF</td><td>État</td><td>3, 6 ou 12 mois dans les exemples</td><td>Taux fixe, intérêts déduits à l’achat</td></tr>
+<tr><td>BMTN</td><td>Banque ou entreprise</td><td>Plus d’un an</td><td>Taux fixe ou variable</td></tr>
+<tr><td>BTAN, bon du Trésor à intérêts annuels</td><td>État</td><td>2 ou 5 ans dans le support</td><td>Coupon annuel fixe</td></tr>
+</tbody></table></div>
+<p>Le support donne un montant minimal historique de 150 000 € pour les CD, BT et BMTN. Il distingue la valeur nominale unitaire de 1 € des bons du Trésor du montant total acheté. Un titre à moyen terme peut figurer parmi les TCN tout en se calculant comme une obligation.</p>
+<h3>Lire les montants en circulation</h3>
+<p>À la fin de septembre 2023, le support indique des encours de 199 milliards d’euros pour les CD et de 169 pour les BTF. Il donne 55 milliards pour les BT et 37 pour les BMTN. Ces quatre postes totalisent 460 milliards. Le poste des CD en représente environ 43,3 %.</p>
+
 <h2 id="partie-2">Combien payer pour recevoir 10 000 € ?</h2>
 <p>Tu connais la somme finale F et tu cherches le prix à payer aujourd’hui. Le taux annuel simple est r. Compte les jours réels avant le remboursement et note ce nombre j. En Exact/360, la durée en années vaut j/360.</p>
 <div class="eq"><div><small>Prix pour j jours en base 360</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi><mfrac><mrow><mi>j</mi></mrow><mrow><mn>360</mn></mrow></mfrac></mrow></mfrac></math></div></div>
@@ -42,22 +63,60 @@
 <p>Un certificat de 10 000 € rapporte 3,6 % par an pendant 100 jours. À la fin, tu dois recevoir 10 100 €. Si tu revends le certificat, ce montant reste le même. Pour calculer le prix de revente, utilise le nouveau taux et le nombre de jours restants.</p>
 <figure id="money"></figure>
 <p>Tu n’as rien reçu entre l’achat et la vente ? Ton gain est le prix de vente moins le prix d’achat. Divise ce gain par la somme investie. Multiplie ensuite par 360 et divise par le nombre de jours de détention. Tu obtiens un taux simple annuel. Sur quelques jours, une petite variation peut donner un taux annuel très élevé.</p>
+<h2 id="methode-3">Séparer les intérêts prévus du gain réalisé</h2>
+<small class="ref">Support 4 · p. 16–22</small>
+<p>Un certificat de 200 000 € porte intérêt à 6 % pendant 60 jours. Il doit verser 200 000 × (1 + 0,06 × 60/360) = 202 000 €. À la revente, ce montant final reste la base du calcul.</p>
+<p>Reprends maintenant le titre de 10 000 € du simulateur. Tu l’achètes 9 900,99 € à 4 % pour 90 jours. Après 30 jours, il ne reste que 60 jours. Sépare l’effet du temps et celui du taux.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Situation</th><th scope="col">Prix</th><th scope="col">Variation par rapport à l’étape précédente</th></tr></thead>
+<tbody><tr><td>Achat à 4 %</td><td>9 900,99 €</td><td>—</td></tr>
+<tr><td>Après 30 jours si le taux reste à 4 %</td><td>9 933,77 €</td><td>+32,78 €</td></tr>
+<tr><td>Même jour si le taux monte à 5 %</td><td>9 917,36 €</td><td>−16,42 €</td></tr>
+</tbody></table></div>
+<p>Le temps écoulé fait monter le prix vers le remboursement final. La hausse du taux réduit une partie de ce gain. En calculant sans arrondir, il reste 16,37 €. Le taux de rendement annuel arithmétique (TRAA) atteint environ 1,98 %. Le taux de 4 % de départ supposait de garder le titre jusqu’au remboursement.</p>
+
 <h2 id="partie-3">Quand un titre verse plusieurs fois des intérêts</h2>
 <p>Chaque versement d’intérêts s’appelle un coupon. Pour les BMTN et les BTAN à taux fixe de cet exemple, on utilise un rendement annuel appelé taux actuariel y.</p>
 <p>La lettre τ indique la part de l’année déjà écoulée depuis le dernier coupon. Il reste donc 1 − τ année avant le prochain. Pour une période de 365 jours, le contrat peut prévoir de diviser les jours écoulés par 365.</p>
 <div class="eq"><div><small>Prix plein entre deux coupons</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mfrac><mrow><msub><mrow><mi>F</mi></mrow><mrow><mi>k</mi></mrow></msub></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mi>τ</mi></mrow></msup></mrow></mfrac></math></div></div>
 <p>Tu recevras 4 € dans six mois, puis 104 € dans dix-huit mois. À 4 %, le prix vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>4</mn></mrow><mrow><msqrt><mn>1,04</mn></msqrt></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>104</mn></mrow><mrow><msup><mrow><mn>1,04</mn></mrow><mrow><mn>1,5</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>101,98</mn></math> €. La vente de 200 titres à ce prix rapporte environ 20 396 € avant frais.</p>
+<h2 id="methode-4">Combien l’entreprise emprunte-t-elle réellement ?</h2>
+<small class="ref">Support 4 · p. 23–30</small>
+<p>Une société émet 1 000 titres de 200 000 € sur cinq ans. Le nominal total atteint 200 millions d’euros. Chaque titre verse 4 % par an, soit 8 000 €. Les acheteurs exigent 6 % de rendement.</p>
+<p>Actualise cinq coupons de 8 000 € et le remboursement de 200 000 €. Le prix unitaire vaut 8 000 × (1 − 1,06⁻⁵) / 0,06 + 200 000 / 1,06⁵ ≈ 183 150,54 €. L’entreprise reçoit donc environ 183,15 millions d’euros avant frais.</p>
+<p>Si une fraction τ de l’année s’est écoulée depuis le dernier coupon, réduis chaque exposant de τ. Cela revient à calculer le prix à la dernière date de coupon avec le taux du jour, puis à le multiplier par (1 + y)ᵗ, où t = τ. Cette méthode suppose qu’aucun paiement n’a eu lieu dans l’intervalle.</p>
+
 <h2 id="partie-4">Prêt en blanc, pension et prêt de titres</h2>
 <p>Un prêt en blanc est un prêt sans garantie. Le prêteur compte sur la capacité de l’emprunteur à rembourser.</p>
 <p>Dans une pension livrée (« repo »), l’emprunteur vend des titres pour obtenir de l’argent. Il s’engage à les racheter. Les deux parties fixent dès le départ la date et le prix du rachat. Du côté du prêteur, on parle de prise en pension.</p>
 <p>Tes titres valent 10 000 €. Avec une décote de 2 %, tu reçois 9 800 €. Cette décote protège en partie le prêteur si les titres perdent de la valeur. À 3 % sur dix jours, tu les rachètes pour 9 800 + 9 800 × 0,03 × 10/360 = 9 808,17 €.</p>
 <p>Dans un prêt de titres, l’emprunteur cherche à obtenir un titre précis. Il paie pour l’emprunter et fournit généralement une garantie.</p>
 <p>Tu veux fixer aujourd’hui le taux d’un emprunt futur ? Un accord de taux futur (FRA) permet de régler la différence d’intérêts sur une période. Un swap prévoit plusieurs échanges de ce type. Tu en verras un au <a href="swaps.html">cours 8</a>.</p>
+<h2 id="methode-5">Suivre les deux côtés d’une pension</h2>
+<small class="ref">Support 4 · p. 32–35</small>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Date</th><th scope="col">Entreprise qui cherche des fonds</th><th scope="col">Banque qui avance les fonds</th></tr></thead>
+<tbody><tr><td>Départ</td><td>Elle livre les titres et reçoit 9 800 €.</td><td>Elle paie 9 800 € et reçoit les titres.</td></tr>
+<tr><td>Dix jours plus tard</td><td>Elle paie 9 808,17 € et reprend les titres.</td><td>Elle rend les titres et reçoit 9 808,17 €.</td></tr>
+</tbody></table></div>
+<p>En cas de défaut de l’entreprise, la banque détient les titres. Si leur valeur tombe à 9 600 €, elle risque de ne pas récupérer la totalité des 9 808,17 € attendus. La décote initiale limite donc le risque sans le supprimer.</p>
+<p>Dans un prêt de titres, la priorité est d’obtenir les titres eux-mêmes. Dans un prêt en blanc, aucun titre n’est remis en garantie. Dans un FRA, les parties règlent une différence de taux. Elles n’avancent pas le nominal du prêt futur.</p>
+
 <h2 id="partie-5">Où les banques trouvent-elles l’argent dont elles ont besoin ?</h2>
 <p>La Banque centrale européenne (BCE) et les banques centrales de l’Union européenne forment le SEBC. L’Eurosystème regroupe la BCE et les banques centrales des pays qui utilisent l’euro.</p>
 <p>Les banques y gardent des réserves. Elles doivent respecter un minimum en moyenne sur une période. Le montant peut donc varier d’un jour à l’autre.</p>
 <p>Les réserves obligatoires créent un besoin régulier de liquidités. La banque centrale peut fournir ou retirer de l’argent pour agir sur les taux courts. Ce sont les opérations d’« open market ». Elle annonce les conditions, puis les banques indiquent les montants souhaités. Pour un ajustement urgent, elle peut organiser un appel d’offres rapide.</p>
-<div class="scroll" tabindex="0"><table><thead><tr><th>Outil</th><th>Fonction</th></tr></thead><tbody><tr><td>Opération principale de refinancement (MRO)</td><td>Prêter régulièrement contre garanties, habituellement pour une semaine</td></tr><tr><td>Refinancement à plus long terme (LTRO)</td><td>Couvrir des besoins plus longs</td></tr><tr><td>Réglage fin et opérations structurelles</td><td>Corriger un déséquilibre ponctuel ou modifier durablement la liquidité</td></tr><tr><td>Facilités permanentes</td><td>Déposer un excédent ou emprunter au jour le jour contre garanties</td></tr></tbody></table></div><h2 id="partie-6">Comment répartir 60 millions entre les banques ?</h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Outil</th><th>Fonction</th></tr></thead><tbody><tr><td>Opération principale de refinancement (MRO)</td><td>Prêter régulièrement contre garanties, habituellement pour une semaine</td></tr><tr><td>Refinancement à plus long terme (LTRO)</td><td>Couvrir des besoins plus longs</td></tr><tr><td>Réglage fin et opérations structurelles</td><td>Corriger un déséquilibre ponctuel ou modifier durablement la liquidité</td></tr><tr><td>Facilités permanentes</td><td>Déposer un excédent ou emprunter au jour le jour contre garanties</td></tr></tbody></table></div><h2 id="methode-6">Choisir le bon outil de banque centrale</h2>
+<small class="ref">Support 4 · p. 36–48</small>
+<p>Le SEBC est le Système européen de banques centrales. Les banques centrales nationales tiennent les comptes de réserve des établissements. Si une banque doit détenir en moyenne 10 millions sur deux jours, elle peut avoir 8 millions le premier jour et 12 le second.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Opération</th><th scope="col">Besoin traité</th><th scope="col">Exemple de moyen</th></tr></thead>
+<tbody><tr><td>Refinancement principal</td><td>Apport régulier de fonds</td><td>Prêt temporaire avec garantie</td></tr>
+<tr><td>Refinancement à plus long terme</td><td>Besoin qui dure plusieurs mois</td><td>Crédit garanti plus long</td></tr>
+<tr><td>Réglage fin</td><td>Manque ou excès imprévu</td><td>Opération temporaire, échange de devises ou collecte de dépôts</td></tr>
+<tr><td>Opération structurelle</td><td>Déséquilibre durable</td><td>Achat ou vente ferme de titres</td></tr>
+</tbody></table></div>
+<p>Une vente ferme n’impose pas de rachat futur. Une opération temporaire prévoit le dénouement dès le départ. Dans le support, la procédure normale laisse environ 24 heures et la procédure rapide environ une heure. Ce sont des repères de l’exercice.</p>
+<p>La facilité de dépôt accueille les excédents pour une nuit. La facilité de prêt marginal fournit des fonds contre garantie pour une nuit. Dans le modèle du cours, leurs taux encadrent le taux au jour le jour. Une banque qui y a accès compare les offres du marché à ces deux possibilités.</p>
+
+<h2 id="partie-6">Comment répartir 60 millions entre les banques ?</h2>
 <p>À taux fixe, les banques demandent 100 millions d’euros au total. La banque centrale propose 60 millions. Si elle répartit la somme au prorata, chaque banque reçoit 60 % de sa demande.</p>
 <p>Avec une allocation intégrale, chaque banque reçoit toute la somme demandée si elle remplit les conditions et fournit les garanties nécessaires.</p>
 <p>À taux variable, la banque centrale classe les offres. Elle prête d’abord aux banques qui proposent le taux le plus élevé. Le dernier taux accepté s’appelle le taux marginal.</p>
@@ -65,6 +124,12 @@
 <p>À prix multiples, chaque banque paie le taux qu’elle a proposé pour chaque offre retenue. Au taux unique, toutes paient ici 3,10 %.</p>
 <p>Quand la banque centrale veut retirer de l’argent du marché, elle peut rémunérer les dépôts. Elle retient alors en priorité les banques qui demandent les taux les plus bas.</p>
 <p>Le support appelle la procédure au taux unique « adjudication à la hollandaise ». La procédure à taux multiples est dite « à l’américaine ».</p>
+<h2 id="methode-7">Calculer la part de chaque banque</h2>
+<small class="ref">Support 4 · p. 40–45</small>
+<p>Reprenons les offres de 40, 50 et 30 millions. Avec 60 millions disponibles, les 40 premiers sont servis à 3,20 %. Il reste 20 millions pour 50 demandés à 3,10 %. Le coefficient au taux marginal vaut 20 / 50 = 40 %.</p>
+<figure id="auction"></figure>
+<p>Pour 60 millions, la méthode à taux multiples donne un taux moyen de (40 × 3,20 + 20 × 3,10) / 60 ≈ 3,17 %. Avec un taux unique, les deux banques paient 3,10 %. Si plusieurs banques offrent le taux marginal, chacune reçoit la même proportion de sa demande à ce taux.</p>
+
 <h2 id="partie-7">Lire les indices sans confondre les dates</h2>
 <p>L’€STR indique combien coûte aux banques de la zone euro un emprunt en euros pour une nuit. Il concerne les emprunts de gros sans garantie.</p>
 <p>L’EONIA a disparu le 3 janvier 2022. Pendant la transition, il valait l’€STR plus 8,5 points de base.</p>
@@ -72,6 +137,11 @@
 <p>L’Euribor mesure le coût des emprunts bancaires de gros en euros, sans garantie. Il existe pour une semaine et pour un, trois, six ou douze mois. Son calcul combine plusieurs méthodes.</p>
 <p>L’Euribor à trois mois peut varier avant une décision de la BCE. Il reflète les conditions attendues pour le trimestre et les primes de financement.</p>
 <p>L’Euribor peut servir de référence pour un prêt immobilier, un compte d’épargne, un FRA ou un swap.</p>
+<h2 id="methode-x">Lire deux séries de taux</h2>
+<small class="ref">Support 4 · p. 46–53</small>
+<p>Sur le graphique historique du support, le taux de refinancement de la BCE évolue par paliers. L’Euribor à trois mois change entre ces décisions. Il porte sur les trois mois à venir. L’€STR porte sur un emprunt pour une nuit. Pour comparer ces séries, vérifie la date et la durée de chaque taux.</p>
+<p>Une moyenne mensuelle et une capitalisation annuelle répondent à deux questions différentes. Pour une moyenne pondérée par les jours, un taux à 3 % pendant 10 jours et à 4 % pendant 20 jours donne (10 × 3 + 20 × 4) / 30 ≈ 3,67 %. Pour cumuler les gains sur douze mois, multiplie les douze facteurs mensuels et retire 1.</p>
+
 <h2 id="exercices">À toi de jouer</h2>
 <small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Un BTF paie 1 000 € dans 36 jours. Quel prix correspond à 5 % simple ?</summary>
 <p>1 000 / (1 + 0,05 × 36/360) = 995,02 €. Les 4,98 € de gain sont rapportés aux 995,02 € investis.</p>
@@ -80,6 +150,12 @@
 <p>Ensemble, elles demandent 50 millions. Chacune reçoit 20/50 = 40 % de sa demande. La première reçoit 6 millions et la seconde 14 millions.</p>
 </details>
 
+<details><summary>Une banque offre 3,10 % pour 15 millions et une autre pour 35 millions. Il reste 30 millions à ce taux. Quelle part obtient chacune ?</summary>
+<p>La demande totale est de 50 millions. La proportion vaut 30 / 50 = 60 %. La première reçoit 9 millions et la seconde 21 millions.</p>
+</details>
+<details><summary>Avec 500 000 € de titres et une décote de 3 %, combien la banque avance-t-elle ?</summary>
+<p>La décote vaut 15 000 €. La banque avance 485 000 €. C’est sur cette somme que se calculent les intérêts de la pension.</p>
+</details>
 </article>
 <div class="end">
 <a href="mathematiques-financieres.html"><small>← Cours précédent</small>Les mathématiques financières</a>

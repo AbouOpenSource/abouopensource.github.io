@@ -208,3 +208,17 @@ figure svg{font-size:18px}
 }
 
 figure .timeline{width:100%;font-size:16px}
+
+.ref{display:block;margin:0 0 18px;font-size:12px;letter-spacing:.03em}
+.profiles h4{font:600 16px Manrope,Arial,sans-serif;margin:22px 0 10px}
+.profiles small{display:block;margin-top:6px}
+.bar{display:grid;grid-template-columns:36px 1fr 102px;align-items:center;gap:8px;font:13px/1.9 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.bar div{display:flex;background:#e6e8e3;height:12px}
+.bar i,.key:before{background:var(--accent)}
+.bar b,.key span:before{background:#79817e}
+.bar span:last-child{text-align:right}
+.key:before,.key span:before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px}
+.key span{margin-left:18px}
+.stats strong{overflow-wrap:anywhere}
+@media print{.profiles{break-inside:auto}.profiles h4{break-after:avoid}.scroll{overflow:visible}tr{break-inside:avoid}.bar,.key{print-color-adjust:exact}}
+.lesson .plan li{margin:.55em 0}.lesson .plan a:hover{text-decoration:underline}.ref{color:#44615a}h2:has(+.ref){margin-bottom:6px}sup{font-size:.73em}
