@@ -57,15 +57,15 @@
 <p>À la fin de septembre 2023, le support indique des encours de 199 milliards d’euros pour les CD et de 169 pour les BTF. Il donne 55 milliards pour les BT et 37 pour les BMTN. Ces quatre postes totalisent 460 milliards. Le poste des CD en représente environ 43,3 %.</p>
 
 <h2 id="partie-2">Combien payer pour recevoir 10 000 € ?</h2>
-<p>Tu connais la somme finale F et tu cherches le prix à payer aujourd’hui. Le taux annuel simple est r. Compte les jours réels avant le remboursement et note ce nombre j. En Exact/360, la durée en années vaut j/360.</p>
+<p>Tu connais la somme finale F et tu cherches le prix à payer aujourd’hui. Le taux annuel simple est r. Compte les jours réels avant le remboursement et note ce nombre j. En Exact/360, la durée en années vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>j</mi></mrow><mrow><mn>360</mn></mrow></mfrac></math>.</p>
 <div class="eq"><div><small>Prix pour j jours en base 360</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi><mfrac><mrow><mi>j</mi></mrow><mrow><mn>360</mn></mrow></mfrac></mrow></mfrac></math></div></div>
-<p>À 4 % sur 90 jours, tu paies 10 000 / 1,01 = 9 900,99 €. Tu gagnes donc 99,01 €. Ici, le taux s’applique au prix payé. Pour un taux d’escompte, il s’applique au montant final. On multiplie alors la somme finale par 1 − dt, comme au <a href="taux-interet.html">cours 2</a>.</p>
+<p>À 4 % sur 90 jours, tu paies <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>10 000</mn></mrow><mrow><mn>1,01</mn></mrow></mfrac></math> = 9 900,99 €. Tu gagnes donc 99,01 €. Ici, le taux s’applique au prix payé. Pour un taux d’escompte, il s’applique au montant final. On multiplie alors la somme finale par 1 − dt, comme au <a href="taux-interet.html">cours 2</a>.</p>
 <p>Un certificat de 10 000 € rapporte 3,6 % par an pendant 100 jours. À la fin, tu dois recevoir 10 100 €. Si tu revends le certificat, ce montant reste le même. Pour calculer le prix de revente, utilise le nouveau taux et le nombre de jours restants.</p>
 <figure id="money"></figure>
 <p>Tu n’as rien reçu entre l’achat et la vente ? Ton gain est le prix de vente moins le prix d’achat. Divise ce gain par la somme investie. Multiplie ensuite par 360 et divise par le nombre de jours de détention. Tu obtiens un taux simple annuel. Sur quelques jours, une petite variation peut donner un taux annuel très élevé.</p>
 <h2 id="methode-3">Séparer les intérêts prévus du gain réalisé</h2>
 <small class="ref">Support 4 · p. 16–22</small>
-<p>Un certificat de 200 000 € porte intérêt à 6 % pendant 60 jours. Il doit verser 200 000 × (1 + 0,06 × 60/360) = 202 000 €. À la revente, ce montant final reste la base du calcul.</p>
+<p>Un certificat de 200 000 € porte intérêt à 6 % pendant 60 jours. Il doit verser 200 000 × (1 + 0,06 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>60</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math>) = 202 000 €. À la revente, ce montant final reste la base du calcul.</p>
 <p>Reprends maintenant le titre de 10 000 € du simulateur. Tu l’achètes 9 900,99 € à 4 % pour 90 jours. Après 30 jours, il ne reste que 60 jours. Sépare l’effet du temps et celui du taux.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Situation</th><th scope="col">Prix</th><th scope="col">Variation par rapport à l’étape précédente</th></tr></thead>
 <tbody><tr><td>Achat à 4 %</td><td>9 900,99 €</td><td>—</td></tr>
@@ -82,13 +82,13 @@
 <h2 id="methode-4">Combien l’entreprise emprunte-t-elle réellement ?</h2>
 <small class="ref">Support 4 · p. 23–30</small>
 <p>Une société émet 1 000 titres de 200 000 € sur cinq ans. Le nominal total atteint 200 millions d’euros. Chaque titre verse 4 % par an, soit 8 000 €. Les acheteurs exigent 6 % de rendement.</p>
-<p>Actualise cinq coupons de 8 000 € et le remboursement de 200 000 €. Le prix unitaire vaut 8 000 × (1 − 1,06⁻⁵) / 0,06 + 200 000 / 1,06⁵ ≈ 183 150,54 €. L’entreprise reçoit donc environ 183,15 millions d’euros avant frais.</p>
+<p>Actualise cinq coupons de 8 000 € et le remboursement de 200 000 €. Le prix unitaire vaut 8 000 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mn>1,06</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mo>)</mo></mrow></mrow><mrow><mn>0,06</mn></mrow></mfrac></math> + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>200 000</mn></mrow><mrow><msup><mn>1,06</mn><mrow><mn>5</mn></mrow></msup></mrow></mfrac></math> ≈ 183 150,54 €. L’entreprise reçoit donc environ 183,15 millions d’euros avant frais.</p>
 <p>Si une fraction τ de l’année s’est écoulée depuis le dernier coupon, réduis chaque exposant de τ. Cela revient à calculer le prix à la dernière date de coupon avec le taux du jour, puis à le multiplier par (1 + y)ᵗ, où t = τ. Cette méthode suppose qu’aucun paiement n’a eu lieu dans l’intervalle.</p>
 
 <h2 id="partie-4">Prêt en blanc, pension et prêt de titres</h2>
 <p>Un prêt en blanc est un prêt sans garantie. Le prêteur compte sur la capacité de l’emprunteur à rembourser.</p>
 <p>Dans une pension livrée (« repo »), l’emprunteur vend des titres pour obtenir de l’argent. Il s’engage à les racheter. Les deux parties fixent dès le départ la date et le prix du rachat. Du côté du prêteur, on parle de prise en pension.</p>
-<p>Tes titres valent 10 000 €. Avec une décote de 2 %, tu reçois 9 800 €. Cette décote protège en partie le prêteur si les titres perdent de la valeur. À 3 % sur dix jours, tu les rachètes pour 9 800 + 9 800 × 0,03 × 10/360 = 9 808,17 €.</p>
+<p>Tes titres valent 10 000 €. Avec une décote de 2 %, tu reçois 9 800 €. Cette décote protège en partie le prêteur si les titres perdent de la valeur. À 3 % sur dix jours, tu les rachètes pour 9 800 + 9 800 × 0,03 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>10</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math> = 9 808,17 €.</p>
 <p>Dans un prêt de titres, l’emprunteur cherche à obtenir un titre précis. Il paie pour l’emprunter et fournit généralement une garantie.</p>
 <p>Tu veux fixer aujourd’hui le taux d’un emprunt futur ? Un accord de taux futur (FRA) permet de régler la différence d’intérêts sur une période. Un swap prévoit plusieurs échanges de ce type. Tu en verras un au <a href="swaps.html">cours 8</a>.</p>
 <h2 id="methode-5">Suivre les deux côtés d’une pension</h2>
@@ -126,9 +126,9 @@
 <p>Le support appelle la procédure au taux unique « adjudication à la hollandaise ». La procédure à taux multiples est dite « à l’américaine ».</p>
 <h2 id="methode-7">Calculer la part de chaque banque</h2>
 <small class="ref">Support 4 · p. 40–45</small>
-<p>Reprenons les offres de 40, 50 et 30 millions. Avec 60 millions disponibles, les 40 premiers sont servis à 3,20 %. Il reste 20 millions pour 50 demandés à 3,10 %. Le coefficient au taux marginal vaut 20 / 50 = 40 %.</p>
+<p>Reprenons les offres de 40, 50 et 30 millions. Avec 60 millions disponibles, les 40 premiers sont servis à 3,20 %. Il reste 20 millions pour 50 demandés à 3,10 %. Le coefficient au taux marginal vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>20</mn></mrow><mrow><mn>50</mn></mrow></mfrac></math> = 40 %.</p>
 <figure id="auction"></figure>
-<p>Pour 60 millions, la méthode à taux multiples donne un taux moyen de (40 × 3,20 + 20 × 3,10) / 60 ≈ 3,17 %. Avec un taux unique, les deux banques paient 3,10 %. Si plusieurs banques offrent le taux marginal, chacune reçoit la même proportion de sa demande à ce taux.</p>
+<p>Pour 60 millions, la méthode à taux multiples donne un taux moyen de <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>40</mn><mo>×</mo><mn>3,20</mn><mo>+</mo><mn>20</mn><mo>×</mo><mn>3,10</mn><mo>)</mo></mrow></mrow><mrow><mn>60</mn></mrow></mfrac></math> ≈ 3,17 %. Avec un taux unique, les deux banques paient 3,10 %. Si plusieurs banques offrent le taux marginal, chacune reçoit la même proportion de sa demande à ce taux.</p>
 
 <h2 id="partie-7">Lire les indices sans confondre les dates</h2>
 <p>L’€STR indique combien coûte aux banques de la zone euro un emprunt en euros pour une nuit. Il concerne les emprunts de gros sans garantie.</p>
@@ -140,18 +140,18 @@
 <h2 id="methode-x">Lire deux séries de taux</h2>
 <small class="ref">Support 4 · p. 46–53</small>
 <p>Sur le graphique historique du support, le taux de refinancement de la BCE évolue par paliers. L’Euribor à trois mois change entre ces décisions. Il porte sur les trois mois à venir. L’€STR porte sur un emprunt pour une nuit. Pour comparer ces séries, vérifie la date et la durée de chaque taux.</p>
-<p>Une moyenne mensuelle et une capitalisation annuelle répondent à deux questions différentes. Pour une moyenne pondérée par les jours, un taux à 3 % pendant 10 jours et à 4 % pendant 20 jours donne (10 × 3 + 20 × 4) / 30 ≈ 3,67 %. Pour cumuler les gains sur douze mois, multiplie les douze facteurs mensuels et retire 1.</p>
+<p>Une moyenne mensuelle et une capitalisation annuelle répondent à deux questions différentes. Pour une moyenne pondérée par les jours, un taux à 3 % pendant 10 jours et à 4 % pendant 20 jours donne <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>10</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>20</mn><mo>×</mo><mn>4</mn><mo>)</mo></mrow></mrow><mrow><mn>30</mn></mrow></mfrac></math> ≈ 3,67 %. Pour cumuler les gains sur douze mois, multiplie les douze facteurs mensuels et retire 1.</p>
 
 <h2 id="exercices">À toi de jouer</h2>
 <small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Un BTF paie 1 000 € dans 36 jours. Quel prix correspond à 5 % simple ?</summary>
-<p>1 000 / (1 + 0,05 × 36/360) = 995,02 €. Les 4,98 € de gain sont rapportés aux 995,02 € investis.</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1 000</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mn>0,05</mn><mo>×</mo><mfrac><mrow><mn>36</mn></mrow><mrow><mn>360</mn></mrow></mfrac><mo>)</mo></mrow></mrow></mfrac></math> = 995,02 €. Les 4,98 € de gain sont rapportés aux 995,02 € investis.</p>
 </details>
 <details><summary>Deux banques demandent 15 et 35 millions au taux marginal. Il reste 20 millions. Que reçoivent-elles ?</summary>
-<p>Ensemble, elles demandent 50 millions. Chacune reçoit 20/50 = 40 % de sa demande. La première reçoit 6 millions et la seconde 14 millions.</p>
+<p>Ensemble, elles demandent 50 millions. Chacune reçoit <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>20</mn></mrow><mrow><mn>50</mn></mrow></mfrac></math> = 40 % de sa demande. La première reçoit 6 millions et la seconde 14 millions.</p>
 </details>
 
 <details><summary>Une banque offre 3,10 % pour 15 millions et une autre pour 35 millions. Il reste 30 millions à ce taux. Quelle part obtient chacune ?</summary>
-<p>La demande totale est de 50 millions. La proportion vaut 30 / 50 = 60 %. La première reçoit 9 millions et la seconde 21 millions.</p>
+<p>La demande totale est de 50 millions. La proportion vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>30</mn></mrow><mrow><mn>50</mn></mrow></mfrac></math> = 60 %. La première reçoit 9 millions et la seconde 21 millions.</p>
 </details>
 <details><summary>Avec 500 000 € de titres et une décote de 3 %, combien la banque avance-t-elle ?</summary>
 <p>La décote vaut 15 000 €. La banque avance 485 000 €. C’est sur cette somme que se calculent les intérêts de la pension.</p>
