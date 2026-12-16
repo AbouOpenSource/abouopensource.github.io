@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le marché monétaire · GFN133 — Abou Sanou</title>
+<meta name="description" content="Comment payer les salaires en attendant le règlement d’un client ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch4">
+<header>
+<div class="tag">GFN133 · Cours 04 / 08<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 24H78M6 14V34m72-20V34M24 20v8m18-8v8m18-8v8M6 14q36-20 72 0"/></svg></div>
+<h1>Le marché monétaire</h1>
+<div class="lead">Comment payer les salaires en attendant le règlement d’un client ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Qui emprunte et pour combien de temps ?</a></li>
+<li><a href="#partie-2">Combien payer pour recevoir 10 000 € ?</a></li>
+<li><a href="#partie-3">Quand un titre verse plusieurs fois des intérêts</a></li>
+<li><a href="#partie-4">Prêt en blanc, pension et prêt de titres</a></li>
+<li><a href="#partie-5">Où les banques trouvent-elles l’argent dont elles ont besoin ?</a></li>
+<li><a href="#partie-6">Comment répartir 60 millions entre les banques ?</a></li>
+<li><a href="#partie-7">Lire les indices sans confondre les dates</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>La boulangerie doit payer les salaires aujourd’hui. Son client ne la paiera que dans 90 jours. Pour couvrir ce décalage, elle peut demander un crédit à sa banque.</p>
+<p>Une grande entreprise peut emprunter directement auprès d’investisseurs. Elle leur vend un titre qu’ils pourront revendre. C’est un titre de créance négociable (TCN). Une banque peut aussi emprunter pour régler ce qu’elle doit à d’autres banques.</p>
+<p>Le marché monétaire sert à emprunter ou à placer de l’argent à court terme. Les banques échangent aussi entre elles sur le marché interbancaire. Sur le marché des TCN, les participants négocient souvent un taux. Ils en déduisent ensuite le prix du titre.</p>
+<h2 id="partie-1">Qui emprunte et pour combien de temps ?</h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Émetteur</th><th>Instrument</th><th>Repère</th></tr></thead><tbody><tr><td>Banque ou entreprise éligible</td><td>NEU CP</td><td>Au plus un an à l’origine. Regroupe notamment les anciens certificats de dépôt et billets de trésorerie</td></tr><tr><td>Émetteur éligible</td><td>NEU MTN</td><td>Plus d’un an à l’origine. Succède aux bons à moyen terme négociables (BMTN)</td></tr><tr><td>État français</td><td>BTF</td><td>Bon du Trésor à taux fixe et à intérêt précompté, de court terme</td></tr><tr><td>État français</td><td>OAT</td><td>Obligation assimilable du Trésor. Les anciens BTAN couvraient notamment le moyen terme</td></tr></tbody></table></div>
+<p>En France, certains titres ont changé de nom avec la réforme de 2016. La durée d’origine est celle prévue au départ. La durée résiduelle est le temps qu’il reste avant le remboursement. Une obligation émise pour dix ans reste une obligation, même la veille du remboursement.</p>
+<p>Dans les exercices du Cnam, les titres à court terme ont un paiement final unique. On utilise un taux simple en Exact/360. Pour les titres à moyen terme étudiés ici, le capital est remboursé à la fin. Les exercices utilisent un taux actuariel en Exact/365.</p>
+<h2 id="partie-2">Combien payer pour recevoir 10 000 € ?</h2>
+<p>Tu connais la somme finale F et tu cherches le prix à payer aujourd’hui. Le taux annuel simple est r. Compte les jours réels avant le remboursement et note ce nombre j. En Exact/360, la durée en années vaut j/360.</p>
+<div class="eq"><div><small>Prix pour j jours en base 360</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi><mfrac><mrow><mi>j</mi></mrow><mrow><mn>360</mn></mrow></mfrac></mrow></mfrac></math></div></div>
+<p>À 4 % sur 90 jours, tu paies 10 000 / 1,01 = 9 900,99 €. Tu gagnes donc 99,01 €. Ici, le taux s’applique au prix payé. Pour un taux d’escompte, il s’applique au montant final. On multiplie alors la somme finale par 1 − dt, comme au <a href="taux-interet.html">cours 2</a>.</p>
+<p>Un certificat de 10 000 € rapporte 3,6 % par an pendant 100 jours. À la fin, tu dois recevoir 10 100 €. Si tu revends le certificat, ce montant reste le même. Pour calculer le prix de revente, utilise le nouveau taux et le nombre de jours restants.</p>
+<figure id="money"></figure>
+<p>Tu n’as rien reçu entre l’achat et la vente ? Ton gain est le prix de vente moins le prix d’achat. Divise ce gain par la somme investie. Multiplie ensuite par 360 et divise par le nombre de jours de détention. Tu obtiens un taux simple annuel. Sur quelques jours, une petite variation peut donner un taux annuel très élevé.</p>
+<h2 id="partie-3">Quand un titre verse plusieurs fois des intérêts</h2>
+<p>Chaque versement d’intérêts s’appelle un coupon. Pour les BMTN et les BTAN à taux fixe de cet exemple, on utilise un rendement annuel appelé taux actuariel y.</p>
+<p>La lettre τ indique la part de l’année déjà écoulée depuis le dernier coupon. Il reste donc 1 − τ année avant le prochain. Pour une période de 365 jours, le contrat peut prévoir de diviser les jours écoulés par 365.</p>
+<div class="eq"><div><small>Prix plein entre deux coupons</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mfrac><mrow><msub><mrow><mi>F</mi></mrow><mrow><mi>k</mi></mrow></msub></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mi>τ</mi></mrow></msup></mrow></mfrac></math></div></div>
+<p>Tu recevras 4 € dans six mois, puis 104 € dans dix-huit mois. À 4 %, le prix vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>4</mn></mrow><mrow><msqrt><mn>1,04</mn></msqrt></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>104</mn></mrow><mrow><msup><mrow><mn>1,04</mn></mrow><mrow><mn>1,5</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>101,98</mn></math> €. La vente de 200 titres à ce prix rapporte environ 20 396 € avant frais.</p>
+<h2 id="partie-4">Prêt en blanc, pension et prêt de titres</h2>
+<p>Un prêt en blanc est un prêt sans garantie. Le prêteur compte sur la capacité de l’emprunteur à rembourser.</p>
+<p>Dans une pension livrée (« repo »), l’emprunteur vend des titres pour obtenir de l’argent. Il s’engage à les racheter. Les deux parties fixent dès le départ la date et le prix du rachat. Du côté du prêteur, on parle de prise en pension.</p>
+<p>Tes titres valent 10 000 €. Avec une décote de 2 %, tu reçois 9 800 €. Cette décote protège en partie le prêteur si les titres perdent de la valeur. À 3 % sur dix jours, tu les rachètes pour 9 800 + 9 800 × 0,03 × 10/360 = 9 808,17 €.</p>
+<p>Dans un prêt de titres, l’emprunteur cherche à obtenir un titre précis. Il paie pour l’emprunter et fournit généralement une garantie.</p>
+<p>Tu veux fixer aujourd’hui le taux d’un emprunt futur ? Un accord de taux futur (FRA) permet de régler la différence d’intérêts sur une période. Un swap prévoit plusieurs échanges de ce type. Tu en verras un au <a href="swaps.html">cours 8</a>.</p>
+<h2 id="partie-5">Où les banques trouvent-elles l’argent dont elles ont besoin ?</h2>
+<p>La Banque centrale européenne (BCE) et les banques centrales de l’Union européenne forment le SEBC. L’Eurosystème regroupe la BCE et les banques centrales des pays qui utilisent l’euro.</p>
+<p>Les banques y gardent des réserves. Elles doivent respecter un minimum en moyenne sur une période. Le montant peut donc varier d’un jour à l’autre.</p>
+<p>Les réserves obligatoires créent un besoin régulier de liquidités. La banque centrale peut fournir ou retirer de l’argent pour agir sur les taux courts. Ce sont les opérations d’« open market ». Elle annonce les conditions, puis les banques indiquent les montants souhaités. Pour un ajustement urgent, elle peut organiser un appel d’offres rapide.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Outil</th><th>Fonction</th></tr></thead><tbody><tr><td>Opération principale de refinancement (MRO)</td><td>Prêter régulièrement contre garanties, habituellement pour une semaine</td></tr><tr><td>Refinancement à plus long terme (LTRO)</td><td>Couvrir des besoins plus longs</td></tr><tr><td>Réglage fin et opérations structurelles</td><td>Corriger un déséquilibre ponctuel ou modifier durablement la liquidité</td></tr><tr><td>Facilités permanentes</td><td>Déposer un excédent ou emprunter au jour le jour contre garanties</td></tr></tbody></table></div><h2 id="partie-6">Comment répartir 60 millions entre les banques ?</h2>
+<p>À taux fixe, les banques demandent 100 millions d’euros au total. La banque centrale propose 60 millions. Si elle répartit la somme au prorata, chaque banque reçoit 60 % de sa demande.</p>
+<p>Avec une allocation intégrale, chaque banque reçoit toute la somme demandée si elle remplit les conditions et fournit les garanties nécessaires.</p>
+<p>À taux variable, la banque centrale classe les offres. Elle prête d’abord aux banques qui proposent le taux le plus élevé. Le dernier taux accepté s’appelle le taux marginal.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Offre</th><th>Demandé en millions</th><th>Servi</th></tr></thead><tbody><tr><td>3,20 %</td><td>40</td><td>40</td></tr><tr><td>3,10 %</td><td>50</td><td>20, soit 40 % à ce taux</td></tr><tr><td>3,00 %</td><td>30</td><td>0</td></tr></tbody></table></div>
+<p>À prix multiples, chaque banque paie le taux qu’elle a proposé pour chaque offre retenue. Au taux unique, toutes paient ici 3,10 %.</p>
+<p>Quand la banque centrale veut retirer de l’argent du marché, elle peut rémunérer les dépôts. Elle retient alors en priorité les banques qui demandent les taux les plus bas.</p>
+<p>Le support appelle la procédure au taux unique « adjudication à la hollandaise ». La procédure à taux multiples est dite « à l’américaine ».</p>
+<h2 id="partie-7">Lire les indices sans confondre les dates</h2>
+<p>L’€STR indique combien coûte aux banques de la zone euro un emprunt en euros pour une nuit. Il concerne les emprunts de gros sans garantie.</p>
+<p>L’EONIA a disparu le 3 janvier 2022. Pendant la transition, il valait l’€STR plus 8,5 points de base.</p>
+<p>Dans les anciennes séries, le T4M est la moyenne mensuelle des taux au jour le jour. Le TAM cumule les intérêts mensuels sur douze mois en les réinvestissant.</p>
+<p>L’Euribor mesure le coût des emprunts bancaires de gros en euros, sans garantie. Il existe pour une semaine et pour un, trois, six ou douze mois. Son calcul combine plusieurs méthodes.</p>
+<p>L’Euribor à trois mois peut varier avant une décision de la BCE. Il reflète les conditions attendues pour le trimestre et les primes de financement.</p>
+<p>L’Euribor peut servir de référence pour un prêt immobilier, un compte d’épargne, un FRA ou un swap.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Un BTF paie 1 000 € dans 36 jours. Quel prix correspond à 5 % simple ?</summary>
+<p>1 000 / (1 + 0,05 × 36/360) = 995,02 €. Les 4,98 € de gain sont rapportés aux 995,02 € investis.</p>
+</details>
+<details><summary>Deux banques demandent 15 et 35 millions au taux marginal. Il reste 20 millions. Que reçoivent-elles ?</summary>
+<p>Ensemble, elles demandent 50 millions. Chacune reçoit 20/50 = 40 % de sa demande. La première reçoit 6 millions et la seconde 14 millions.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="mathematiques-financieres.html"><small>← Cours précédent</small>Les mathématiques financières</a>
+<a href="obligations.html"><small>Cours suivant →</small>Les obligations à taux fixe</a>
+</div>
+<footer>
+<p>D’après le support du Cnam <strong>MARCHE_MON-133.pdf</strong> de Bertrand Djembissi. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>

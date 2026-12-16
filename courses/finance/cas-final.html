@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le deuxième four · GFN133 — Abou Sanou</title>
+<meta name="description" content="La boulangerie peut-elle acheter un deuxième four et rembourser son prêt ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="cas">
+<header>
+<div class="tag">GFN133 · Cas final<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 42V7H78V42ZM6 16H78M19 36Q42 5 65 36ZM15 11h4m5 0h4"/></svg></div>
+<h1>Le deuxième four</h1>
+<div class="lead">La boulangerie peut-elle acheter un deuxième four et rembourser son prêt ?</div>
+</header>
+
+<p>La boulangerie veut acheter un deuxième four à 10 000 €. Elle prévoit des recettes nettes de 5 500 € par an pendant deux ans. Elle recevra cet argent à la fin de chaque année. Le four n’aura ensuite aucune valeur de revente. Le taux retenu pour évaluer le projet est de 5 %.</p>
+<p>La banque propose un prêt de 10 000 € sur deux ans. La boulangerie remboursera tout le capital à la fin. Chaque année, la banque fixe le taux du prêt à E + 1 %. L’indice E vaut 3 % la première année. Supposons qu’il monte à 6 % la seconde.</p>
+<p>La boulangerie peut aussi signer un swap sur 10 000 €. Elle paierait 4 % fixe et recevrait le taux E. Les paiements auraient lieu aux mêmes dates que ceux du prêt.</p>
+<p>Trace deux lignes du temps. Sur la première, note le prix du four et ses recettes. Sur la seconde, indique le prêt, les intérêts, le swap et le remboursement. Tu éviteras ainsi de compter deux fois le coût du financement.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>1. À 5 %, les recettes du four valent-elles plus que son prix ?</summary>
+<p>Aujourd’hui, les recettes valent 5 500/1,05 + 5 500/1,05² = 10 226,76 €. Après déduction du prix du four, la VAN est de 226,76 €. Le TRI est proche de 6,60 %. Si les recettes baissent, ce surplus peut disparaître.</p>
+</details>
+<details><summary>2. Sans swap, combien la boulangerie verse-t-elle à la banque ?</summary>
+<p>La première année, elle paie 10 000 × 4 % = 400 € d’intérêts. La seconde, elle paie 10 000 × 7 % = 700 € d’intérêts. Elle rembourse aussi les 10 000 € empruntés. Le dernier versement atteint donc 10 700 €.</p>
+</details>
+<details><summary>3. Que change le swap ?</summary>
+<p>La première année, la boulangerie verse 400 € et reçoit 300 € sur le swap. Elle paie donc 100 € en plus des 400 € du prêt.</p>
+<p>La seconde année, elle reçoit 600 € et verse 400 € sur le swap. Elle récupère donc 200 € sur les 700 € d’intérêts du prêt.</p>
+<p>Au total, les intérêts lui coûtent 500 € chaque année. Elle doit toujours rembourser les 10 000 € empruntés.</p>
+</details>
+<details><summary>4. Avec le swap, combien faut-il garder à la fin de la première année ?</summary>
+<p>À la fin de la deuxième année, la boulangerie devra payer 10 500 €. Le four rapportera 5 500 €. Il manquera donc 5 000 €.</p>
+<p>La première année, il reste 5 500 − 500 = 5 000 € après paiement des intérêts. Si cette réserve ne rapporte rien, il faut la garder en totalité. Même avec une VAN positive, il faut prévoir l’argent du remboursement.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="swaps.html"><small>← Cours précédent</small>Les swaps de taux</a>
+<a href="../bond.html"><small>Retour au sommaire →</small>Le parcours</a>
+</div>
+<footer>
+<p>Cas de synthèse des huit cours. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>

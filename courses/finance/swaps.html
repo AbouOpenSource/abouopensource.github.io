@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les swaps de taux · GFN133 — Abou Sanou</title>
+<meta name="description" content="Comment fixer le coût d’un prêt à taux variable ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch8">
+<header>
+<div class="tag">GFN133 · Cours 08 / 08<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10H79l-6-5m6 5-6 5M79 35H61V24H42V40H23V31H4l6-5m-6 5 6 5"/></svg></div>
+<h1>Les swaps de taux</h1>
+<div class="lead">Comment fixer le coût d’un prêt à taux variable ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Qui paie le taux fixe et qui paie le taux variable ?</a></li>
+<li><a href="#partie-2">Pourquoi deux entreprises acceptent-elles cet échange ?</a></li>
+<li><a href="#partie-3">Et si une entreprise obtient les deux meilleurs taux ?</a></li>
+<li><a href="#partie-4">Couverture, prise de position et arbitrage</a></li>
+<li><a href="#partie-5">Quel taux fixe équilibre le swap ?</a></li>
+<li><a href="#partie-6">Combien vaut un swap déjà signé ?</a></li>
+<li><a href="#partie-7">Mesurer le risque et comprendre les OIS</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>La boulangerie emprunte 100 000 €. Son taux suit un indice E auquel la banque ajoute un point de pourcentage. Si E augmente, les intérêts augmentent aussi. Comment prévoir cette dépense ?</p>
+<p>La boulangerie peut conclure un swap de taux. Deux partenaires échangent alors des paiements d’intérêts. Ils les calculent sur un montant de référence, appelé nominal. Dans ce swap, les partenaires n’échangent pas le capital. La boulangerie doit toujours le rembourser à sa banque.</p>
+<h2 id="partie-1">Qui paie le taux fixe et qui paie le taux variable ?</h2>
+<p>Chaque série de paiements s’appelle une « jambe » du swap. La boulangerie paie des intérêts au taux fixe K. En échange, elle reçoit des intérêts calculés au taux variable E. Le support l’appelle « emprunteur du swap ». Son partenaire fait l’inverse. C’est le « prêteur du swap ».</p>
+<p>Chaque jambe a son calendrier et ses règles de calcul. Par exemple, la boulangerie peut payer le fixe une fois par an. Elle peut recevoir tous les six mois les intérêts liés à l’Euribor à six mois.</p>
+<p>Supposons que les dates et les durées soient identiques. Pour une fraction d’année δ, la boulangerie reçoit au total N × (E − K) × δ. Si le résultat est négatif, elle paie la différence.</p>
+<p>Prenons un taux fixe K de 3 %. Sur un an, le coût total du prêt et du swap se calcule ainsi.</p>
+<div class="eq"><div><small>Coût du prêt + fixe versé − variable reçu</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mo>(</mo><mi>E</mi><mo>+</mo><mn>1</mn><mo>%</mo><mo>)</mo><mo>+</mo><mn>3</mn><mo>%</mo><mo>−</mo><mi>E</mi><mo>=</mo><mn>4</mn><mo>%</mo></math></div></div><figure id="swap"></figure>
+<p>La boulangerie connaît désormais son coût annuel de 4 %. Si E tombe à 1 %, elle aurait payé seulement 2 % sans swap. En fixant son coût, elle renonce à profiter de cette baisse.</p>
+<p>La protection peut être incomplète si les montants ou les dates diffèrent. Si le prêt et le swap suivent des indices différents, ces indices peuvent évoluer séparément. C’est le risque de base.</p>
+<h2 id="partie-2">Pourquoi deux entreprises acceptent-elles cet échange ?</h2>
+<p>L’entreprise A veut emprunter à taux fixe. B préfère un taux variable. Compare les offres dans chaque colonne. Qui obtient le taux le plus bas ?</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Entreprise</th><th>Fixe disponible</th><th>Variable disponible</th></tr></thead><tbody><tr><td>A</td><td>6,00 %</td><td>E + 0,25 %</td></tr><tr><td>B</td><td>5,75 %</td><td>E + 0,50 %</td></tr></tbody></table></div>
+<p>A emprunte à E + 0,25 %. B emprunte à 5,75 %. Dans le swap, A verse 5,50 % à B et reçoit E. Pour A, le coût final est de 5,75 % au lieu de 6 %.</p>
+<p>B verse E et reçoit 5,50 %. Son coût final est de E + 0,25 % au lieu de E + 0,50 %. Chacune économise 25 points de base. Ensemble, elles économisent 50 points de base avant frais et garanties. Elles restent exposées au risque de contrepartie.</p>
+<h2 id="partie-3">Et si une entreprise obtient les deux meilleurs taux ?</h2>
+<p>C veut un taux fixe. Elle peut emprunter à 6 % ou à E + 0,50 %. D veut un taux variable. Elle peut emprunter à 5,25 % ou à E + 0,25 %.</p>
+<p>D paie moins cher dans les deux cas. Son avantage est de 0,75 point à taux fixe et de 0,25 point à taux variable. Elle a donc un avantage comparatif à taux fixe.</p>
+<p>C emprunte à E + 0,50 %. D emprunte à 5,25 %. Dans le swap, C verse 5,25 % à D et reçoit E. C paie finalement 5,75 % et D paie E. Chacune économise 0,25 point avant frais.</p>
+<h2 id="partie-4">Couverture, prise de position et arbitrage</h2>
+<p>La boulangerie utilise le swap pour stabiliser ses dépenses. C’est une couverture. Sans prêt à couvrir, on peut aussi utiliser un swap pour parier sur les taux.</p>
+<p>Si tu reçois le fixe, ton swap peut prendre de la valeur quand les taux baissent. Si tu paies le fixe, une hausse peut t’être favorable. Dans les deux cas, ton swap peut aussi perdre de la valeur.</p>
+<p>Imagine que tu empruntes 100 000 € à 1 % pour acheter un titre au pair. Il rapporte E + 0,10 %. Dans un swap, tu verses E et tu reçois 1 % fixe. Les deux paiements liés à E se compensent. Les 1 % reçus couvrent le coût du prêt.</p>
+<p>En théorie, il reste 0,10 %, soit 100 € par an. Est-ce un arbitrage ? Vérifie le risque de défaut, les garanties, les dates et les frais. Ils peuvent faire disparaître le gain.</p>
+<h2 id="partie-5">Quel taux fixe équilibre le swap ?</h2>
+<p>Au départ, le swap est équilibré si les deux jambes ont la même valeur actuelle. Aucun partenaire ne doit alors payer pour entrer dans le contrat.</p>
+<p>Imagine un nominal de 1 € et un taux fixe de 100 %. Chaque paiement vaut alors la fraction d’année correspondante. Multiplie chaque fraction par son facteur d’actualisation Dᵢ. La somme obtenue se note A.</p>
+<div class="eq"><div><small>Annuité actualisée de la jambe fixe</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>A</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msup><mrow><msub><mrow><mi>δ</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow><mrow><mtext>fixe</mtext></mrow></msup><msub><mrow><mi>D</mi></mrow><mrow><mi>i</mi></mrow></msub></math></div><div><small>Valeur des intérêts fixes</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>intérêts fixes</mtext></mrow></msub><mo>=</mo><mi>N</mi><mi>K</mi><mi>A</mi></math></div><div><small>Taux au pair en modèle à une courbe</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>K</mi></mrow><mrow><mtext>pair</mtext></mrow></msub><mo>=</mo><mfrac><mrow><msub><mrow><mi>D</mi></mrow><mrow><mtext>début</mtext></mrow></msub><mo>−</mo><msub><mrow><mi>D</mi></mrow><mrow><mtext>fin</mtext></mrow></msub></mrow><mrow><mi>A</mi></mrow></mfrac></math></div></div>
+<p>Pourquoi soustraire deux facteurs ? Pour une période variable, le taux à terme F vérifie F × δ = D début / D fin − 1. Multiplie par D fin pour actualiser ce paiement. Tu obtiens D début − D fin par euro de nominal.</p>
+<p>Additionne les résultats des périodes successives. La fin de chaque période correspond au début de la suivante. Les facteurs intermédiaires s’annulent.</p>
+<p>Si le swap commence aujourd’hui, D début vaut 1. Reprenons les trois facteurs du <a href="courbe-des-taux.html">cours 6</a>. Pour des paiements annuels, leur somme donne A ≈ 2,8103. Le taux fixe vaut (1 − 0,887588) / 2,8103 ≈ 4 %. C’est le taux au pair à trois ans.</p>
+<p>Pour aller plus loin, on peut utiliser plusieurs courbes. Estime chaque taux Fⱼ avec la courbe de son indice. Si le taux est déjà fixé, utilise sa valeur connue. Actualise ensuite chaque paiement selon les garanties du contrat. Le numérateur devient <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>∑</mo><msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub><mo>×</mo><msup><mrow><msub><mrow><mi>δ</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow><mrow><mtext>variable</mtext></mrow></msup><mo>×</mo><msub><mrow><mi>D</mi></mrow><mrow><mi>j</mi></mrow></msub></math>. Les deux jambes peuvent suivre des calendriers différents.</p>
+<h2 id="partie-6">Combien vaut un swap déjà signé ?</h2>
+<p>Tu reçois 5 % fixe sur un nominal de 100 €. En échange, tu verses les intérêts de l’Euribor à six mois chaque semestre. Il reste trois paiements fixes annuels. Le marché propose maintenant 5,5 % fixe.</p>
+<p>Le taux variable vient d’être révisé. La courbe est plate à 5,5 % en taux annuel composé. Comparons deux méthodes de calcul.</p>
+<p><strong>Première méthode · Comparer deux obligations</strong></p>
+<p>Imagine que chaque partenaire rembourse aussi 100 € à l’échéance. Ces deux remboursements s’annulent. Chaque jambe ressemble maintenant à une obligation.</p>
+<p>L’obligation à taux fixe vaut 5/1,055 + 5/1,055² + 105/1,055³ ≈ 98,651 €. L’obligation à taux flottant vaut 100 € à la révision. Pour toi, le swap vaut donc 98,651 − 100 = −1,349 €.</p>
+<p><strong>Deuxième méthode · Imaginer le swap inverse</strong></p>
+<p>Imagine un second swap aux mêmes dates. Cette fois, tu paies 5,5 % fixe et tu reçois le taux variable. Les paiements variables s’annulent. Tu reçois 5 € et tu paies 5,50 € chaque année. Il reste à actualiser les trois pertes de 0,50 €.</p>
+<div class="eq"><div><small>Receveur du fixe</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>fixe reçu</mtext></mrow></msub><mo>=</mo><mi>N</mi><mo>(</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext>ancien</mtext></mrow></msub><mo>−</mo><msub><mrow><mi>K</mi></mrow><mrow><mtext>nouveau</mtext></mrow></msub><mo>)</mo><mi>A</mi></math></div><div><small>Payeur du fixe</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>V</mi></mrow><mrow><mtext>fixe payé</mtext></mrow></msub><mo>=</mo><mo>−</mo><msub><mrow><mi>V</mi></mrow><mrow><mtext>fixe reçu</mtext></mrow></msub></math></div></div>
+<p>Ici, A ≈ 2,698. La valeur est donc de −0,50 × 2,698 = −1,349 €. Pour un nominal de 100 millions d’euros, elle atteint environ −1,349 million d’euros. Cette valeur tient compte de tous les paiements restants.</p>
+<h2 id="partie-7">Mesurer le risque et comprendre les OIS</h2>
+<p>Si tous les taux montent légèrement de Δy, comment varie la valeur du swap ? Reprends les deux obligations de la première méthode. Pour chacune, note V sa valeur et S sa sensibilité.</p>
+<p>Si tu reçois le fixe, la variation estimée vaut (V flottante × S flottante − V fixe × S fixe) × Δy. La jambe fixe est souvent la plus sensible. Pour une hausse d’un point de base, prends Δy = 0,0001. Même si le swap vaut zéro au départ, sa valeur peut beaucoup varier.</p>
+<p>Dans un swap OIS (« overnight indexed swap »), une partie verse des intérêts fixes. L’autre verse les intérêts composés au jour le jour, comme au <a href="taux-flottant.html">cours 7</a>.</p>
+<p>L’indice dépend de la monnaie. On utilise par exemple l’€STR en euros, le SONIA en livres sterling et le TONA en yens. On trouve aussi le SARON en francs suisses et les Fed Funds ou le SOFR aux États-Unis.</p>
+<p>Après la crise de 2008, les banques ont privilégié les prêts de très courte durée. Les swaps OIS ont pris plus de place sur le marché. Pour un contrat garanti en espèces, on utilise souvent une courbe OIS adaptée à la garantie pour actualiser les paiements.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Le nominal est de 100 000 €. Tu paies 3 % fixe et tu reçois 4,2 % variable. Quel est le solde sur 90 jours en base 360 ?</summary>
+<p>Tu reçois 100 000 × (0,042 − 0,03) × 90/360 = 300 €. Le nominal reste une base de calcul.</p>
+</details>
+<details><summary>Tu reçois 4 % fixe. Le marché propose 3 %. Il reste deux ans. Avec A = 1,90 et N = 10 000 €, combien vaut ton swap ?</summary>
+<p>Tu reçois un point de plus par an que le taux du marché. Ton swap vaut 10 000 × 0,01 × 1,90 = 190 €. Pour ton partenaire, il vaut −190 €.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="taux-flottant.html"><small>← Cours précédent</small>Les obligations à taux flottant</a>
+<a href="cas-final.html"><small>Cas final →</small>Le deuxième four</a>
+</div>
+<footer>
+<p>D’après le support du Cnam <strong>swaps-s08.pdf</strong> de Riadh Belhaj, revu par Gilles Desvilles. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>

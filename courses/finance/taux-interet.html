@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les taux d’intérêt · GFN133 — Abou Sanou</title>
+<meta name="description" content="Que gagnent les épargnants quand ils réinvestissent leurs intérêts ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch2">
+<header>
+<div class="tag">GFN133 · Cours 02 / 08<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 42 79 22M5 42Q54 36 79 4"/></svg></div>
+<h1>Les taux d’intérêt</h1>
+<div class="lead">Que gagnent les épargnants quand ils réinvestissent leurs intérêts ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Du taux affiché à l’argent reçu</a></li>
+<li><a href="#partie-2">Compter les jours</a></li>
+<li><a href="#partie-3">Comment passer d’un taux mensuel ou semestriel à un taux annuel ?</a></li>
+<li><a href="#partie-4">Quelle offre rapporte le plus ?</a></li>
+<li><a href="#partie-5">Intérêts payés d’avance et escompte</a></li>
+<li><a href="#partie-6">Capitaliser en continu</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>Une offre annonce un taux de 4 %. Sur quelle somme et pour combien de temps ? Quand recevras-tu les intérêts ? Pourras-tu les réinvestir ? Note chaque montant et sa date.</p>
+<h2 id="partie-1">Du taux affiché à l’argent reçu</h2>
+<p>Quand Lina prête son argent, elle renonce à l’utiliser pendant un temps. Les intérêts la rémunèrent pour cette attente. Le taux peut aussi dépendre de l’inflation prévue, du risque et de la facilité de revente.</p>
+<p>Dans les calculs, écris 0,04 pour 4 %. Un point de base (pb) vaut 0,01 point de pourcentage. Passer de 3 % à 3,50 %, c’est une hausse de 50 pb.</p>
+<p>C désigne le capital de départ, r le taux annuel et t la durée en années. Avec des intérêts simples, seul le capital de départ rapporte. Avec des intérêts composés, les intérêts réinvestis rapportent aussi.</p>
+<div class="eq"><div><small>Intérêts simples</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>C</mi></mrow><mrow><mtext>final</mtext></mrow></msub><mo>=</mo><mi>C</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi><mo>)</mo></math></div><div><small>Intérêts composés</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>C</mi></mrow><mrow><mtext>final</mtext></mrow></msub><mo>=</mo><mi>C</mi><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mi>t</mi></mrow></msup></math></div></div>
+<p>Lina place 1 000 € à 5 % par an. La première année, elle gagne 50 €. Avec des intérêts simples, elle gagne encore 50 € la deuxième année.</p>
+<p>Si elle réinvestit les 50 €, elle commence la deuxième année avec 1 050 €. Elle gagne alors 52,50 €. Les 2,50 € supplémentaires viennent des intérêts réinvestis.</p>
+<figure id="capital"></figure>
+<h2 id="partie-2">Compter les jours</h2>
+<p>Quelle part de l’année représentent 90 jours ? La règle de calcul dépend du contrat.</p>
+<p>En Exact/360, divise les 90 jours par 360. En Exact/365 fixe, divise-les par 365. En 30/360, chaque mois compte pour 30 jours. Des règles particulières s’appliquent en fin de mois.</p>
+<p>En Exact/Exact, il existe plusieurs méthodes. L’une compte les jours de chaque année civile et les divise par 365 ou 366. Pour une obligation, on utilise souvent la période entre deux paiements d’intérêts.</p>
+<p>Distingue toujours la durée du taux et la fréquence de calcul des intérêts. Un taux peut être annuel même si les intérêts sont ajoutés chaque mois. Sauf précision contraire, le support de mathématiques financières utilise un taux annuel composé.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Sur 10 000 € à 4 % simple</th><th>Fraction</th><th>Intérêts</th></tr></thead><tbody><tr><td>Exact/360</td><td>90/360</td><td>100,00 €</td></tr><tr><td>Exact/365 fixe</td><td>90/365</td><td>98,63 €</td></tr><tr><td>90 jours sur une année de 366 jours</td><td>90/366</td><td>98,36 €</td></tr></tbody></table></div><h2 id="partie-3">Comment passer d’un taux mensuel ou semestriel à un taux annuel ?</h2>
+<p>Lina gagne 2 % par semestre. En doublant ce taux, elle obtient un taux annuel proportionnel de 4 %. Si elle replace ses intérêts au même taux, elle gagne 1,02² − 1 = 4,04 % sur l’année. C’est le taux annuel effectif.</p>
+<p>Deux taux sont équivalents si la même somme de départ donne le même montant à la même date.</p>
+<div class="eq"><div><small>Taux annuel effectif pour p périodes de taux i</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>r</mi></mrow><mrow><mtext>annuel</mtext></mrow></msub><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo>)</mo></mrow><mrow><mi>p</mi></mrow></msup><mo>−</mo><mn>1</mn></math></div><div><small>Taux par période</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>i</mi><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mrow><mi>r</mi></mrow><mrow><mtext>annuel</mtext></mrow></msub><mo>)</mo></mrow><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>p</mi></mrow></mfrac></mrow></msup><mo>−</mo><mn>1</mn></math></div></div>
+<p>Un taux nominal de 12 % par an correspond à 1 % par mois. Si les intérêts s’ajoutent au capital chaque mois, le gain annuel atteint 12,68 %. Si les 12 % indiquent déjà le gain annuel effectif, le taux mensuel équivalent est d’environ 0,949 %.</p>
+<p>Tu connais les montants de départ et d’arrivée ? Divise le montant final par le montant initial. Élève le résultat à la puissance 1/t, puis retire 1.</p>
+<h2 id="partie-4">Quelle offre rapporte le plus ?</h2>
+<p>Lina place 1 000 € pendant cinq ans. La première offre rapporte 3 % par an avec des intérêts composés. La seconde rapporte 3,1 % par an avec des intérêts simples.</p>
+<p>Avec la première, elle reçoit 1 000 × 1,03⁵ = 1 159,27 €. Avec la seconde, elle reçoit 1 000 × (1 + 5 × 0,031) = 1 155 €. La première offre lui rapporte 4,27 € de plus.</p>
+<p>Pour comparer deux offres, utilise la même somme et les mêmes dates. Si tu compares les taux, utilise aussi la même base de jours et la même capitalisation.</p>
+<h2 id="partie-5">Intérêts payés d’avance et escompte</h2>
+<p>Lina prête 1 000 € à 4 % par an pendant 90 jours, en base 360. Elle reçoit 1 010 € à la fin. Les intérêts sont alors dits « postcomptés ».</p>
+<p>La banque peut aussi retenir les intérêts dès le départ. On parle alors d’intérêts précomptés. Le taux d’escompte d s’applique au montant final F. Sur une facture de 1 000 €, la banque retient 10 €. Le client reçoit donc 990 €.</p>
+<div class="eq"><div><small>Somme reçue</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>C</mi></mrow><mrow><mtext>net</mtext></mrow></msub><mo>=</mo><mi>F</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>d</mi><mi>t</mi><mo>)</mo></math></div><div><small>Taux postcompté équivalent</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>r</mi><mo>=</mo><mfrac><mrow><mi>d</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>d</mi><mi>t</mi></mrow></mfrac></math></div><div><small>Taux d’escompte équivalent</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>d</mi><mo>=</mo><mfrac><mrow><mi>r</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi><mi>t</mi></mrow></mfrac></math></div></div>
+<p>Le client paie 10 € pour disposer de 990 € pendant 90 jours. En taux simple annuel, cela donne 10 / 990 × 360/90 = 4,0404 %.</p>
+<p>Si la banque prélève aussi 5 € de commission, le client reçoit 985 €. Le coût annuel passe à 15 / 985 × 4 = 6,0914 %. Pour comparer deux crédits, note ce que tu reçois et ce que tu paies à chaque date.</p>
+<p>Compare maintenant deux offres à 90 jours en base 360. La banque propose aussi un crédit à 4,5 %, avec intérêts payés à la fin. Sans commission, l’escompte coûte moins cher que le crédit. Avec les 5 € de commission, le crédit devient moins cher.</p>
+<h2 id="partie-6">Capitaliser en continu</h2>
+<p>Le taux nominal annuel est j. Les intérêts s’ajoutent au capital p fois par an. Au bout d’un an, le capital est multiplié par (1 + j/p)ᵖ.</p>
+<p>Que se passe-t-il si les intérêts s’ajoutent à chaque instant ? Quand p augmente sans limite, le multiplicateur tend vers exp(j). C’est la capitalisation continue. On écrit alors dC/dt = jC. Le logarithme naturel, noté ln, permet de retrouver le taux.</p>
+<div class="eq"><div><small>Capitalisation continue</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>F</mi><mo>=</mo><mi>C</mi><msup><mrow><mi>e</mi></mrow><mrow><mi>j</mi><mi>t</mi></mrow></msup></math></div><div><small>Taux continu</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>j</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mo>(</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mi>C</mi></mrow></mfrac><mo>)</mo></mrow><mrow><mi>t</mi></mrow></mfrac></math></div></div>
+<p>Un taux continu annuel de 5 % donne un taux effectif de 5,1271 %. Pour convertir sur 90 jours, commence par calculer le facteur G = exp(0,05 × 90/365). Le taux simple base 360 devient (G − 1) × 360/90. Le taux précompté base 365 devient (1 − 1/G) × 365/90.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Tu encaisses 1 020 € après six mois pour 1 000 € placés. Quels taux annuels obtiens-tu ?</summary>
+<p>Le rendement du semestre vaut 2 %. Le taux annuel simple est 4 %. En renouvelant aux mêmes conditions, le taux effectif vaut 4,04 %. Le taux continu équivalent vaut 2 × ln(1,02), soit environ 3,96 %.</p>
+</details>
+<details><summary>Sur six mois à 5 % par an, quels intérêts rapportent le plus ?</summary>
+<p>Les intérêts simples rapportent un peu plus. Ils multiplient le capital par 1,025. Avec les intérêts composés, le multiplicateur vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><mn>1,05</mn></msqrt><mo>≈</mo><mn>1,02470</mn></math>. Après un an, les deux méthodes donnent le même montant. Au-delà, les intérêts composés rapportent plus.</p>
+</details>
+
+</article>
+<div class="end">
+<a href="marches-financiers.html"><small>← Cours précédent</small>Les marchés financiers</a>
+<a href="mathematiques-financieres.html"><small>Cours suivant →</small>Les mathématiques financières</a>
+</div>
+<footer>
+<p>D’après le support du Cnam <strong>Mathfi-133_PART1.pdf</strong> de Bertrand Djembissi. <a href="../bond.html#sources">Sources et conventions de calcul</a></p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>
