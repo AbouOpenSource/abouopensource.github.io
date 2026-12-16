@@ -3,56 +3,265 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Build a reliable data pipeline — Abou Sanou</title>
-  <meta name="description" content="How to rerun a batch without counting the same event twice.">
+  <title>Build a reliable data pipeline · Market data and VWAP — Abou Sanou</title>
+  <meta name="description" content="Calculate session VWAP from trade prints using one CPU thread, Polars, DuckDB, PyArrow, Spark and Ray.">
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/portfolio.css">
+  <style>
+    .lesson h2,.lesson h3 { scroll-margin-top: 24px }
+    .lesson h3 { font: 700 1.15rem Manrope,sans-serif }
+    .lesson a { color:#40592c }
+    .lesson pre { font: 16px/1.55 var(--mono); tab-size:4 }
+    .lesson pre code { font:inherit }
+    .lesson figure { margin:2em 0; font: 15px/1.6 Manrope,sans-serif }
+    .lesson table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+    .lesson th,.lesson td { text-align:right; padding:9px 4px; border-bottom:1px solid var(--line) }
+    .lesson :is(th,td):first-child { text-align:left }
+    .lesson figcaption,.lesson aside { margin-top:16px; color:#465342; font:15px/1.65 Manrope,sans-serif }
+    .lesson aside { padding-left:16px; border-left:3px solid #728b50 }
+    .lesson label { display:block; font:600 16px Manrope,sans-serif }
+    .lesson input { width:100%; accent-color:#47642d; margin:18px 0 }
+    .lesson output { font:500 16px var(--mono) }
+    .lesson .results { display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; font:15px Manrope,sans-serif }
+    .results output { display:block; margin-top:5px }
+    .lesson summary { cursor:pointer; font:700 16px Manrope,sans-serif }
+  </style>
 </head>
 <body class="reader">
-  <header class="topbar shell">
-    <a class="brand" href="../"><b>AS</b> Abou Sanou</a>
-    <nav><a href="../#courses">← All courses</a><a href="../#projects">Projects</a></nav>
-  </header>
-  <main>
-    <article class="lesson">
-      <header>
-        <p class="eyebrow">Course 01 / Data engineering</p>
-        <h1>Build a reliable data pipeline</h1>
-        <p>How to rerun a batch without counting the same event twice.</p>
-        <nav aria-label="On this page">
-          <a href="#concept">Concept</a>
-          <a href="#example">Code example</a>
-          <a href="#exercise">Exercise</a>
-        </nav>
-      </header>
+<header class="topbar shell">
+  <a class="brand" href="../"><b>AS</b> Abou Sanou</a>
+  <nav><a href="../#courses">← All courses</a><a href="../#projects">Projects</a></nav>
+</header>
+<main>
+  <article class="lesson">
+    <header>
+      <p class="eyebrow">Course 01 / Market data engineering</p>
+      <h1>Build a reliable data pipeline</h1>
+      <p>Compute the volume-weighted average price of a stock from individual trades. Start with one CPU thread and carry the same calculation across a cluster.</p>
+      <nav aria-label="Course contents">
+        <a href="#vwap">VWAP</a><a href="#single">One core</a><a href="#threads">Threads</a>
+        <a href="#polars">Polars</a><a href="#duckdb">DuckDB</a><a href="#arrow">PyArrow</a>
+        <a href="#spark">Spark</a><a href="#ray">Ray</a>
+      </nav>
+    </header>
+    <p>At the close, an execution desk wants one benchmark per stock for the trading session. The exchange feed has been split into morning and afternoon files. Both files are correct. Can averaging their two prices still produce the wrong answer?</p>
+    <h2 id="vwap">What each trade contributes</h2>
+    <p>Consider two trades in a fictional stock, AAA. Each row is an execution, often called a trade print. A quote would tell us what someone offered to buy or sell. Here we need the actual price and number of shares traded.</p>
+    <figure>
+      <table>
+        <thead><tr><th>File</th><th>Price</th><th>Shares</th><th>Traded value</th></tr></thead>
+        <tbody><tr><td>Morning</td><td>$100</td><td>100</td><td>$10,000</td></tr>
+        <tr><td>Afternoon</td><td>$102</td><td>300</td><td>$30,600</td></tr></tbody>
+        <tfoot><tr><th>Session</th><td></td><th>400</th><th>$40,600</th></tr></tfoot>
+      </table>
+      <figcaption>Two trades, one session. Three quarters of the shares changed hands at $102.</figcaption>
+    </figure>
+    <p>The volume-weighted average price (VWAP) is the total traded value divided by the total number of shares. For AAA, <strong>$40,600 ÷ 400 = $101.50</strong>. Averaging the two prices gives $101.00, which assigns the smaller morning trade too much weight.</p>
+    <section>
+      <h2>Change the afternoon volume</h2>
+      <label for="volume">Shares at $102 · <output id="shares" for="volume">300</output></label>
+      <input id="volume" type="range" min="0" max="900" step="25" value="300">
+      <div class="results">
+        <div>Morning shares<output>100</output></div>
+        <div>Session volume<output id="total" for="volume">400</output></div>
+        <div>VWAP<output id="price" for="volume">$101.50</output></div>
+      </div>
+      <p>Set the slider to 100 shares. Why does the simple average work now? Then move it to zero. Only the morning trade remains.</p>
+    </section>
+    <script>
+      const volume = document.getElementById('volume')
+      function updatePrice() {
+        const shares = volume.valueAsNumber
+        document.getElementById('shares').value = shares
+        document.getElementById('total').value = 100 + shares
+        document.getElementById('price').value = '$' + ((10000 + 102 * shares) / (100 + shares)).toFixed(2)
+      }
+      volume.addEventListener('input', updatePrice)
+      updatePrice()
+    </script>
+    <p>For every instrument, keep two sums in each file. Call them <code>pv = Σ(price × size)</code> and <code>qty = Σ(size)</code>. Add the sums across files and divide once at the end. This rule works whether a file contains one trade or a million.</p>
+    <aside>Market data convention · We use a single USD session with unique, final, eligible trades and positive quantities. Real feeds require explicit rules for auction trades, off-hours prints, corrections and cancellations. See <a href="https://databento.com/blog/vwap-python">Databento’s trade-level VWAP example</a>.</aside>
+    <h2>Prepare the same input for every engine</h2>
+    <p>Run the examples in order in a Python notebook. Install PyArrow for the data and add each engine as you reach it. PySpark also needs a compatible Java runtime. The two files below use Parquet, a columnar format that lets a reader skip unused columns.</p>
+    <pre><code>python -m pip install pyarrow polars duckdb
+python -m pip install pyspark ray</code></pre>
+    <p>We store prices in integer cents to avoid rounding each trade. BBB is a second fictional stock that helps expose accidental mixing of symbols. The slider only changes the illustration above.</p>
+    <pre><code>from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
 
-      <!-- Course content -->
-<p>A sensor sends a reading every second. At midnight your pipeline writes the day’s readings to PostgreSQL, then crashes before recording that the job finished. What happens when you run it again?</p>
-<h2 id="concept">Give each event an identity</h2>
-<p>If the job simply appends rows, every reading appears twice. The daily count doubles even though the sensor sent nothing new. A pipeline is <em>idempotent</em> when repeating the same operation leaves the stored result unchanged.</p>
-<p>Suppose the source assigns each reading a permanent, unique event ID. We can use that ID as the primary key and let PostgreSQL reject duplicates.</p>
-<h2 id="example">Replay a batch in SQL</h2>
-<pre><code>CREATE TEMP TABLE readings (
-  event_id text PRIMARY KEY,
-  vibration numeric NOT NULL
-);
+paths = [Path("am.parquet"), Path("pm.parquet")]
+for path, prices, sizes in [
+    (paths[0], [10000, 5000], [100, 200]),
+    (paths[1], [10200, 4800], [300, 200]),
+]:
+    pq.write_table(pa.table({
+        "symbol": ["AAA", "BBB"],
+        "cents": prices,
+        "size": sizes,
+    }), path)</code></pre>
+    <h2 id="single">01 / Start with one CPU thread</h2>
+    <p>Use one sequential loop as a reference. With threaded column reads disabled, the aggregation runs in a single Python thread. The operating system can still move that thread between cores. For a strictly pinned Linux experiment, launch a script with <code>taskset -c 0 python baseline.py</code> if CPU 0 is available.</p>
+    <pre><code>def partial(path):
+    sums = {}
+    for batch in pq.ParquetFile(path).iter_batches(
+        batch_size=65536, use_threads=False
+    ):
+        for row in batch.to_pylist():
+            key = row["symbol"]
+            pv, qty = sums.get(key, (0, 0))
+            n = row["size"]
+            sums[key] = (pv + row["cents"] * n, qty + n)
+    return sums
 
-INSERT INTO readings VALUES
-  ('e01', 0.21), ('e02', 0.34)
-ON CONFLICT (event_id) DO NOTHING;
+def merge(parts):
+    totals = {}
+    for part in parts:
+        for key, (pv, qty) in part.items():
+            value, count = totals.get(key, (0, 0))
+            totals[key] = (value + pv, count + qty)
+    return totals
 
-SELECT count(*) FROM readings;</code></pre>
-<p>Run the insert and the query again in the same session. The count stays at two. If a source can correct an earlier reading, ignoring every conflict would also discard the correction. In that case, compare versions before updating the stored value.</p>
+expected = {"AAA": (4060000, 400), "BBB": (1960000, 400)}
 
-      <section id="exercise">
-        <h2>Try it yourself</h2>
-        <p>Add a third event and resend the first two. Check both the row count and the sum of the readings. What changes if you reuse an existing ID for a corrected value?</p>
-      </section>
-    </article>
-    <footer class="lesson-footer">
-      <a href="../#courses">← All courses</a>
-      <a href="factor-portfolio.html">Next · Quant finance →</a>
-    </footer>
-  </main>
+def report(totals):
+    assert totals == expected, totals
+    for key, (pv, qty) in sorted(totals.items()):
+        print(key, f"${pv / qty / 100:.2f}")
+
+report(merge(map(partial, paths)))
+# AAA $101.50
+# BBB $49.00</code></pre>
+    <p>Check the two sums before you check the displayed price. Reading both files twice leaves VWAP unchanged but doubles the volume. A comparison of rounded prices alone would miss that error.</p>
+    <h2 id="threads">02 / Read independent files concurrently</h2>
+    <pre><code>from concurrent.futures import ThreadPoolExecutor
+
+with ThreadPoolExecutor(max_workers=2) as pool:
+    report(merge(pool.map(partial, paths)))</code></pre>
+    <p>Each worker owns its dictionary. The main thread combines the results, so two workers never update the same counter. Threads can overlap time spent waiting for storage. In a standard CPython build with the <a href="https://docs.python.org/3/library/threading.html">global interpreter lock</a>, the Python loops still compete to execute bytecode. Converting every row to a Python dictionary is another cost.</p>
+    <p>If 20% of a fixed workload must run sequentially, even four ideal workers give a speedup of at most 1 ÷ (0.2 + 0.8 ÷ 4) = 2.5. Measure wall time, peak memory and rows per second on larger inputs. Four trades are enough to check correctness but too few to rank engines.</p>
+    <aside>Foundational paper · Gene Amdahl, <a href="https://www-inst.eecs.berkeley.edu/~n252/paper/Amdahl.pdf">Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities</a> (1967).</aside>
+    <h2 id="polars">03 / Polars and parallel expressions</h2>
+    <p>Give Polars the entire calculation before it reads the files. Its lazy API builds a query plan. The engine can select columns at the scan and schedule native work across its thread pool. The multiplication operates on columns without a Python call per trade.</p>
+    <pre><code>import polars as pl
+
+files = [str(p.resolve()) for p in paths]
+query = (
+    pl.scan_parquet(files)
+    .group_by("symbol")
+    .agg(
+        (pl.col("cents") * pl.col("size")).sum().alias("pv"),
+        pl.col("size").sum().alias("qty"),
+    )
+)
+print(query.explain())
+report({s: (pv, q) for s, pv, q in query.collect().iter_rows()})</code></pre>
+    <p>Only the small grouped result crosses back into Python. To isolate the effect of threads, run the same script in separate processes with <code>POLARS_MAX_THREADS=1</code> and <code>POLARS_MAX_THREADS=4</code>. Set the variable before Python starts. Avoid adding a second pool around the query until you have measured CPU use.</p>
+    <aside>Project history · Ritchie Vink and Chiel Peters <a href="https://pola.rs/posts/company-announcement/">date the first Polars commit to June 2020</a>. The <a href="https://docs.pola.rs/user-guide/lazy/sources_sinks/">lazy scan guide</a> explains the execution model.</aside>
+    <h2 id="duckdb">04 / DuckDB and analytical SQL</h2>
+    <p>A desk analyst may already express the same calculation in SQL. DuckDB runs inside the Python process and can query Parquet directly. The database chooses how to split the scan and combine grouped values.</p>
+    <pre><code>import duckdb
+
+with duckdb.connect() as con:
+    con.execute("SET threads = 4")
+    rows = con.execute("""
+        SELECT symbol,
+               SUM(CAST(cents AS HUGEINT) * size) AS pv,
+               SUM(size) AS qty
+        FROM read_parquet(?)
+        GROUP BY symbol
+    """, [files]).fetchall()
+
+report({s: (pv, q) for s, pv, q in rows})</code></pre>
+    <p>Four threads are a ceiling. Two tiny files may offer very little work to split. Prefix the query with <code>EXPLAIN ANALYZE</code> to inspect the scan and aggregation. The cast widens the product before multiplication. For larger feeds, check the maximum price, quantity and sum against the numeric types in every engine.</p>
+    <aside>Original paper · Mark Raasveldt and Hannes Mühleisen, <a href="https://duckdb.org/pdf/SIGMOD2019-demo-duckdb.pdf">DuckDB: an Embeddable Analytical Database</a> (SIGMOD 2019). See also <a href="https://duckdb.org/docs/current/clients/python/data_ingestion">reading Parquet from Python</a>.</aside>
+    <h2 id="arrow">05 / PyArrow and batches in memory</h2>
+    <p>Parquet describes the files on disk. Arrow defines a columnar layout in memory, and PyArrow exposes it to Python. Use the scanner directly when you need control over the batches passed to a downstream calculation. Here we multiply columns with an Arrow kernel and aggregate each batch before merging.</p>
+    <pre><code>import pyarrow.compute as pc
+import pyarrow.dataset as ds
+
+def scan_parts(files):
+    trades = ds.dataset(files, format="parquet")
+    for batch in trades.to_batches(
+        columns=["symbol", "cents", "size"],
+        batch_size=65536, use_threads=True
+    ):
+        table = pa.Table.from_batches([batch])
+        pv = pc.multiply_checked(table["cents"], table["size"])
+        grouped = (
+            table.append_column("pv", pv)
+            .group_by("symbol")
+            .aggregate([("pv", "sum"), ("size", "sum")])
+        )
+        yield {
+            r["symbol"]: (r["pv_sum"], r["size_sum"])
+            for r in grouped.to_pylist()
+        }
+
+report(merge(scan_parts(files)))</code></pre>
+    <p>Try a batch size of one. The same symbol can occur in many batches, so the final merge is essential. The batch size limits rows per batch. Peak memory also includes prefetched data, working buffers and the growing dictionary of symbols.</p>
+    <aside>Primary sources · Apache Arrow’s <a href="https://arrow.apache.org/release/0.1.0.html">first release in 2016</a>, the <a href="https://arrow.apache.org/docs/format/Columnar.html">columnar specification</a> and the <a href="https://arrow.apache.org/docs/python/dataset.html">PyArrow scanner guide</a>.</aside>
+    <h2>Before adding machines</h2>
+    <p>Suppose the afternoon file arrives twice after a network retry. A reliable job needs a record of exactly which input versions belong to the session. Give each partition a stable identity, store its partial totals under that identity and replace them on retry. Publish a session only after every expected partition has arrived.</p>
+    <p>A corrected trade is a different case. If 300 shares at $102 are corrected to 200, replace the affected partition and rebuild the session from its current parts. AAA now has 300 shares and $30,400 of traded value. Its VWAP becomes $101.33. A second copy of the original trade must never survive alongside the correction.</p>
+    <p>For a multi-day feed, group by trading session and instrument ID. Use the venue calendar to assign a session. Decide which venues and currencies belong in the benchmark. If no eligible shares traded, report an unavailable VWAP. Zero would look like a real price.</p>
+    <h2 id="spark">06 / Spark and the cost of a shuffle</h2>
+    <p>Now imagine years of trades spread across shared storage. When one machine cannot meet the processing deadline, Spark can assign file partitions to executors on several machines. This example runs locally with two worker threads so you can inspect the plan first.</p>
+    <pre><code>from pyspark.sql import SparkSession, functions as F
+
+spark = (SparkSession.builder.master("local[2]")
+         .appName("SessionVWAP").getOrCreate())
+trades = spark.read.parquet(*files)
+totals = trades.groupBy("symbol").agg(
+    F.sum(F.col("cents") * F.col("size")).alias("pv"),
+    F.sum("size").alias("qty"),
+)
+totals.explain("formatted")
+report({r.symbol: (r.pv, r.qty) for r in totals.collect()})
+spark.stop()</code></pre>
+    <p>Look for a partial aggregate, an <code>Exchange</code> and a final aggregate. Each partition can shrink many trades to two sums per symbol. The exchange routes partial sums for the same symbol to the same destination. This redistribution is called a shuffle. Across machines it can involve network traffic and temporary disk writes.</p>
+    <p>On a cluster, supply the master through the deployment configuration and use shared storage accessible to every executor. Collecting two rows is fine here. For a large result, write partitioned output from the workers and bring back only a small summary.</p>
+    <aside>Foundational papers · Zaharia et al., <a href="https://www.usenix.org/conference/hotcloud-10/spark-cluster-computing-working-sets">Spark: Cluster Computing with Working Sets</a> (2010) and <a href="https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia">Resilient Distributed Datasets</a> (2012). The latter describes how lost partitions can be recomputed from their lineage.</aside>
+    <h2 id="ray">07 / Ray and explicit task dependencies</h2>
+    <p>Suppose each trading venue needs a different Python decoder before aggregation. Ray lets you schedule a function for each input and pass its result to another task. You decide which tasks depend on one another. For our normalized files, reuse the original <code>partial</code> and <code>merge</code> functions.</p>
+    <pre><code>import ray
+
+ray.init(num_cpus=2)
+
+@ray.remote
+def summarize(filename):
+    return partial(filename)
+
+@ray.remote
+def combine(*parts):
+    return merge(parts)
+
+try:
+    refs = [summarize.remote(path) for path in files]
+    final = combine.remote(*refs)
+    report(ray.get(final))
+finally:
+    ray.shutdown()</code></pre>
+    <p>The two calls to <code>summarize.remote</code> return references immediately. Passing them as separate arguments lets Ray wait for their values before running <code>combine</code>. Calling <code>ray.get</code> inside the submission loop would make the driver wait for each file before submitting the next one.</p>
+    <p>The example starts a local runtime. On a cluster, each task needs access to its input file. For thousands of partitions, merge groups of partial results in stages so one worker never has to receive every dictionary at once. If tasks write output, keep the same partition identity on retry.</p>
+    <aside>Original paper · Moritz et al., <a href="https://www.usenix.org/conference/osdi18/presentation/moritz">Ray: A Distributed Framework for Emerging AI Applications</a> (OSDI 2018). The <a href="https://docs.ray.io/en/latest/ray-core/patterns/nested-ray-get.html">Ray task guide</a> explains why we pass the references separately.</aside>
+    <section>
+      <h2>Exercise · Replay a trading session</h2>
+      <p>Submit the afternoon file twice in the Ray example. Which number reveals the duplicate? Then imagine that every file was submitted twice. Would the VWAP alone catch it?</p>
+      <details>
+        <summary>Show the calculation and a fix</summary>
+        <p>Repeating only the afternoon gives AAA 700 shares and $71,200 of traded value, or $101.71 per share. Repeating both files gives 800 shares and $81,200. The price is back to $101.50. The assertion in <code>report</code> catches both failures.</p>
+        <pre><code>manifest = [files[0], files[1], files[1]]
+unique = dict.fromkeys(manifest)
+refs = [summarize.remote(p) for p in unique]</code></pre>
+        <p>Replace the submission line inside the running Ray session with these three lines. This works for identical immutable paths. If two paths can contain the same execution, reconcile trade IDs and revisions before computing the sums.</p>
+      </details>
+    </section>
+  </article>
+  <footer class="lesson-footer">
+    <a href="../#courses">← All courses</a>
+    <a href="factor-portfolio.html">Next · Quant finance →</a>
+  </footer>
+</main>
 </body>
 </html>
