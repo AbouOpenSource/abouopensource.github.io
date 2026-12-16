@@ -20,11 +20,16 @@
 </header>
 <details class="plan"><summary>Plan du cours</summary><ol>
 <li><a href="#partie-1">Du taux affiché à l’argent reçu</a></li>
+<li><a href="#methode-2">Retrouver le taux à partir des paiements</a></li>
 <li><a href="#partie-2">Compter les jours</a></li>
+<li><a href="#methode-3">Retrouver la mise de départ</a></li>
 <li><a href="#partie-3">Comment passer d’un taux mensuel ou semestriel à un taux annuel ?</a></li>
+<li><a href="#methode-4">Un taux semestriel avec des intérêts mensuels</a></li>
 <li><a href="#partie-4">Quelle offre rapporte le plus ?</a></li>
 <li><a href="#partie-5">Intérêts payés d’avance et escompte</a></li>
+<li><a href="#methode-6">Pourquoi deux taux de 4 % donnent-ils deux prix ?</a></li>
 <li><a href="#partie-6">Capitaliser en continu</a></li>
+<li><a href="#methode-x">Passer du mois au continu</a></li>
 <li><a href="#exercices">À toi de jouer</a></li>
 </ol></details>
 <p>Une offre annonce un taux de 4 %. Sur quelle somme et pour combien de temps ? Quand recevras-tu les intérêts ? Pourras-tu les réinvestir ? Note chaque montant et sa date.</p>
@@ -36,17 +41,41 @@
 <p>Lina place 1 000 € à 5 % par an. La première année, elle gagne 50 €. Avec des intérêts simples, elle gagne encore 50 € la deuxième année.</p>
 <p>Si elle réinvestit les 50 €, elle commence la deuxième année avec 1 050 €. Elle gagne alors 52,50 €. Les 2,50 € supplémentaires viennent des intérêts réinvestis.</p>
 <figure id="capital"></figure>
+<h2 id="methode-2">Retrouver le taux à partir des paiements</h2>
+<small class="ref">Support 2 · p. 4–28</small>
+<p>Du point de vue du prêteur, le premier flux est −C. Le dernier vaut C + I, où I désigne les intérêts. Pour l’emprunteur, les deux signes s’inversent. Dans les deux cas, le taux sur la période vaut I / C.</p>
+<p>Tu reçois 5 100 € après avoir placé 5 000 € pendant 120 jours. Les intérêts valent 100 €. Le taux sur 120 jours vaut 100 / 5 000 = 2 %. En base 365, le taux annuel simple vaut 2 % × 365 / 120 ≈ 6,08 %.</p>
+<h3>Que deviennent les intérêts intermédiaires ?</h3>
+<p>Un placement de 1 000 € rapporte 10 % par an pendant deux ans. Si tu retires les premiers intérêts, tu reçois 100 € après un an, puis 1 100 € à la fin. Les deux encaissements totalisent 1 200 € si tu gardes les 100 € sans les placer.</p>
+<p>Si tu réinvestis les 100 €, le premier versement est aussitôt replacé. Tu reçois 1 210 € à la fin. Les 10 € supplémentaires rémunèrent les 100 € réinvestis. Le même raisonnement vaut pour un loyer ou un dividende.</p>
+
 <h2 id="partie-2">Compter les jours</h2>
 <p>Quelle part de l’année représentent 90 jours ? La règle de calcul dépend du contrat.</p>
 <p>En Exact/360, divise les 90 jours par 360. En Exact/365 fixe, divise-les par 365. En 30/360, chaque mois compte pour 30 jours. Des règles particulières s’appliquent en fin de mois.</p>
 <p>En Exact/Exact, il existe plusieurs méthodes. L’une compte les jours de chaque année civile et les divise par 365 ou 366. Pour une obligation, on utilise souvent la période entre deux paiements d’intérêts.</p>
 <p>Distingue toujours la durée du taux et la fréquence de calcul des intérêts. Un taux peut être annuel même si les intérêts sont ajoutés chaque mois. Sauf précision contraire, le support de mathématiques financières utilise un taux annuel composé.</p>
-<div class="scroll" tabindex="0"><table><thead><tr><th>Sur 10 000 € à 4 % simple</th><th>Fraction</th><th>Intérêts</th></tr></thead><tbody><tr><td>Exact/360</td><td>90/360</td><td>100,00 €</td></tr><tr><td>Exact/365 fixe</td><td>90/365</td><td>98,63 €</td></tr><tr><td>90 jours sur une année de 366 jours</td><td>90/366</td><td>98,36 €</td></tr></tbody></table></div><h2 id="partie-3">Comment passer d’un taux mensuel ou semestriel à un taux annuel ?</h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Sur 10 000 € à 4 % simple</th><th>Fraction</th><th>Intérêts</th></tr></thead><tbody><tr><td>Exact/360</td><td>90/360</td><td>100,00 €</td></tr><tr><td>Exact/365 fixe</td><td>90/365</td><td>98,63 €</td></tr><tr><td>90 jours sur une année de 366 jours</td><td>90/366</td><td>98,36 €</td></tr></tbody></table></div><h2 id="methode-3">Retrouver la mise de départ</h2>
+<small class="ref">Support 2 · p. 29–36</small>
+<p>On appelle valeur acquise le montant F disponible à la fin. La valeur présente C est la mise qui permet d’obtenir F. Divise F par le facteur de croissance correspondant au contrat.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Calcul sur cinq ans à 2 %</th><th scope="col">Intérêts simples</th><th scope="col">Intérêts composés</th></tr></thead>
+<tbody><tr><td>Facteur</td><td>1 + 5 × 0,02 = 1,10</td><td>1,02⁵ ≈ 1,10408</td></tr>
+<tr><td>Prix de 100 € futurs</td><td>100 / 1,10 ≈ 90,91 €</td><td>100 / 1,02⁵ ≈ 90,57 €</td></tr>
+</tbody></table></div>
+<p>Tu peux aussi chercher le taux à partir des deux montants. Si 1 000 € deviennent 1 200 € en quatre ans, le gain total vaut 20 %. En simple, le taux annuel vaut 20 % / 4 = 5 %. En composé, il vaut 1,2<sup>1/4</sup> − 1 ≈ 4,66 %.</p>
+
+<h2 id="partie-3">Comment passer d’un taux mensuel ou semestriel à un taux annuel ?</h2>
 <p>Lina gagne 2 % par semestre. En doublant ce taux, elle obtient un taux annuel proportionnel de 4 %. Si elle replace ses intérêts au même taux, elle gagne 1,02² − 1 = 4,04 % sur l’année. C’est le taux annuel effectif.</p>
 <p>Deux taux sont équivalents si la même somme de départ donne le même montant à la même date.</p>
 <div class="eq"><div><small>Taux annuel effectif pour p périodes de taux i</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mi>r</mi></mrow><mrow><mtext>annuel</mtext></mrow></msub><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo>)</mo></mrow><mrow><mi>p</mi></mrow></msup><mo>−</mo><mn>1</mn></math></div><div><small>Taux par période</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>i</mi><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mrow><mi>r</mi></mrow><mrow><mtext>annuel</mtext></mrow></msub><mo>)</mo></mrow><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>p</mi></mrow></mfrac></mrow></msup><mo>−</mo><mn>1</mn></math></div></div>
 <p>Un taux nominal de 12 % par an correspond à 1 % par mois. Si les intérêts s’ajoutent au capital chaque mois, le gain annuel atteint 12,68 %. Si les 12 % indiquent déjà le gain annuel effectif, le taux mensuel équivalent est d’environ 0,949 %.</p>
 <p>Tu connais les montants de départ et d’arrivée ? Divise le montant final par le montant initial. Élève le résultat à la puissance 1/t, puis retire 1.</p>
+<h2 id="methode-4">Un taux semestriel avec des intérêts mensuels</h2>
+<small class="ref">Support 2 · p. 33–46</small>
+<p>Le taux affiché est de 5 % par semestre. Le contrat prévoit un taux mensuel proportionnel. Un semestre compte six mois. Divise donc 5 % par 6. Sur deux ans, les intérêts s’ajoutent au capital 24 fois.</p>
+<p>Pour 1 000 €, le résultat vaut 1 000 × (1 + 0,05/6)²⁴ = 1 220,39 €. Si les 5 % étaient déjà un taux effectif semestriel, le calcul changerait. On aurait quatre semestres, soit 1 000 × 1,05⁴ = 1 215,51 €.</p>
+<h3>Comparer sur une seule année</h3>
+<p>Un taux trimestriel de 2 % donne un taux annuel proportionnel de 8 %. Si les intérêts restent placés, les quatre facteurs se multiplient. Le taux annuel équivalent vaut 1,02⁴ − 1 ≈ 8,243 %. Pour revenir au trimestre, prends la racine quatrième de 1,08243216 et retire 1.</p>
+
 <h2 id="partie-4">Quelle offre rapporte le plus ?</h2>
 <p>Lina place 1 000 € pendant cinq ans. La première offre rapporte 3 % par an avec des intérêts composés. La seconde rapporte 3,1 % par an avec des intérêts simples.</p>
 <p>Avec la première, elle reçoit 1 000 × 1,03⁵ = 1 159,27 €. Avec la seconde, elle reçoit 1 000 × (1 + 5 × 0,031) = 1 155 €. La première offre lui rapporte 4,27 € de plus.</p>
@@ -58,11 +87,39 @@
 <p>Le client paie 10 € pour disposer de 990 € pendant 90 jours. En taux simple annuel, cela donne 10 / 990 × 360/90 = 4,0404 %.</p>
 <p>Si la banque prélève aussi 5 € de commission, le client reçoit 985 €. Le coût annuel passe à 15 / 985 × 4 = 6,0914 %. Pour comparer deux crédits, note ce que tu reçois et ce que tu paies à chaque date.</p>
 <p>Compare maintenant deux offres à 90 jours en base 360. La banque propose aussi un crédit à 4,5 %, avec intérêts payés à la fin. Sans commission, l’escompte coûte moins cher que le crédit. Avec les 5 € de commission, le crédit devient moins cher.</p>
+<h2 id="methode-6">Pourquoi deux taux de 4 % donnent-ils deux prix ?</h2>
+<small class="ref">Support 2 · p. 48–66</small>
+<p>Une entreprise doit recevoir 1 000 € dans 180 jours. Elle veut transformer cette créance en argent disponible immédiatement. Un effet de commerce matérialise la somme que son client doit payer à la date prévue.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Base 360</th><th scope="col">Taux d’escompte de 4 %</th><th scope="col">Taux in fine de 4 %</th></tr></thead>
+<tbody><tr><td>Calcul du prix</td><td>1 000 × (1 − 0,04 × 0,5)</td><td>1 000 / (1 + 0,04 × 0,5)</td></tr>
+<tr><td>Somme reçue</td><td>980 €</td><td>980,39 €</td></tr>
+<tr><td>Somme à l’échéance</td><td>1 000 €</td><td>1 000 €</td></tr>
+</tbody></table></div>
+<p>Dans les deux cas, l’entreprise reçoit moins de 1 000 € aujourd’hui. La différence tient à la base du calcul. Le taux d’escompte porte sur les 1 000 € futurs. Le taux in fine porte sur la somme reçue aujourd’hui.</p>
+<p>Pour obtenir les mêmes flux, pose F × (1 − dt) = F / (1 + rt). Après division par F, il reste (1 − dt)(1 + rt) = 1. C’est de cette égalité que viennent les deux formules de conversion.</p>
+<h3>Quand une commission change le choix</h3>
+<p>Sur 85 jours, la banque propose un escompte de 5,5 % sur une facture de 100 000 €. Elle retient 1 298,61 €. L’entreprise reçoit 98 701,39 €. Le taux simple équivalent vaut environ 5,57 % par an. C’est légèrement moins que le crédit à 5,6 % proposé en parallèle.</p>
+<p>Avec 500 € de frais, le montant reçu tombe à 98 201,39 €. Le coût atteint 1 798,61 €. Il faut calculer 1 798,61 / 98 201,39 × 360/85 ≈ 7,76 %. Le crédit devient moins coûteux. Si la dépense immédiate est de 100 000 €, il faut aussi financer la différence de trésorerie.</p>
+
 <h2 id="partie-6">Capitaliser en continu</h2>
 <p>Le taux nominal annuel est j. Les intérêts s’ajoutent au capital p fois par an. Au bout d’un an, le capital est multiplié par (1 + j/p)ᵖ.</p>
 <p>Que se passe-t-il si les intérêts s’ajoutent à chaque instant ? Quand p augmente sans limite, le multiplicateur tend vers exp(j). C’est la capitalisation continue. On écrit alors dC/dt = jC. Le logarithme naturel, noté ln, permet de retrouver le taux.</p>
 <div class="eq"><div><small>Capitalisation continue</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>F</mi><mo>=</mo><mi>C</mi><msup><mrow><mi>e</mi></mrow><mrow><mi>j</mi><mi>t</mi></mrow></msup></math></div><div><small>Taux continu</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>j</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mo>(</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mi>C</mi></mrow></mfrac><mo>)</mo></mrow><mrow><mi>t</mi></mrow></mfrac></math></div></div>
 <p>Un taux continu annuel de 5 % donne un taux effectif de 5,1271 %. Pour convertir sur 90 jours, commence par calculer le facteur G = exp(0,05 × 90/365). Le taux simple base 360 devient (G − 1) × 360/90. Le taux précompté base 365 devient (1 − 1/G) × 365/90.</p>
+<h2 id="methode-x">Passer du mois au continu</h2>
+<small class="ref">Support 2 · p. 67–75</small>
+<p>Pendant un très court intervalle Δt, les intérêts sont proches de j × C(t) × Δt. Divise l’augmentation du capital par Δt. Quand l’intervalle tend vers zéro, tu obtiens la vitesse de croissance j × C(t). La fonction C(t) = C(0) × exp(jt) vérifie cette relation.</p>
+<figure id="frequency"></figure>
+<h3>Un même placement exprimé de quatre façons</h3>
+<p>Le taux continu annuel est de 5 %. Le placement dure 90 jours. Calcule le facteur de croissance sans arrondir. Il vaut G = exp(0,05 × 90/365) ≈ 1,01240508. Pour 1 000 €, on obtient 1 012,41 €.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Taux annuel recherché</th><th scope="col">Calcul</th><th scope="col">Résultat</th></tr></thead>
+<tbody><tr><td>Actuariel</td><td>G<sup>365/90</sup> − 1</td><td>5,1271 %</td></tr>
+<tr><td>Simple en base 360</td><td>(G − 1) × 360/90</td><td>4,9620 %</td></tr>
+<tr><td>Simple en base 365</td><td>(G − 1) × 365/90</td><td>5,0309 %</td></tr>
+<tr><td>Escompte en base 365</td><td>(1 − 1/G) × 365/90</td><td>4,9693 %</td></tr>
+</tbody></table></div>
+<p>Chaque ligne redonne le même montant au bout des 90 jours. L’équivalence entre taux simples et composés dépend de la durée choisie.</p>
+
 <h2 id="exercices">À toi de jouer</h2>
 <small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Tu encaisses 1 020 € après six mois pour 1 000 € placés. Quels taux annuels obtiens-tu ?</summary>
 <p>Le rendement du semestre vaut 2 %. Le taux annuel simple est 4 %. En renouvelant aux mêmes conditions, le taux effectif vaut 4,04 %. Le taux continu équivalent vaut 2 × ln(1,02), soit environ 3,96 %.</p>
@@ -71,6 +128,12 @@
 <p>Les intérêts simples rapportent un peu plus. Ils multiplient le capital par 1,025. Avec les intérêts composés, le multiplicateur vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><mn>1,05</mn></msqrt><mo>≈</mo><mn>1,02470</mn></math>. Après un an, les deux méthodes donnent le même montant. Au-delà, les intérêts composés rapportent plus.</p>
 </details>
 
+<details><summary>Tu empruntes 4 000 € à 6 % simple pour 90 jours en base 365. Quel montant rembourses-tu ?</summary>
+<p>Les intérêts valent 4 000 × 0,06 × 90/365 ≈ 59,18 €. Avec le capital, tu rembourses 4 059,18 €.</p>
+</details>
+<details><summary>Une facture de 2 000 € est payable dans 180 jours. À 6 % d’escompte en base 360, combien reçois-tu ?</summary>
+<p>La banque retient 2 000 × 0,06 × 180/360 = 60 €. Tu reçois 1 940 €. Le taux annuel simple équivalent vaut 60 / 1 940 × 2 ≈ 6,19 %.</p>
+</details>
 </article>
 <div class="end">
 <a href="marches-financiers.html"><small>← Cours précédent</small>Les marchés financiers</a>
