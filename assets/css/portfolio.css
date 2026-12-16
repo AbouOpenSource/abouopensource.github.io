@@ -16,19 +16,30 @@
 @media(max-width:430px){.shell{width:calc(100% - 28px)}nav{gap:9px}nav a{font-size:9px}.contact-link{display:none}.brand{font-size:7px;gap:7px}.brand b{width:30px;height:30px}.hero{padding-top:44px}.hero h1{font-size:clamp(47px,12vw,64px)}.actions{align-items:start;flex-direction:column;gap:14px}.experience article{grid-template-columns:1fr;gap:5px}.experience article span{grid-column:1}.education{display:grid}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .course-list { border-top:1px solid var(--ink) }
-.course {
+.course-group {
   display:grid;
-  grid-template-columns:20% 1fr auto;
-  align-items:baseline;
+  grid-template-columns:24% minmax(0,1fr);
   gap:20px;
   padding:32px 0;
   border-bottom:1px solid var(--line);
 }
-.course h3 { margin:0; font-size:clamp(24px,3vw,42px); line-height:1.15; letter-spacing:-.05em; font-weight:600 }
+.course-group h3 {
+  margin:0;
+  font:italic clamp(23px,2.25vw,34px)/1.15 Georgia,serif;
+  color:#526b38;
+  letter-spacing:-.04em;
+}
+.course {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:20px;
+}
+.course h4 { margin:6px 0 0; font-size:clamp(24px,3vw,42px); line-height:1.15; letter-spacing:-.05em; font-weight:600 }
 .course p { margin:10px 0 0; color:var(--muted); font-size:15px; line-height:1.55 }
 .course-meta,.lesson .eyebrow { font:12px/1.5 var(--mono); text-transform:uppercase; color:#51673a }
 .read,.lesson-footer,.lesson a,.reader .topbar nav { font:500 14px/1.5 var(--sans) }
-.course:hover h3,.course:focus-visible h3,.reader a:hover { color:#536e35 }
+.course:hover h4,.course:focus-visible h4,.reader a:hover { color:#536e35 }
 .course:hover .read,.reader a:hover { text-decoration:underline; text-underline-offset:4px }
 .reader main { width:min(720px,90%); margin:clamp(44px,7vw,100px) auto }
 .reader .brand { font-size:13px }
@@ -44,6 +55,7 @@
 .lesson section a { text-decoration:underline; text-underline-offset:4px }
 .lesson-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-top:40px }
 @media(max-width:760px) {
-  .course { grid-template-columns:1fr; gap:12px; padding:24px 0 }
+  .course-group { grid-template-columns:1fr; gap:14px; padding:24px 0 }
+  .course { grid-template-columns:1fr; gap:12px }
   .reader .topbar nav a { font-size:12px }
 }
