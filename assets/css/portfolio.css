@@ -23,6 +23,11 @@
   padding:32px 0;
   border-bottom:1px solid var(--line);
 }
+.course-group .course + .course {
+  grid-column:2;
+  border-top:1px solid var(--line);
+  padding-top:20px;
+}
 .course-group h3 {
   margin:0;
   font:italic clamp(23px,2.25vw,34px)/1.15 Georgia,serif;
@@ -55,6 +60,7 @@
 .lesson section a { text-decoration:underline; text-underline-offset:4px }
 .lesson-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-top:40px }
 @media(max-width:760px) {
+  .course-group .course + .course { grid-column:1 }
   .course-group { grid-template-columns:1fr; gap:14px; padding:24px 0 }
   .course { grid-template-columns:1fr; gap:12px }
   .reader .topbar nav a { font-size:12px }
