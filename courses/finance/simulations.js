@@ -154,6 +154,60 @@ lab('swapvalue','Comparer les deux méthodes sur 100 € de nominal',[
     +'<small>Après révision, l’obligation variable vaut 100 €. La somme des facteurs vaut '+fmt(a,6)+'.</small>'
 })
 
+
+// Cours 9. Le rendement est exprimé en décimal, les paiements sont annuels.
+function bondRisk(years,coupon,yieldRate){
+  let price=0,weightedTime=0,curvature=0
+  for(let t=1;t<=years;t++){
+    const flow=coupon+(t===years?1000:0)
+    const pv=flow/(1+yieldRate)**t
+    price+=pv
+    weightedTime+=t*pv
+    curvature+=t*(t+1)*pv
+  }
+  const duration=weightedTime/price
+  return {price,duration,sensitivity:duration/(1+yieldRate),convexity:curvature/price/(1+yieldRate)**2}
+}
+
+lab('duration','Quand Lina reçoit-elle son argent ?',[
+  ['Années restantes',1,30,1,3],['Coupon annuel en %',0,10,.5,4],['Rendement annuel en %',0,12,.1,5]
+],(years,coupon,rate)=>{
+  const {price,duration,sensitivity}=bondRisk(years,10*coupon,rate/100)
+  return stats(['Prix du titre',eur(price)],['Duration de Macaulay',fmt(duration,4)+' ans'],['Duration modifiée',fmt(sensitivity,4)])
+    +'<small>Nominal de 1 000 €. Pour une hausse de 1 pb, la perte estimée est de '+fmt(price*sensitivity/10000,4)+' €.</small>'
+})
+
+lab('convexity','Comparer le prix exact aux deux estimations',[
+  ['Variation du rendement en pb',-500,500,5,100]
+],bp=>{
+  const {price,sensitivity,convexity}=bondRisk(3,40,.05)
+  const linear=x=>price*(1-sensitivity*x/10000)
+  const corrected=x=>linear(x)+price*convexity*(x/10000)**2/2
+  const exact=x=>bondRisk(3,40,(500+x)/10000).price
+  const line=fn=>seq(201).map(i=>[i/200,fn(i*5-500),i*5-500===bp])
+  return plot('Prix du titre selon le rendement annuel',[['Prix exact',line(exact)],['Sensibilité seule',line(linear)]],[[0,'0 %'],[.5,'5 %'],[1,'10 %']])
+    +stats(['Sensibilité seule',eur(linear(bp))],['Avec convexité',eur(corrected(bp))],['Prix exact',eur(exact(bp))])
+    +'<small>Rendement de '+fmt((500+bp)/100)+' %. Écart absolu après correction de '+fmt(Math.abs(corrected(bp)-exact(bp)),4)+' €.</small>'
+})
+
+lab('portfolio','Deux échéances, deux variations de taux',[
+  ['Part du titre A en %',0,100,1,40],['Variation du taux de A en pb',-100,100,1,20],['Variation du taux de B en pb',-100,100,1,-10]
+],(weight,shockA,shockB)=>{
+  const a=weight/100*20,b=(1-weight/100)*60
+  return stats(['Sensibilité moyenne',fmt((a+b)/10)],['DV01 totale',fmt(a+b)+' €/pb'] )
+    +stats(['Variation de A',eur(-a*shockA)],['Variation de B',eur(-b*shockB)],['Variation totale',eur(-a*shockA-b*shockB)])
+    +'<small>Valeur initiale de 100 000 €. Les sensibilités de A et de B restent fixées à 2 et à 6.</small>'
+})
+
+lab('immunisation','Combien restera-t-il dans trois ans ?',[
+  ['Part placée à un an en %',0,100,1,50],['Nouveau taux annuel en %',0,10,.1,6]
+],(weight,rate)=>{
+  const w=weight/100,ratio=(1+rate/100)/1.05
+  const short=10000*w*ratio**2,long=10000*(1-w)/ratio**2
+  return stats(['Duration initiale',fmt(w+5*(1-w))+' ans'],['Somme à trois ans',eur(short+long)],['Écart avec la dépense',eur(short+long-10000)])
+    +'<small>Le placement court fournit '+eur(short)+' après réinvestissement. Le titre long est revendu '+eur(long)+'.</small>'
+})
+
 let closed=[]
 window.addEventListener('beforeprint',()=>{closed=[...document.querySelectorAll('details:not(.plan):not([open])')];closed.forEach(el=>el.open=true)})
 window.addEventListener('afterprint',()=>closed.forEach(el=>el.open=false))

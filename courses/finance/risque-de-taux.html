@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesure et gestion du risque de taux · GFN133 — Abou Sanou</title>
+<meta name="description" content="Si les taux montent, combien Lina risque-t-elle de perdre ?">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="finance.css">
+<script defer src="simulations.js"></script>
+</head>
+<body class="lesson" id="haut">
+<nav aria-label="Navigation du cours"><div><a href="../bond.html#sommaire"><b>AS</b> Parcours</a><a href="#exercices">Exercices</a><button type="button" onclick="window.print()">Imprimer</button></div></nav>
+<main>
+<article id="ch9">
+<header>
+<div class="tag">Complément · Cours 09 / 09<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5Q24 38 79 41M7 15L71 46M40 25v14M35 32h10"/></svg></div>
+<h1>Mesure et gestion du risque de taux</h1>
+<div class="lead">Si les taux montent, combien Lina risque-t-elle de perdre ?</div>
+</header>
+<details class="plan"><summary>Plan du cours</summary><ol>
+<li><a href="#partie-1">Pourquoi le prix baisse-t-il quand le taux monte ?</a></li>
+<li><a href="#partie-2">La duration de Macaulay</a></li>
+<li><a href="#partie-3">La duration modifiée et la sensibilité</a></li>
+<li><a href="#partie-4">La convexité et la courbure du prix</a></li>
+<li><a href="#partie-5">DV01 et PVBP en euros</a></li>
+<li><a href="#partie-6">Mesurer le risque d’un portefeuille</a></li>
+<li><a href="#partie-7">Immuniser une somme à payer</a></li>
+<li><a href="#partie-8">Couvrir le risque avec un swap</a></li>
+<li><a href="#exercices">À toi de jouer</a></li>
+</ol></details>
+<p>Lina a acheté une obligation à 972,77 €. Elle veut la revendre pour financer un projet. Le rendement demandé par les acheteurs passe de 5 % à 6 %. Combien perd-elle si elle vend aussitôt ?</p>
+<p>Dans ce cours, les obligations versent un coupon annuel fixe. Elles remboursent le capital à la fin. On suppose que tous les paiements auront lieu aux dates prévues. Les taux sont annuels et composés. On ignore les frais et les impôts.</p>
+<h2 id="partie-1">Pourquoi le prix baisse-t-il quand le taux monte ?</h2>
+<p>Reprenons le titre du <a href="obligations.html">cours 5</a>. Il reste trois ans. Lina recevra 40 € dans un an, 40 € dans deux ans et 1 040 € dans trois ans. Le dernier paiement comprend le remboursement de 1 000 €.</p>
+<p>Pour trouver le prix plein P, ramène chaque paiement à aujourd’hui. Le taux y est le rendement exigé par les acheteurs. Dans les calculs, écris 0,05 pour 5 %.</p>
+<div class="eq"><div>P(y) = 40 / (1 + y) + 40 / (1 + y)² + 1 040 / (1 + y)³</div></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Rendement</th><th scope="col">Prix aujourd’hui</th><th scope="col">Écart avec le prix à 5 %</th></tr>
+</thead><tbody>
+<tr><td>4 %</td><td>1 000,00 €</td><td>+27,23 €</td></tr>
+<tr><td>5 %</td><td>972,77 €</td><td>0,00 €</td></tr>
+<tr><td>6 %</td><td>946,54 €</td><td>−26,23 €</td></tr>
+</tbody></table></div>
+<p>Si Lina vend à 6 %, elle perd 26,23 € par titre. Si elle garde le titre, les montants promis restent les mêmes. Le prix de revente compte surtout quand on doit récupérer l’argent avant l’échéance.</p>
+<p>Une baisse du taux de 1 point fait gagner un peu plus que ce que coûte une hausse de 1 point. Garde cette différence en tête. La convexité l’explique.</p>
+<h2 id="partie-2">La duration de Macaulay</h2>
+<p>La dernière échéance est dans trois ans. Pourtant, Lina récupère déjà de l’argent avant cette date. À quel moment reçoit-elle ses paiements en moyenne ?</p>
+<p>La duration de Macaulay donne une date moyenne, exprimée en années à partir d’aujourd’hui. Un paiement important compte davantage qu’un petit coupon. Pour les comparer, utilise leurs valeurs actuelles.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Année t</th><th scope="col">Paiement</th><th scope="col">Valeur à 5 %</th><th scope="col">Poids dans le prix</th></tr>
+</thead><tbody>
+<tr><td>1</td><td>40 €</td><td>38,10 €</td><td>3,92 %</td></tr>
+<tr><td>2</td><td>40 €</td><td>36,28 €</td><td>3,73 %</td></tr>
+<tr><td>3</td><td>1 040 €</td><td>898,39 €</td><td>92,35 %</td></tr>
+<tr><td>Total</td><td>1 120 €</td><td>972,77 €</td><td>100 %</td></tr>
+</tbody></table></div>
+<p>Divise chaque valeur actuelle par le prix plein. Tu obtiens le poids du paiement. Multiplie ce poids par le nombre d’années d’attente. Additionne les résultats.</p>
+<div class="eq"><div>D<sub>M</sub> = Σ t × poids du paiement à la date t</div></div>
+<p>Pour Lina, cela donne environ 1 × 0,0392 + 2 × 0,0373 + 3 × 0,9235 = 2,8843 ans. Avec les poids non arrondis, on obtient 2,8844 ans.</p>
+<p>Un zéro coupon à trois ans ne verse rien avant la fin. Sa duration vaut exactement trois ans. Essaie maintenant de passer le coupon de 0 % à 8 % dans le simulateur. La date finale reste la même. Que devient la durée moyenne ?</p>
+<figure id="duration"></figure>
+<h2 id="partie-3">La duration modifiée et la sensibilité</h2>
+<p>La duration de Macaulay répond à une question de temps. La duration modifiée aide à répondre à une question de prix. Elle estime la réaction du prix à une petite variation de rendement.</p>
+<p>Avec un coupon annuel et un rendement composé une fois par an, divise la duration de Macaulay par 1 + y. On note S le résultat positif. C’est la convention de sensibilité utilisée ici.</p>
+<div class="eq"><div>S = D<sub>M</sub> / (1 + y) = 2,8844 / 1,05 ≈ 2,7470</div></div>
+<p>Pour une petite hausse du rendement, le prix baisse. C’est pourquoi la formule de variation commence par un signe moins. Certains documents incluent déjà ce signe dans leur définition de la sensibilité.</p>
+<div class="eq"><div>Variation relative du prix ≈ −S × Δy</div></div>
+<p>Le symbole Δy signifie « nouveau taux moins ancien taux ». De 5 % à 6 %, Δy vaut 0,01. Le prix devrait donc baisser d’environ 2,747 %. En euros, la baisse estimée atteint 972,77 × 0,02747 ≈ 26,72 €.</p>
+<p>Le prix estimé est de 946,05 €. Le prix exact est de 946,54 €. D’où viennent les 49 centimes d’écart ?</p>
+<h3>Pourquoi diviser par 1 + y ?</h3>
+<p>Un flux F reçu dans t années vaut F / (1 + y)<sup>t</sup>. Sa dérivée par rapport à y vaut −t × F / (1 + y)<sup>t+1</sup>. En additionnant ces dérivées, puis en divisant par le prix, on obtient −D<sub>M</sub> / (1 + y).</p>
+<p>Avec m capitalisations par an et un taux nominal annuel j, utilise S = D<sub>M</sub> / (1 + j/m). Mesure toujours les durées en années. Si les paiements peuvent changer avec les taux, par exemple lors d’un remboursement anticipé, il faut aussi réévaluer ces paiements.</p>
+<h2 id="partie-4">La convexité et la courbure du prix</h2>
+<p>Imagine une règle posée contre une courbe. Près du point de contact, la règle suit bien la courbe. Plus tu t’éloignes, plus l’écart grandit. La sensibilité donne la pente de cette droite. La convexité mesure la courbure.</p>
+<p>Pour chaque paiement, multiplie sa valeur actuelle par t × (t + 1). Additionne ces produits. Divise le total par le prix plein et par (1 + y)².</p>
+<div class="eq"><div>C = Σ [t × (t + 1) × valeur actuelle du paiement] / [P × (1 + y)²]</div></div>
+<p>On obtient C ≈ 10,3262 pour l’obligation de Lina. Le cours 5 utilise aussi la lettre Γ pour cette grandeur. La correction dépend du carré de la variation de taux.</p>
+<div class="eq"><div>ΔP / P ≈ −S × Δy + ½ × C × (Δy)²</div></div>
+<p>Pour une hausse de 1 point, la correction vaut environ 0,0005163 du prix, soit 0,50 €. Elle porte le prix estimé à 946,55 €. Le calcul exact donne 946,54 €. Les calculs gardent toutes les décimales avant l’arrondi.</p>
+<figure id="convexity"></figure>
+<p>Essaie une baisse de 100 points de base, puis une hausse de même ampleur. La correction est positive dans les deux cas pour ce titre à paiements fixes. Elle augmente le gain estimé et réduit la perte estimée. Pour un grand mouvement, recalcule directement le prix.</p>
+<h2 id="partie-5">DV01 et PVBP en euros</h2>
+<p>Un point de base, abrégé pb, vaut 0,01 point de pourcentage. Passer de 5 % à 5,01 % correspond donc à une hausse de 1 pb. Dans une formule, cette hausse vaut 0,0001.</p>
+<p>La DV01 et la PVBP mesurent l’effet d’un point de base en monnaie. Ici, on affiche une valeur positive pour une obligation détenue. Elle représente la perte approximative si son rendement monte de 1 pb.</p>
+<div class="eq"><div>DV01 ≈ prix plein × S × 0,0001</div></div>
+<p>Pour Lina, la DV01 vaut 972,77 × 2,7470 × 0,0001 ≈ 0,2672 € par titre. Pour 100 titres, elle atteint 26,72 € par point de base. Une hausse de 25 pb représente une perte estimée de 668,05 € en utilisant la DV01 non arrondie.</p>
+<h3>Vérifier sans calculer de dérivée</h3>
+<p>Recalcule le prix à 4,99 %, puis à 5,01 %. Tu obtiens 973,0348 € et 972,5003 €. Les deux taux sont séparés de deux points de base. Divise donc la différence des prix par deux.</p>
+<div class="eq"><div>DV01 centrée ≈ [P(y − 0,0001) − P(y + 0,0001)] / 2</div></div>
+<p>Avec les prix non arrondis, tu retrouves 0,2672 €. Une autre convention donne directement la variation signée pour une hausse de 1 pb. Dans ce cas, le résultat est négatif pour Lina. Vérifie le signe avant d’additionner des positions.</p>
+<h2 id="partie-6">Mesurer le risque d’un portefeuille</h2>
+<p>La boulangerie a placé une réserve dans deux obligations. Leur valeur de marché totale est de 100 000 €. L’obligation A réagit peu aux taux. L’obligation B réagit davantage.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Titre</th><th scope="col">Valeur de marché</th><th scope="col">Poids</th><th scope="col">Sensibilité</th><th scope="col">DV01</th></tr>
+</thead><tbody>
+<tr><td>A</td><td>40 000 €</td><td>40 %</td><td>2</td><td>8 € par pb</td></tr>
+<tr><td>B</td><td>60 000 €</td><td>60 %</td><td>6</td><td>36 € par pb</td></tr>
+<tr><td>Ensemble</td><td>100 000 €</td><td>100 %</td><td>4,4</td><td>44 € par pb</td></tr>
+</tbody></table></div>
+<p>Utilise les valeurs de marché, coupons courus compris. Les montants inscrits à l’émission peuvent être très différents. La sensibilité du portefeuille vaut 0,40 × 2 + 0,60 × 6 = 4,4. Pour la DV01, additionne directement les montants en euros par point de base.</p>
+<p>Si les deux rendements montent de 10 pb, la perte estimée vaut 44 × 10 = 440 €. On suppose ici un déplacement parallèle. Pour calculer la convexité du portefeuille dans ce cas, applique les mêmes poids aux convexités individuelles.</p>
+<h3>Que se passe-t-il si la courbe se déforme ?</h3>
+<p>Supposons que le taux de A augmente de 20 pb et que celui de B baisse de 10 pb. La position A perd environ 8 × 20 = 160 €. La position B gagne environ 36 × 10 = 360 €. Le portefeuille gagne donc environ 200 €.</p>
+<figure id="portfolio"></figure>
+<p>Une seule sensibilité ne décrit pas cette déformation. On peut suivre séparément les taux courts, moyens et longs. Pour chaque échéance de référence, on déplace un seul point de la courbe et on recalcule le portefeuille.</p>
+<h2 id="partie-7">Immuniser une somme à payer</h2>
+<p>La boulangerie devra verser 10 000 € dans trois ans. Elle veut disposer de cette somme à la bonne date. Aujourd’hui, tous les taux valent 5 %. La valeur actuelle de la dépense est de 10 000 / 1,05³ = 8 638,38 €.</p>
+<p>Le moyen le plus direct consiste à acheter un zéro coupon qui verse exactement 10 000 € dans trois ans. Si l’émetteur paie comme prévu, la boulangerie peut garder ce titre jusqu’au jour du règlement.</p>
+<h3>Si aucun titre ne correspond à la date</h3>
+<p>Il existe seulement deux zéros coupons. L’un arrive à échéance dans un an. L’autre dans cinq ans. La boulangerie investit la moitié des 8 638,38 € dans chacun. La duration moyenne vaut 0,5 × 1 + 0,5 × 5 = 3 ans.</p>
+<p>La valeur initiale couvre la dépense actualisée. Les durations de Macaulay sont égales. Dans ce modèle à courbe plate, les deux côtés ont donc aussi la même DV01. C’est le principe de l’immunisation d’un paiement unique.</p>
+<p>Si les taux montent, le titre à cinq ans perd de la valeur. Mais le paiement reçu après un an peut être replacé à un meilleur taux. Si les taux baissent, les deux effets s’inversent.</p>
+<figure id="immunisation"></figure>
+<p>Le simulateur suppose que tous les taux changent aussitôt après l’achat, puis restent constants. Le premier titre est remboursé après un an. On replace cette somme pendant deux ans. Le second titre est vendu après trois ans, alors qu’il lui reste deux ans.</p>
+<p>Le partage à parts égales compense les deux effets au premier ordre. Un petit écart subsiste à cause de la convexité. Une déformation de la courbe, un défaut de paiement ou des frais peuvent compromettre le résultat. Il faut réexaminer les durations et les montants au fil du temps.</p>
+<h2 id="partie-8">Couvrir le risque avec un swap</h2>
+<p>Reprenons le portefeuille de 100 000 €. Sa DV01 vaut 44 € par pb. Pour une hausse de 1 pb, sa variation estimée est de −44 €. La boulangerie veut limiter cette perte à 12 € par pb.</p>
+<p>Dans cet exemple, un <a href="swaps.html">swap où elle paie le fixe</a> gagne 8 € par pb pour 10 000 € de nominal. La boulangerie cherche un gain de 44 − 12 = 32 € par pb. Il lui faut donc quatre fois ce nominal.</p>
+<div class="eq"><div>Nominal du swap = (44 − 12) / 8 × 10 000 = 40 000 €</div></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Hausse de 10 pb</th><th scope="col">Variation estimée</th></tr>
+</thead><tbody>
+<tr><td>Obligations seules</td><td>−440 €</td></tr>
+<tr><td>Swap payeur du fixe</td><td>+320 €</td></tr>
+<tr><td>Ensemble</td><td>−120 €</td></tr>
+</tbody></table></div>
+<p>Une couverture intégrale au premier ordre demanderait 55 000 € de nominal. Elle annulerait la DV01 dans ce scénario. Elle laisserait subsister les effets de convexité et le risque de crédit. Elle réduirait aussi le gain en cas de baisse des taux.</p>
+<p>Si les taux du swap et ceux des obligations évoluent différemment, la compensation est incomplète. C’est le risque de base. Vérifie toujours le sens du swap, son indice, ses échéances et la variation signée des deux positions.</p>
+<h2 id="exercices">À toi de jouer</h2>
+<small>Ouvre chaque question pour lire le corrigé.</small>
+<details><summary>Un zéro coupon rembourse 1 000 € dans cinq ans. Le taux annuel est de 4 %. Quelle est sa duration ?</summary>
+<p>Il n’y a qu’un paiement. La duration de Macaulay vaut cinq ans. La duration modifiée vaut 5 / 1,04 ≈ 4,81. Une hausse de 1 point ferait donc baisser le prix d’environ 4,81 % au premier ordre.</p>
+</details>
+<details><summary>Un titre vaut 800 €. Sa sensibilité vaut 3,5. Que devient son prix si le taux baisse de 20 pb ?</summary>
+<p>La variation du taux vaut −0,002. Le prix augmente d’environ 3,5 × 0,002 = 0,7 %. Le gain est de 5,60 €. Le prix estimé est de 805,60 €.</p>
+</details>
+<details><summary>La sensibilité vaut 4 et la convexité 22. Le rendement monte de 2 points. Quelle est la variation estimée ?</summary>
+<p>La partie linéaire donne −4 × 0,02 = −8 %. La correction vaut ½ × 22 × 0,02² = 0,44 %. La baisse estimée est donc de 7,56 %.</p>
+</details>
+<details><summary>Deux positions valent 30 000 € et 70 000 €. Leurs sensibilités sont de 1 et 5. Quelle est la DV01 totale ?</summary>
+<p>La première vaut 3 € par pb et la seconde 35 € par pb. La DV01 totale est de 38 € par pb. La sensibilité moyenne vaut 0,3 × 1 + 0,7 × 5 = 3,8.</p>
+</details>
+<details><summary>Une dépense arrive dans quatre ans. Quelle part faut-il placer sur un zéro coupon à six ans si l’autre dure deux ans ?</summary>
+<p>Note x la part à six ans. Il faut 2 × (1 − x) + 6x = 4. On obtient x = 0,5. Place la moitié de la valeur actuelle de la dépense sur chaque durée dans ce modèle à taux uniforme.</p>
+</details>
+<details><summary>Le portefeuille perd 18 € par pb de hausse. Un swap gagne 6 € par pb pour 20 000 € de nominal. Comment réduire la perte à 6 € par pb ?</summary>
+<p>Il faut compenser 12 € par pb. Deux fois le nominal de référence suffisent, soit 40 000 €. Après couverture, une hausse de 5 pb entraîne une perte estimée de 30 €.</p>
+</details>
+</article>
+<div class="end">
+<a href="swaps.html"><small>← Cours précédent</small>Les swaps de taux</a>
+<a href="cas-final.html"><small>Cas final →</small>Le deuxième four</a>
+</div>
+<footer>
+<p>Ce cours complète les huit supports du Cnam. Pour approfondir, consulte les lectures du CFA Institute sur la <a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties">duration et la PVBP</a>, la <a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-convexity-and-portfolio-properties">convexité des obligations et des portefeuilles</a> et l’<a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/liability-driven-index-based-strategies">immunisation des engagements</a>.</p>
+<a href="#haut">↑ Retour au début</a>
+</footer>
+</main>
+</body></html>

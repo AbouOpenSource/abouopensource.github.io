@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marchés financiers et taux d’intérêt · GFN133 — Abou Sanou</title>
-<meta name="description" content="Huit cours de finance avec Lina et la boulangerie. Simulations, exercices corrigés et cas final du module GFN133.">
+<meta name="description" content="Neuf cours de finance avec Lina et la boulangerie. Simulations, exercices corrigés et cas final du module GFN133.">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="finance/finance.css">
 <script>
@@ -27,6 +27,7 @@
   "#float": "finance/taux-flottant.html#float",
   "#ch8": "finance/swaps.html",
   "#swap": "finance/swaps.html#swap",
+  "#ch9": "finance/risque-de-taux.html",
   "#cas": "finance/cas-final.html"
 }
   function openLesson() {
@@ -44,9 +45,9 @@
 <div class="tag">Finance · GFN133 / Module 01</div>
 <h1>Marchés financiers<br><em>et taux d’intérêt</em></h1>
 <p>Une boulangerie veut acheter un four. Lina a de l’argent à placer. À travers leurs choix, découvre comment emprunter, investir et gérer le risque de taux.</p>
-<small>8 cours · 17 simulations · 36 questions corrigées</small>
+<small>9 cours · 21 simulations · 43 questions corrigées</small>
 </header>
-<ol class="track" id="sommaire" aria-label="Les huit cours">
+<ol class="track" id="sommaire" aria-label="Les neuf cours">
 <li><a id="ch1" href="finance/marches-financiers.html"><small>01</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 24H78m-7-6 7 6-7 6M6 16 42 4 78 16M6 32l36 12 36-12"/></svg><span><strong>Les marchés financiers</strong><span class="question">Qui prête de l’argent à la boulangerie et qui prend le risque ?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
 <li><a id="ch2" href="finance/taux-interet.html"><small>02</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 42 79 22M5 42Q54 36 79 4"/></svg><span><strong>Les taux d’intérêt</strong><span class="question">Que gagnent les épargnants quand ils réinvestissent leurs intérêts ?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
 <li><a id="ch3" href="finance/mathematiques-financieres.html"><small>03</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 26H80M13 26V45m17-19V5m20 21V5m20 21V5M26 9l4-4 4 4m12 0 4-4 4 4m12 0 4-4 4 4"/></svg><span><strong>Les mathématiques financières</strong><span class="question">Comment savoir si l’achat d’un four est rentable ?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
@@ -55,12 +56,14 @@
 <li><a id="ch6" href="finance/courbe-des-taux.html"><small>06</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 41C19 13 35 7 79 7M5 41H79M24 41V20M47 41V10M70 41V7"/></svg><span><strong>La courbe des taux</strong><span class="question">Pourquoi la banque propose-t-elle des taux différents selon la durée ?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
 <li><a id="ch7" href="finance/taux-flottant.html"><small>07</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 33H22V16H42V26H62V7H80M4 41H80"/></svg><span><strong>Les obligations à taux flottant</strong><span class="question">Quand peut-on connaître le montant du prochain coupon ?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
 <li><a id="ch8" href="finance/swaps.html"><small>08</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10H79l-6-5m6 5-6 5M79 35H61V24H42V40H23V31H4l6-5m-6 5 6 5"/></svg><span><strong>Les swaps de taux</strong><span class="question">Comment fixer le coût d’un prêt à taux variable ?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a id="ch9" href="finance/risque-de-taux.html"><small>09</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5Q24 38 79 41M7 15L71 46M40 25v14M35 32h10"/></svg><span><strong>Mesure et gestion du risque de taux</strong><span class="question">Si les taux montent, combien Lina risque-t-elle de perdre ?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
 </ol>
 <a class="final-link" id="cas" href="finance/cas-final.html"><small>Fin</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 42V7H78V42ZM6 16H78M19 36Q42 5 65 36ZM15 11h4m5 0h4"/></svg><span><strong>Cas final · Le deuxième four</strong><span class="question">La boulangerie peut-elle acheter un deuxième four et rembourser son prêt ?</span></span><span class="arr" aria-hidden="true">→</span></a>
 <footer id="sources"><h2>Supports et références</h2>
-<p>Ce parcours adapte le module 1 de GFN133 du Cnam. Chaque cours suit un support. Les exemples de Lina et de la boulangerie servent de fil conducteur. Bertrand Djembissi a rédigé les six premiers. Riadh Belhaj a rédigé les deux derniers, revus par Gilles Desvilles.</p>
+<p>Ce parcours adapte le module 1 de GFN133 du Cnam. Les huit premiers cours suivent les supports du Cnam. Le neuvième approfondit le risque de taux. Les exemples de Lina et de la boulangerie servent de fil conducteur. Bertrand Djembissi a rédigé les six premiers. Riadh Belhaj a rédigé les deux derniers, revus par Gilles Desvilles.</p>
 <p>Les exemples ont été adaptés pour expliquer les méthodes. Les taux des exercices sont fictifs. Les calculs utilisent les valeurs non arrondies. Sauf indication contraire, ils ignorent les frais, les impôts et les défauts de paiement.</p>
 <ol><li><a href="finance/marches-financiers.html">Cours 01</a> · Introduction.pdf · 41 pages</li><li><a href="finance/taux-interet.html">Cours 02</a> · Mathfi-133_PART1.pdf · 75 pages</li><li><a href="finance/mathematiques-financieres.html">Cours 03</a> · Mathfi-133_PART2.pdf · 48 pages</li><li><a href="finance/marche-monetaire.html">Cours 04</a> · MARCHE_MON-133.pdf · 53 pages</li><li><a href="finance/obligations.html">Cours 05</a> · MARCHE_OBLIGATAIRE_133.pdf · 61 pages</li><li><a href="finance/courbe-des-taux.html">Cours 06</a> · structure-par-terme.pdf · 49 pages</li><li><a href="finance/taux-flottant.html">Cours 07</a> · floaters-s07.pdf · 22 pages</li><li><a href="finance/swaps.html">Cours 08</a> · swaps-s08.pdf · 26 pages</li></ol>
+<p><a href="finance/risque-de-taux.html">Cours 09</a> · Complément sur le risque de taux et références du CFA Institute.</p>
 <h3>Pour vérifier les conventions</h3>
 <ul><li>Cours 4 · <a href="https://www.banque-france.fr/index.php/fr/strategie-monetaire/marches/titres-creances-negociables">Banque de France, titres de créances négociables</a> et <a href="https://www.aft.gouv.fr/">Agence France Trésor, titres de l’État</a>.</li>
 <li>Cours 4 et 7 · <a href="https://www.emmi-benchmarks.eu/benchmarks/euribor/methodology/">EMMI, méthode de calcul de l’Euribor</a>.</li>
