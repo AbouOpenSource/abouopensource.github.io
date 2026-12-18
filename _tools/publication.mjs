@@ -32,7 +32,8 @@ export async function publish(site, id, title) {
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm',Buffer.from(key,'base64url'),iv)
   cipher.setAAD(Buffer.from(id))
-  const content = Buffer.concat([iv,cipher.update(html,'utf8'),cipher.final(),cipher.getAuthTag()])
+  const payload = await coursePayload(privateDir, id, html)
+  const content = Buffer.concat([iv,cipher.update(payload,'utf8'),cipher.final(),cipher.getAuthTag()])
   await writeFile(target+'.tmp',content)
   await rename(target+'.tmp',target)
   if (previous) previous.title=title.trim()
@@ -40,4 +41,19 @@ export async function publish(site, id, title) {
   await writeFile(catalogue+'.tmp',JSON.stringify(items,null,2)+'\n')
   await rename(catalogue+'.tmp',catalogue)
   return keyFile
+}
+
+// Les chapitres partagent la clé du sommaire. Aucun fichier HTML en clair sur le site.
+async function coursePayload(dir, id, html) {
+  const chapters = [...html.matchAll(/<a [^>]*data-page="(\d+)" href="([^"]+)"/g)]
+  if (!chapters.length) return html
+  const pages = [html]
+  for (const [, number, href] of chapters) {
+    const expected = id + '/' + String(pages.length).padStart(2, '0') + '.html'
+    if (+number !== pages.length || href !== expected) throw Error('Sommaire invalide')
+    const file = join(dir, href)
+    if (await realpath(file) !== file) throw Error('Lien symbolique interdit')
+    pages.push(await readFile(file, 'utf8'))
+  }
+  return JSON.stringify({pages})
 }
