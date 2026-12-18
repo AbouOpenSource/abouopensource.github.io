@@ -1,0 +1,6 @@
+# Les nouvelles leçons passent par _tools/publier.mjs.
+# Les pages ouvertes déjà suivies par Git restent modifiables.
+/courses/**/*.html
+!/courses/acces.html
+*.key
+/cours-prives/

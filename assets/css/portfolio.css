@@ -65,3 +65,12 @@
   .course { grid-template-columns:1fr; gap:12px }
   .reader .topbar nav a { font-size:12px }
 }
+
+.course-access{display:flex;align-items:center;flex-wrap:wrap;gap:16px 22px;padding:26px 0;border-block:1px solid #cbd2cc;margin:28px 0}
+.course-access svg{color:#526b38}
+.course-access div{flex:1 1 300px}
+.course-access strong{font-size:18px;letter-spacing:-.03em}
+.course-access p{font:16px/1.5 Georgia,serif;color:#505957;margin:5px 0 0}
+.course-access a{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){.course-access{gap:14px}.course-access div{flex:1 1 75%}}
+@media print{.course-access{display:none}}

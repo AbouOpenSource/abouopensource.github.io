@@ -1,3 +1,7 @@
+# Publication des cours
+
+Les cours existants restent ouverts. Les nouveaux cours sont accessibles par clé. Préparer les sources privées hors du dépôt et suivre [la procédure de publication](_tools/README.md). Pour tester le chiffrement et la lecture avec Node.js 20.19 ou plus récent, exécuter `node _tools/test.mjs`.
+
 <!--
 *** Thanks for checking out this README Template. If you have a suggestion that would
 *** make this better, please fork the repo and create a pull request or simply open
