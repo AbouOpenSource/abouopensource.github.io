@@ -5,9 +5,34 @@ const courses = get('courses')
 const form = get('access')
 const key = get('key')
 const viewer = get('viewer')
-const frame = viewer.querySelector('iframe')
+let frame = viewer.querySelector('iframe')
 const submit = form.querySelector('button')
 let attempt = 0
+let pages = []
+let chapter = -1
+
+function showChapter() {
+  if (!pages.length) return
+  const requested = /^#chapitre-(\d+)$/.exec(location.hash)
+  const next = requested && pages[+requested[1]] ? +requested[1] : 0
+  if (next === chapter) return
+  chapter = next
+  // Un nouveau document sans ajouter une seconde entrée à l’historique.
+  const page = frame.cloneNode(false)
+  page.title = courses.selectedOptions[0].text + (next ? ' · Chapitre ' + next : ' · Sommaire')
+  page.srcdoc = pages[next]
+  frame.replaceWith(page)
+  frame = page
+  frame.focus()
+}
+
+window.addEventListener('hashchange', showChapter)
+window.addEventListener('message', event => {
+  if (event.source !== frame.contentWindow || pages.length < 2) return
+  const next = event.data?.chapter
+  if (!Number.isInteger(next) || !pages[next] || next === chapter) return
+  location.hash = next ? 'chapitre-' + next : 'sommaire'
+})
 
 function selectCourse() {
   attempt++
@@ -57,11 +82,10 @@ form.addEventListener('submit',async event => {
     message = 'Impossible d’ouvrir ce cours. Vérifie la clé et le cours choisi.'
     const html = await decryptCourse(id,secret,bytes)
     if (current !== attempt) return
-    frame.title = courses.selectedOptions[0].text
-    frame.srcdoc = html
+    pages = html.startsWith('{"pages":') ? JSON.parse(html).pages : [html]
     get('gate').hidden = true
     viewer.hidden = false
-    get('close').focus()
+    showChapter()
   } catch {
     if (current === attempt) {
       get('status').textContent = message
@@ -74,6 +98,9 @@ form.addEventListener('submit',async event => {
 
 function closeCourse() {
   attempt++
+  pages = []
+  chapter = -1
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   frame.removeAttribute('srcdoc')
   form.reset()
   submit.disabled = false
