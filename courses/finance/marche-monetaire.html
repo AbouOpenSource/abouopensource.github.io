@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le marché monétaire · GFN133 — Abou Sanou</title>
-<meta name="description" content="Comment payer les salaires en attendant le règlement d’un client ?">
+<meta name="description" content="Comment la boulangerie peut-elle payer les salaires avant le règlement d’un client ?">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="finance.css">
 <script defer src="simulations.js"></script>
@@ -16,7 +16,7 @@
 <header>
 <div class="tag">GFN133 · Cours 04 / 09<svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 24H78M6 14V34m72-20V34M24 20v8m18-8v8m18-8v8M6 14q36-20 72 0"/></svg></div>
 <h1>Le marché monétaire</h1>
-<div class="lead">Comment payer les salaires en attendant le règlement d’un client ?</div>
+<div class="lead">Comment la boulangerie peut-elle payer les salaires avant le règlement d’un client ?</div>
 </header>
 <details class="plan"><summary>Plan du cours</summary><ol>
 <li><a href="#partie-1">Qui emprunte et pour combien de temps ?</a></li>
@@ -33,13 +33,13 @@
 <li><a href="#methode-7">Calculer la part de chaque banque</a></li>
 <li><a href="#partie-7">Lire les indices sans confondre les dates</a></li>
 <li><a href="#methode-x">Lire deux séries de taux</a></li>
-<li><a href="#exercices">À toi de jouer</a></li>
+<li><a href="#exercices">Exercices corrigés</a></li>
 </ol></details>
 <p>La boulangerie doit payer les salaires aujourd’hui. Son client ne la paiera que dans 90 jours. Pour couvrir ce décalage, elle peut demander un crédit à sa banque.</p>
-<p>Une grande entreprise peut emprunter directement auprès d’investisseurs. Elle leur vend un titre qu’ils pourront revendre. C’est un titre de créance négociable (TCN). Une banque peut aussi emprunter pour régler ce qu’elle doit à d’autres banques.</p>
-<p>Le marché monétaire sert à emprunter ou à placer de l’argent à court terme. Les banques échangent aussi entre elles sur le marché interbancaire. Sur le marché des TCN, les participants négocient souvent un taux. Ils en déduisent ensuite le prix du titre.</p>
+<p>Une grande entreprise peut emprunter directement auprès d’investisseurs. Elle émet un titre de créance négociable (TCN). Les investisseurs qui l’achètent peuvent le revendre avant l’échéance. Une banque peut aussi emprunter pour régler ses dettes envers d’autres banques.</p>
+<p>Le marché monétaire permet aux participants d’emprunter ou de placer des fonds à court terme. Les banques échangent aussi entre elles sur le marché interbancaire. Sur le marché des TCN, les participants négocient souvent un taux. Ils en déduisent ensuite le prix du titre.</p>
 <h2 id="partie-1">Qui emprunte et pour combien de temps ?</h2>
-<div class="scroll" tabindex="0"><table><thead><tr><th>Émetteur</th><th>Instrument</th><th>Repère</th></tr></thead><tbody><tr><td>Banque ou entreprise éligible</td><td>NEU CP</td><td>Au plus un an à l’origine. Regroupe notamment les anciens certificats de dépôt et billets de trésorerie</td></tr><tr><td>Émetteur éligible</td><td>NEU MTN</td><td>Plus d’un an à l’origine. Succède aux bons à moyen terme négociables (BMTN)</td></tr><tr><td>État français</td><td>BTF</td><td>Bon du Trésor à taux fixe et à intérêt précompté, de court terme</td></tr><tr><td>État français</td><td>OAT</td><td>Obligation assimilable du Trésor. Les anciens BTAN couvraient notamment le moyen terme</td></tr></tbody></table></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Émetteur</th><th>Instrument</th><th>Repérez</th></tr></thead><tbody><tr><td>Banque ou entreprise éligible</td><td>NEU CP</td><td>La durée initiale ne dépasse pas un an. Ce titre regroupe notamment les anciens certificats de dépôt et billets de trésorerie</td></tr><tr><td>Émetteur éligible</td><td>NEU MTN</td><td>La durée initiale dépasse un an. Ce titre succède aux bons à moyen terme négociables (BMTN)</td></tr><tr><td>État français</td><td>BTF</td><td>Bon du Trésor à taux fixe et à intérêt précompté, de court terme</td></tr><tr><td>État français</td><td>OAT</td><td>Le sigle OAT désigne une obligation assimilable du Trésor. Les anciens BTAN couvraient notamment le moyen terme</td></tr></tbody></table></div>
 <p>En France, certains titres ont changé de nom avec la réforme de 2016. La durée d’origine est celle prévue au départ. La durée résiduelle est le temps qu’il reste avant le remboursement. Une obligation émise pour dix ans reste une obligation, même la veille du remboursement.</p>
 <p>Dans ces exercices, les titres à court terme ont un paiement final unique. On utilise un taux simple en Exact/360. Pour les titres à moyen terme étudiés ici, le capital est remboursé à la fin. Les exercices utilisent un taux actuariel en Exact/365.</p>
 <h2 id="methode-2">Reconnaître les anciennes appellations</h2>
@@ -51,20 +51,20 @@
 <tr><td>BMTN</td><td>Banque ou entreprise</td><td>Plus d’un an</td><td>Taux fixe ou variable</td></tr>
 <tr><td>BTAN, bon du Trésor à intérêts annuels</td><td>État</td><td>2 ou 5 ans</td><td>Coupon annuel fixe</td></tr>
 </tbody></table></div>
-<p>À l’époque, le montant minimal des CD, BT et BMTN était de 150 000 €. Distingue la valeur nominale unitaire de 1 € des bons du Trésor du montant total acheté. Un titre à moyen terme peut figurer parmi les TCN tout en se calculant comme une obligation.</p>
+<p>À l’époque, le montant minimal des CD, BT et BMTN était de 150 000 €. Distinguez la valeur nominale unitaire de 1 € des bons du Trésor du montant total acheté. Un titre à moyen terme peut figurer parmi les TCN tout en se calculant comme une obligation.</p>
 <h3>Lire les montants en circulation</h3>
 <p>À la fin de septembre 2023, les encours atteignaient 199 milliards d’euros pour les CD et de 169 pour les BTF. Ils atteignaient 55 milliards pour les BT et 37 pour les BMTN. Ces quatre postes totalisent 460 milliards. Le poste des CD en représente environ 43,3 %.</p>
 
 <h2 id="partie-2">Combien payer pour recevoir 10 000 € ?</h2>
-<p>Tu connais la somme finale F et tu cherches le prix à payer aujourd’hui. Le taux annuel simple est r. Compte les jours réels avant le remboursement et note ce nombre j. En Exact/360, la durée en années vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>j</mi></mrow><mrow><mn>360</mn></mrow></mfrac></math>.</p>
+<p>Le titre versera une somme F à l’échéance. Quel prix faut-il payer aujourd’hui pour la recevoir ? Le taux annuel simple est r. Comptez les jours réels avant le remboursement et notez ce nombre j. En Exact/360, la durée en années vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>j</mi></mrow><mrow><mn>360</mn></mrow></mfrac></math>.</p>
 <div class="eq"><div><small>Prix pour j jours en base 360</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi><mfrac><mrow><mi>j</mi></mrow><mrow><mn>360</mn></mrow></mfrac></mrow></mfrac></math></div></div>
-<p>À 4 % sur 90 jours, tu paies <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>10 000</mn></mrow><mrow><mn>1,01</mn></mrow></mfrac></math> = 9 900,99 €. Tu gagnes donc 99,01 €. Ici, le taux s’applique au prix payé. Pour un taux d’escompte, il s’applique au montant final. On multiplie alors la somme finale par 1 − dt, comme au <a href="taux-interet.html">cours 2</a>.</p>
-<p>Un certificat de 10 000 € rapporte 3,6 % par an pendant 100 jours. À la fin, tu dois recevoir 10 100 €. Si tu revends le certificat, ce montant reste le même. Pour calculer le prix de revente, utilise le nouveau taux et le nombre de jours restants.</p>
+<p>Au taux annuel de 4 % sur 90 jours, le prix du titre vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>10 000</mn></mrow><mrow><mn>1,01</mn></mrow></mfrac></math> = 9 900,99 €. Le placement rapporte donc 99,01 €. Ici, le taux s’applique au prix payé. Pour un taux d’escompte, il s’applique au montant final. On multiplie alors la somme finale par 1 − dt, comme au <a href="taux-interet.html">cours 2</a>.</p>
+<p>Un certificat de 10 000 € rapporte 3,6 % par an pendant 100 jours. À l’échéance, le détenteur du certificat recevra 10 100 €. La revente du certificat ne modifie pas ce montant. Pour calculer le prix de revente, utilisez le nouveau taux et le nombre de jours restants.</p>
 <figure id="money"></figure>
-<p>Tu n’as rien reçu entre l’achat et la vente ? Ton gain est le prix de vente moins le prix d’achat. Divise ce gain par la somme investie. Multiplie ensuite par 360 et divise par le nombre de jours de détention. Tu obtiens un taux simple annuel. Sur quelques jours, une petite variation peut donner un taux annuel très élevé.</p>
+<p>Supposons que le titre ne verse aucun revenu entre la date d’achat et la date de vente. Le gain correspond alors à la différence entre le prix de vente et le prix d’achat. Divisez ce gain par la somme investie. Multipliez ensuite par 360 et divisez par le nombre de jours de détention. Vous obtenez un taux simple annuel. Sur quelques jours, une petite variation peut donner un taux annuel très élevé.</p>
 <h2 id="methode-3">Séparer les intérêts prévus du gain réalisé</h2>
 <p>Un certificat de 200 000 € porte intérêt à 6 % pendant 60 jours. Il doit verser 200 000 × (1 + 0,06 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>60</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math>) = 202 000 €. À la revente, ce montant final reste la base du calcul.</p>
-<p>Reprends maintenant le titre de 10 000 € du simulateur. Tu l’achètes 9 900,99 € à 4 % pour 90 jours. Après 30 jours, il ne reste que 60 jours. Sépare l’effet du temps et celui du taux.</p>
+<p>Reprenez maintenant le titre de 10 000 € du simulateur. Vous l’achetez 9 900,99 € à 4 % pour 90 jours. Après 30 jours, il ne reste que 60 jours. Séparez l’effet du temps et celui du taux.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Situation</th><th scope="col">Prix</th><th scope="col">Variation par rapport à l’étape précédente</th></tr></thead>
 <tbody><tr><td>Achat à 4 %</td><td>9 900,99 €</td><td>—</td></tr>
 <tr><td>Après 30 jours si le taux reste à 4 %</td><td>9 933,77 €</td><td>+32,78 €</td></tr>
@@ -76,18 +76,18 @@
 <p>Chaque versement d’intérêts s’appelle un coupon. Pour les BMTN et les BTAN à taux fixe de cet exemple, on utilise un rendement annuel appelé taux actuariel y.</p>
 <p>La lettre τ indique la part de l’année déjà écoulée depuis le dernier coupon. Il reste donc 1 − τ année avant le prochain. Pour une période de 365 jours, le contrat peut prévoir de diviser les jours écoulés par 365.</p>
 <div class="eq"><div><small>Prix plein entre deux coupons</small><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>P</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mfrac><mrow><msub><mrow><mi>F</mi></mrow><mrow><mi>k</mi></mrow></msub></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mi>τ</mi></mrow></msup></mrow></mfrac></math></div></div>
-<p>Tu recevras 4 € dans six mois, puis 104 € dans dix-huit mois. À 4 %, le prix vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>4</mn></mrow><mrow><msqrt><mn>1,04</mn></msqrt></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>104</mn></mrow><mrow><msup><mrow><mn>1,04</mn></mrow><mrow><mn>1,5</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>101,98</mn></math> €. La vente de 200 titres à ce prix rapporte environ 20 396 € avant frais.</p>
+<p>Vous recevrez 4 € dans six mois, puis 104 € dans dix-huit mois. À 4 %, le prix vaut <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>4</mn></mrow><mrow><msqrt><mn>1,04</mn></msqrt></mrow></mfrac><mo>+</mo><mfrac><mrow><mn>104</mn></mrow><mrow><msup><mrow><mn>1,04</mn></mrow><mrow><mn>1,5</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>101,98</mn></math> €. La vente de 200 titres à ce prix rapporte environ 20 396 € avant frais.</p>
 <h2 id="methode-4">Combien l’entreprise emprunte-t-elle réellement ?</h2>
 <p>Une société émet 1 000 titres de 200 000 € sur cinq ans. Le nominal total atteint 200 millions d’euros. Chaque titre verse 4 % par an, soit 8 000 €. Les acheteurs exigent 6 % de rendement.</p>
-<p>Actualise cinq coupons de 8 000 € et le remboursement de 200 000 €. Le prix unitaire vaut 8 000 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mn>1,06</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mo>)</mo></mrow></mrow><mrow><mn>0,06</mn></mrow></mfrac></math> + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>200 000</mn></mrow><mrow><msup><mn>1,06</mn><mrow><mn>5</mn></mrow></msup></mrow></mfrac></math> ≈ 183 150,54 €. L’entreprise reçoit donc environ 183,15 millions d’euros avant frais.</p>
+<p>Actualisez cinq coupons de 8 000 € et le remboursement de 200 000 €. Le prix unitaire vaut 8 000 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mn>1,06</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mo>)</mo></mrow></mrow><mrow><mn>0,06</mn></mrow></mfrac></math> + <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>200 000</mn></mrow><mrow><msup><mn>1,06</mn><mrow><mn>5</mn></mrow></msup></mrow></mfrac></math> ≈ 183 150,54 €. L’entreprise reçoit donc environ 183,15 millions d’euros avant frais.</p>
 <p>Si une fraction τ de l’année s’est écoulée depuis le dernier coupon, réduis chaque exposant de τ. Cela revient à calculer le prix à la dernière date de coupon avec le taux du jour, puis à le multiplier par (1 + y)ᵗ, où t = τ. Cette méthode suppose qu’aucun paiement n’a eu lieu dans l’intervalle.</p>
 
 <h2 id="partie-4">Prêt en blanc, pension et prêt de titres</h2>
 <p>Un prêt en blanc est un prêt sans garantie. Le prêteur compte sur la capacité de l’emprunteur à rembourser.</p>
 <p>Dans une pension livrée (« repo »), l’emprunteur vend des titres pour obtenir de l’argent. Il s’engage à les racheter. Les deux parties fixent dès le départ la date et le prix du rachat. Du côté du prêteur, on parle de prise en pension.</p>
-<p>Tes titres valent 10 000 €. Avec une décote de 2 %, tu reçois 9 800 €. Cette décote protège en partie le prêteur si les titres perdent de la valeur. À 3 % sur dix jours, tu les rachètes pour 9 800 + 9 800 × 0,03 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>10</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math> = 9 808,17 €.</p>
+<p>Vos titres valent 10 000 €. Avec une décote de 2 %, vous recevez 9 800 €. Cette décote protège en partie le prêteur si les titres perdent de la valeur. À 3 % sur dix jours, vous les rachetez pour 9 800 + 9 800 × 0,03 × <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>10</mn></mrow><mrow><mn>360</mn></mrow></mfrac></math> = 9 808,17 €.</p>
 <p>Dans un prêt de titres, l’emprunteur cherche à obtenir un titre précis. Il paie pour l’emprunter et fournit généralement une garantie.</p>
-<p>Tu veux fixer aujourd’hui le taux d’un emprunt futur ? Un accord de taux futur (FRA) permet de régler la différence d’intérêts sur une période. Un swap prévoit plusieurs échanges de ce type. Tu en verras un au <a href="swaps.html">cours 8</a>.</p>
+<p>Comment un emprunteur peut-il fixer aujourd’hui le taux d’un emprunt futur ? Un accord de taux futur (FRA) permet de régler la différence d’intérêts sur une période. Un swap prévoit plusieurs échanges de ce type. Le <a href="swaps.html">cours 8</a> présente un exemple de swap.</p>
 <h2 id="methode-5">Suivre les deux côtés d’une pension</h2>
 <div class="scroll" tabindex="0"><table><thead><tr><th scope="col">Date</th><th scope="col">Entreprise qui cherche des fonds</th><th scope="col">Banque qui avance les fonds</th></tr></thead>
 <tbody><tr><td>Départ</td><td>Elle livre les titres et reçoit 9 800 €.</td><td>Elle paie 9 800 € et reçoit les titres.</td></tr>
@@ -132,14 +132,14 @@
 <p>L’Euribor à trois mois peut varier avant une décision de la BCE. Il reflète les conditions attendues pour le trimestre et les primes de financement.</p>
 <p>L’Euribor peut servir de référence pour un prêt immobilier, un compte d’épargne, un FRA ou un swap.</p>
 <h2 id="methode-x">Lire deux séries de taux</h2>
-<p>Le taux de refinancement de la BCE évolue par paliers. L’Euribor à trois mois change entre ces décisions. Il porte sur les trois mois à venir. L’€STR porte sur un emprunt pour une nuit. Pour comparer ces séries, vérifie la date et la durée de chaque taux.</p>
-<p>Une moyenne mensuelle et une capitalisation annuelle répondent à deux questions différentes. Pour une moyenne pondérée par les jours, un taux à 3 % pendant 10 jours et à 4 % pendant 20 jours donne <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>10</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>20</mn><mo>×</mo><mn>4</mn><mo>)</mo></mrow></mrow><mrow><mn>30</mn></mrow></mfrac></math> ≈ 3,67 %. Pour cumuler les gains sur douze mois, multiplie les douze facteurs mensuels et retire 1.</p>
+<p>Le taux de refinancement de la BCE évolue par paliers. L’Euribor à trois mois change entre ces décisions. Il porte sur les trois mois à venir. L’€STR porte sur un emprunt pour une nuit. Pour comparer ces séries, vérifiez la date et la durée de chaque taux.</p>
+<p>Une moyenne mensuelle et une capitalisation annuelle répondent à deux questions différentes. Pour une moyenne pondérée par les jours, un taux à 3 % pendant 10 jours et à 4 % pendant 20 jours donne <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mrow><mo>(</mo><mn>10</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>20</mn><mo>×</mo><mn>4</mn><mo>)</mo></mrow></mrow><mrow><mn>30</mn></mrow></mfrac></math> ≈ 3,67 %. Pour cumuler les gains sur douze mois, multipliez les douze facteurs mensuels et retirez 1.</p>
 
-<h2 id="exercices">À toi de jouer</h2>
-<small>Ouvre chaque question pour lire le corrigé.</small><details><summary>Un BTF paie 1 000 € dans 36 jours. Quel prix correspond à 5 % simple ?</summary>
-<p><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1 000</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mn>0,05</mn><mo>×</mo><mfrac><mrow><mn>36</mn></mrow><mrow><mn>360</mn></mrow></mfrac><mo>)</mo></mrow></mrow></mfrac></math> = 995,02 €. Les 4,98 € de gain sont rapportés aux 995,02 € investis.</p>
+<h2 id="exercices">Exercices corrigés</h2>
+<small>Vous pouvez sélectionner chaque question pour consulter son corrigé.</small><details><summary>Un BTF paie 1 000 € dans 36 jours. Quel prix correspond à 5 % simple ?</summary>
+<p>Le prix du titre atteint <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1 000</mn></mrow><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mn>0,05</mn><mo>×</mo><mfrac><mrow><mn>36</mn></mrow><mrow><mn>360</mn></mrow></mfrac><mo>)</mo></mrow></mrow></mfrac></math> = 995,02 €. Les 4,98 € de gain sont rapportés aux 995,02 € investis.</p>
 </details>
-<details><summary>Deux banques demandent 15 et 35 millions au taux marginal. Il reste 20 millions. Que reçoivent-elles ?</summary>
+<details><summary>Deux banques demandent 15 et 35 millions au taux marginal. Il reste 20 millions. Quel montant chaque banque reçoit-elle ?</summary>
 <p>Ensemble, elles demandent 50 millions. Chacune reçoit <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>20</mn></mrow><mrow><mn>50</mn></mrow></mfrac></math> = 40 % de sa demande. La première reçoit 6 millions et la seconde 14 millions.</p>
 </details>
 
@@ -155,7 +155,7 @@
 <a href="obligations.html"><small>Cours suivant →</small>Les obligations à taux fixe</a>
 </div>
 <footer>
-<p>Inspiré du cours GFN133 de Bertrand Djembissi au Cnam.</p>
+<p>Ce parcours s’inspire du cours GFN133 de Bertrand Djembissi au Cnam.</p>
 <a href="#haut">↑ Retour au début</a>
 </footer>
 </main>

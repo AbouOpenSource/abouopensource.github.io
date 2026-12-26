@@ -45,12 +45,12 @@ lab('loan','Rembourser 1 000 € à 5 %',[['Mode',['Annuités constantes','Amort
  debt-=principal;total+=interest
  return '<tr><td>'+(i+1)+'</td><td>'+fmt(interest)+'</td><td>'+fmt(principal)+'</td><td>'+fmt(principal+interest)+'</td><td>'+fmt(debt)+'<meter min="0" max="1000" value="'+debt+'" aria-label="Dette restante"></meter></td></tr>'
  })
- return '<div class="scroll"><table><thead><tr><th>An</th><th>Intérêts</th><th>Capital payé</th><th>Versement</th><th>Dette</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><small>En euros, arrondis après calcul. Total des intérêts de '+eur(total)+'</small>'
+ return '<div class="scroll"><table><thead><tr><th>An</th><th>Intérêts</th><th>Capital payé</th><th>Versement</th><th>Dette</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><small>Le tableau présente les montants en euros après arrondi. Le total des intérêts atteint '+eur(total)+'.</small>'
 })
 
 lab('money','Revendre le titre de 10 000 € acheté à 4 %',[['Jours de détention',1,90,1,30],['Taux à la revente en %',0,10,.1,5]],(j,r)=>{
  const a=10000/1.01,b=10000/(1+r/100*(90-j)/360)
- return stats(['Achat',eur(a)],['Après '+j+' j',eur(b)],['Gain ou perte',eur(b-a)])+'<small>Il reste '+(90-j)+(j===89?' jour. ':' jours. ')+'Rendement annuel simple de '+pct((b/a-1)*360/j)+'.</small>'
+ return stats(['Achat',eur(a)],['Après '+j+' j',eur(b)],['Gain ou perte',eur(b-a)])+'<small>Il reste '+(90-j)+(j===89?' jour. ':' jours. ')+'Le rendement annuel simple atteint '+pct((b/a-1)*360/j)+'.</small>'
 })
 
 lab('bond','Combien vaut le titre à 4 % ?',[['Rendement du marché en %',0,10,.1,5],['Années restantes',1,20,1,3]],(r,n)=>{
@@ -90,7 +90,7 @@ lab('frequency','Placer 1 000 € pendant un an',[
   const r=rate/100
   const factor=n===Infinity?Math.exp(r):(1+r/n)**n
   return stats(['Capitalisation',n===Infinity?'En continu':n+' par an'],['Taux effectif',pct(factor-1)],['Capital final',eur(1000*factor)])
-    +'<small>Écart avec une capitalisation annuelle de '+eur(1000*(factor-1-r))+'.</small>'
+    +'<small>L’écart avec une capitalisation annuelle atteint '+eur(1000*(factor-1-r))+'.</small>'
 })
 
 lab('threshold','Quand le four devient-il rentable ?',[
@@ -120,7 +120,7 @@ lab('resale','Revendre les 1 000 obligations après un an',[
   const price=(n,r)=>seq(n).reduce((sum,i)=>sum+(i===n-1?1055000:55000)/(1+r)**(i+1),0)
   const initial=price(10,.0455),r=rate/100+spread/10000,sale=price(9,r)
   return stats(['Rendement demandé',pct(r)],['Prix de revente',eur(sale)],['Gain avec coupon',eur(sale+55000-initial)])
-    +'<small>Rendement sur un an, coupon compris, de '+pct((sale+55000)/initial-1)+'.</small>'
+    +'<small>Le rendement sur un an, coupon compris, atteint '+pct((sale+55000)/initial-1)+'.</small>'
 })
 
 lab('forwards','Comparer les taux du jour et ceux qui commencent dans un an',[
@@ -174,7 +174,7 @@ lab('duration','Quand Lina reçoit-elle son argent ?',[
 ],(years,coupon,rate)=>{
   const {price,duration,sensitivity}=bondRisk(years,10*coupon,rate/100)
   return stats(['Prix du titre',eur(price)],['Duration de Macaulay',fmt(duration,4)+' ans'],['Duration modifiée',fmt(sensitivity,4)])
-    +'<small>Nominal de 1 000 €. Pour une hausse de 1 pb, la perte estimée est de '+fmt(price*sensitivity/10000,4)+' €.</small>'
+    +'<small>Le nominal vaut 1 000 €. Pour une hausse de 1 pb, la perte estimée est de '+fmt(price*sensitivity/10000,4)+' €.</small>'
 })
 
 lab('convexity','Comparer le prix exact aux deux estimations',[
@@ -187,7 +187,7 @@ lab('convexity','Comparer le prix exact aux deux estimations',[
   const line=fn=>seq(201).map(i=>[i/200,fn(i*5-500),i*5-500===bp])
   return plot('Prix du titre selon le rendement annuel',[['Prix exact',line(exact)],['Sensibilité seule',line(linear)]],[[0,'0 %'],[.5,'5 %'],[1,'10 %']])
     +stats(['Sensibilité seule',eur(linear(bp))],['Avec convexité',eur(corrected(bp))],['Prix exact',eur(exact(bp))])
-    +'<small>Rendement de '+fmt((500+bp)/100)+' %. Écart absolu après correction de '+fmt(Math.abs(corrected(bp)-exact(bp)),4)+' €.</small>'
+    +'<small>Le rendement atteint '+fmt((500+bp)/100)+' %. Après correction, l’écart absolu atteint '+fmt(Math.abs(corrected(bp)-exact(bp)),4)+' €.</small>'
 })
 
 lab('portfolio','Deux échéances, deux variations de taux',[
@@ -196,7 +196,7 @@ lab('portfolio','Deux échéances, deux variations de taux',[
   const a=weight/100*20,b=(1-weight/100)*60
   return stats(['Sensibilité moyenne',fmt((a+b)/10)],['DV01 totale',fmt(a+b)+' €/pb'] )
     +stats(['Variation de A',eur(-a*shockA)],['Variation de B',eur(-b*shockB)],['Variation totale',eur(-a*shockA-b*shockB)])
-    +'<small>Valeur initiale de 100 000 €. Les sensibilités de A et de B restent fixées à 2 et à 6.</small>'
+    +'<small>La valeur initiale du portefeuille est de 100 000 €. Les sensibilités de A et de B restent fixées à 2 et à 6.</small>'
 })
 
 lab('immunisation','Combien restera-t-il dans trois ans ?',[
