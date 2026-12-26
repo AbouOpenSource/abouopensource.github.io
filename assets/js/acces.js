@@ -54,8 +54,18 @@ async function loadCourses() {
     return
   }
   for (const {id,title} of items) courses.add(new Option(title,id))
-  const requested = new URLSearchParams(location.search).get('cours')
-  if (items.some(item => item.id === requested)) courses.value = requested
+  const url = new URL(location.href)
+  const requested = url.searchParams.get('cours')
+  // Les anciens liens comportent un code de module avant le nom du cours.
+  const id = items.find(item => item.id === requested)?.id
+    ?? items.find(item => item.id === requested?.replace(/^[a-z]{3}\d{3}-/, ''))?.id
+  if (id) {
+    courses.value = id
+    if (requested !== id) {
+      url.searchParams.set('cours', id)
+      history.replaceState(null, '', url)
+    }
+  }
   get('intro').textContent = 'Sélectionne ton cours et saisis la clé reçue par e-mail.'
   get('choice').hidden = form.hidden = false
   selectCourse()
