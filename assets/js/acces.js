@@ -57,7 +57,9 @@ async function loadCourses() {
   const url = new URL(location.href)
   const requested = url.searchParams.get('cours')
   // Les anciens liens comportent un code de module avant le nom du cours.
+  const anciensLiens = new Map([["gfn204-bis", "marches-a-terme"], ["gfn206", "risques-portefeuille"]])
   const id = items.find(item => item.id === requested)?.id
+    ?? items.find(item => item.id === anciensLiens.get(requested))?.id
     ?? items.find(item => item.id === requested?.replace(/^[a-z]{3}\d{3}-/, ''))?.id
   if (id) {
     courses.value = id
