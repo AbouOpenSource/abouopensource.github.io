@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Save a boundary and replay the block</a>
 <a href="#section-2">Choose a block length</a>
 <a href="#section-3">Select the right blocks</a>
+<a href="#section-4">Choose a checkpoint plan under a budget</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Save a boundary and replay the block</h2>
 <p>Normally a backward rule reads values saved in the forward pass. With activation checkpointing, keep the inputs of a selected block. During backward, run enough of the block again to recover needed intermediates. A training checkpoint on disk serves a different purpose. It restores a run after interruption.</p>
@@ -37,6 +38,26 @@ x = torch.randn(4, 8, requires_grad=True)
 out = checkpoint(block, x, use_reentrant=False)
 out.sum().backward()</code></pre>
 <p>Here GELU means Gaussian Error Linear Unit. The non-reentrant implementation can stop recomputation when it has recovered the values it needs. Look for large activations that are inexpensive to regenerate. Time the entire update.</p>
+<h2 id="section-4">Choose a checkpoint plan under a budget</h2>
+<p>Suppose the chain has 64 layers. Each saved activation uses 12 MiB. Other live storage occupies 600 MiB. The working limit is 820 MiB. Only 220 MiB remain for activations.</p>
+<p>A full forward pass takes 12 milliseconds (ms). Backward takes 24 ms. Let r be the fraction of forward time spent again during replay. If nothing overlaps, add the replay time to the original 36 ms.</p>
+<div class="eq"><small>Step time in this model</small><div><math display="block"><msub><mi>t</mi><mrow><mi>step</mi></mrow></msub><mo>=</mo><mn>12</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>12</mn><mi>r</mi></math></div></div>
+<div class="scroll"><table><thead><tr><th>Layers per block</th><th>Activation estimate</th><th>Total MiB</th><th>Assumed replay fraction</th></tr></thead><tbody><tr><td>4</td><td>12 × (16 + 4)</td><td>840</td><td>0.75</td></tr>
+<tr><td>8</td><td>12 × (8 + 8)</td><td>792</td><td>0.90</td></tr>
+<tr><td>16</td><td>12 × (4 + 16)</td><td>840</td><td>0.60</td></tr></tbody></table></div>
+<pre tabindex="0"><code>from math import ceil
+
+def plans(limit):
+    for k, replay in [(4, .75), (8, .90), (16, .60)]:
+        total = 600 + 12*(ceil(64/k) + k)
+        if total &lt;= limit:
+            yield k, total, 36 + 12*replay
+
+for limit in [820, 850]:
+    winner = min(plans(limit), key=lambda row: row[2])
+    print(limit, winner)
+assert list(plans(820))[0][0] == 8</code></pre>
+<p>At 820 MiB, only the eight-layer plan fits. Its estimated time is 46.8 ms. At 850 MiB, the sixteen-layer plan fits and wins at 43.2 ms. The assumed replay fractions describe this exercise only. Measure each candidate because block size alone does not determine replay time.</p>
 <p class="warning"><b>Watch out</b><br>Replay must agree with the original forward pass. Mutable state, device changes and random operations require care. Check gradients against a run with checkpointing disabled. Unequal layer sizes make the square-root rule approximate.</p>
 <figure id="lab" data-lab="replay"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

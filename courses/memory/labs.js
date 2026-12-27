@@ -95,7 +95,71 @@ const models = {
   }
 }
 
+// Illustrative live storage in decimal GB. Each row is a snapshot, not a measured peak.
+const stages = ["Ready", "Forward", "Loss", "Backward", "Update", "Clear"]
+const categories = ["Weights", "Inputs and activations", "Gradients", "Adam moments", "Workspace"]
+function cycleSnapshot(stage, later, budget) {
+  const values = [2, [0,5,5,2,0,0][stage], [0,0,0,2,2,0][stage],
+    later || stage >= 4 ? 4 : 0, stage === 4 ? 1 : 0]
+  const notes = [
+    later ? "Adam keeps the two running estimates from the last update." : "Only the model weights are present. Adam has no history yet.",
+    "Inputs and intermediate results occupy 5 GB. The model uses them to make predictions.",
+    "The loss compares predictions with targets. Its own scalar storage is negligible at this scale. Saved values remain available.",
+    "As backward progresses, 3 GB of saved values have been released in this snapshot. Gradients occupy 2 GB.",
+    (later ? "Adam updates its existing estimates." : "Adam creates its two running estimates.") + " The update also needs a temporary 1 GB workspace.",
+    "The workspace is gone. Clearing the gradients releases their storage. Adam keeps its 4 GB of history for the next forward pass."
+  ]
+  const total = values.reduce((x,y) => x+y,0)
+  return {values,total,delta:budget-total,note:notes[stage]}
+}
+function mountCycle(figure) {
+  figure.innerHTML = `<small>Interactive model · illustrative GB</small>
+    <h3>Follow the memory through one update</h3>
+    <div class="cycle-options">
+      <label>Training step<select id="iteration"><option>First step</option><option>Later step</option></select></label>
+      <label>Device budget <output for="budget"></output><input type="range" min="6" max="14" value="10" id="budget"></label>
+    </div>
+    <div class="stage-list" role="group" aria-label="Select a snapshot">${stages.map((s,i)=>'<button type="button" aria-pressed="false">'+(i+1)+' · '+s+'</button>').join("")}</div>
+    <div class="reading" aria-live="polite" aria-atomic="true"></div>
+    <div class="cycle-actions"><button type="button">← Previous</button><button type="button">Reset</button><button type="button">Next →</button></div>
+    <figcaption>Try a 10 GB budget. Select Forward, then switch from First step to Later step. You can inspect every snapshot, even after a simulated failure.</figcaption>`
+  const select = figure.querySelector("select")
+  const budget = figure.querySelector("input")
+  const buttons = figure.querySelectorAll(".stage-list button")
+  const [back,reset,next] = figure.querySelectorAll(".cycle-actions button")
+  let stage = 0
+  function render() {
+    const limit = Number(budget.value)
+    const snapshots = stages.map((_,i)=>cycleSnapshot(i,select.selectedIndex===1,limit))
+    const {values,total,delta,note} = snapshots[stage]
+    const first = snapshots.findIndex(s=>s.delta < 0)
+    figure.querySelector("output").value = limit+" GB"
+    buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===stage)))
+    back.disabled = stage===0
+    next.disabled = stage===stages.length-1
+    const scale = 100/14
+    const segments = values.map((value,i)=>'<i class="piece p'+i+'" style="width:'+value*scale+'%"></i>').join("")
+    const ledger = values.map((v,i)=>'<li><i class="piece p'+i+'"></i>'+categories[i]+'<b>'+v+' GB</b></li>').join("")
+    const status = first<0 ? "All snapshots fit" : "First excess at "+stages[first]
+    figure.querySelector(".reading").innerHTML = `<div class="stats">
+      <div>${stages[stage]}<strong>${total} GB live</strong></div>
+      <div>${delta<0?"Over budget":"Space left"}<strong>${Math.abs(delta)} GB</strong></div>
+      <div>Whole step<strong>${status}</strong></div></div>
+      <div class="memory-strip" aria-hidden="true">${segments}<b style="left:${limit*scale}%"></b></div>
+      <small>0–14 GB · vertical line marks the budget</small>
+      <ul class="ledger">${ledger}</ul><p>${note}</p>`
+  }
+  buttons.forEach((button,i)=>button.addEventListener("click",()=>{stage=i;render()}))
+  select.addEventListener("change",render)
+  budget.addEventListener("input",render)
+  back.addEventListener("click",()=>{stage=Math.max(0,stage-1);render()})
+  next.addEventListener("click",()=>{stage=Math.min(stages.length-1,stage+1);render()})
+  reset.addEventListener("click",()=>{stage=0;select.selectedIndex=0;budget.value="10";render()})
+  render()
+}
+
 function mount(figure) {
+  if (figure.dataset.lab==="cycle") return mountCycle(figure)
   const model=models[figure.dataset.lab]
   const controls=model.fields.map(([label,lo,hi,val,step=1],i)=>{
     const id="param-"+i

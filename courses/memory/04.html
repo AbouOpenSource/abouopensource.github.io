@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Multiply the axes</a>
 <a href="#section-2">Count the trainable values</a>
 <a href="#section-3">Budget for the optimizer</a>
+<a href="#section-4">Check what actually dominates a layer</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Multiply the axes</h2>
 <p>A dense tensor with dimensions n₁ through n_d has one element for each combination of indices. If each element uses q bits, divide by eight to get bytes. This counts a compact payload. A view, sparse layout or packed format can need different storage.</p>
@@ -37,6 +38,23 @@
 layer = torch.nn.Conv2d(3, 64, kernel_size=3)
 print(sum(p.numel() for p in layer.parameters()))
 print(sum(p.numel()*p.element_size() for p in layer.parameters()))</code></pre>
+<h2 id="section-4">Check what actually dominates a layer</h2>
+<p>Maya uses a convolution to turn three input channels into 64 output channels. A kernel is the small grid of weights that slides across the image. Stride is the distance between two positions. Padding adds a border. Assume stride one, no padding and adjacent kernel elements.</p>
+<p>A 3 × 3 kernel starts at column 0 and can end at column 223 of a 224-pixel image. The last legal starting column is 221. Counting from zero gives 222 positions. The same reasoning applies to rows.</p>
+<div class="eq"><small>Output side and storage for a batch of eight</small><div><math display="block"><msub><mi>L</mi><mrow><mi>out</mi></mrow></msub><mo>=</mo><mn>224</mn><mo>−</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>222</mn></math></div>
+<div><math display="block"><msub><mi>N</mi><mrow><mi>out</mi></mrow></msub><mo>=</mo><mn>8</mn><mo>×</mo><mn>64</mn><mo>×</mo><msup><mn>222</mn><mrow><mn>2</mn></mrow></msup></math></div>
+<div><math display="block"><msub><mi>M</mi><mrow><mi>out</mi></mrow></msub><mo>=</mo><mn>25</mn><mo>,</mo><mn>233</mn><mo>,</mo><mn>408</mn><mo>×</mo><mn>4</mn><mi>bytes</mi></math></div></div>
+<pre tabindex="0"><code>import torch
+
+layer = torch.nn.Conv2d(3, 64, 3)
+params = sum(p.numel() for p in layer.parameters())
+def output_bytes(batch):
+    return batch * 64 * (224 - 3 + 1)**2 * 4
+
+print(params * 4, output_bytes(8))
+assert output_bytes(8) == 100933632
+assert output_bytes(4) == output_bytes(8) // 2</code></pre>
+<p>The layer has just 7,168 bytes of weights and biases. Its output needs about 96.26 MiB for eight images. Cutting the batch to four saves about 48.13 MiB on this one output. Removing every bias would save only 256 parameter bytes. Count the largest objects before choosing an optimization.</p>
 <p class="warning"><b>Watch out</b><br>This estimate excludes optimizer step counters, padding, extra master copies and temporary tensors. Count shared weights only once. A linear growth rate in P says nothing about the amount of activation memory.</p>
 <figure id="lab" data-lab="state"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

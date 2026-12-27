@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Read the dimensions</a>
 <a href="#section-2">From predictions to a loss</a>
 <a href="#section-3">Trace the chain rule</a>
+<a href="#section-4">Follow two weights through one neuron</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Read the dimensions</h2>
 <p>A scalar has one value. A vector lists values along one axis. A matrix uses two axes. A tensor generalizes this idea to any number of axes. Its shape gives the length of each axis.</p>
@@ -40,6 +41,29 @@ w = torch.tensor(2., requires_grad=True)
 loss = (3*w - 5).square() / 2
 loss.backward()
 print(loss.item(), w.grad.item())  # 0.5, 3.0</code></pre>
+<h2 id="section-4">Follow two weights through one neuron</h2>
+<p>A neuron first combines its inputs. It multiplies each feature by a weight, adds the results and shifts the total by a bias. The bias lets the neuron produce a nonzero result even when every input is zero.</p>
+<p>Try two inputs, 2 and −1. Give them weights 3 and 1. Set the bias to −1. A dot product means multiplying matching entries and adding the products.</p>
+<div class="eq"><small>Forward calculation</small><div><math display="block"><mi>z</mi><mo>=</mo><mi>w</mi><mi>₁</mi><mi>x</mi><mi>₁</mi><mo>+</mo><mi>w</mi><mi>₂</mi><mi>x</mi><mi>₂</mi><mo>+</mo><mi>b</mi></math></div>
+<div><math display="block"><mi>z</mi><mo>=</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo><mo>−</mo><mn>1</mn><mo>=</mo><mn>4</mn></math></div>
+<div><math display="block"><mi>ŷ</mi><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo>)</mo><mo>=</mo><mn>4</mn></math></div></div>
+<p>Let the target be 2. Half the squared error is 2. Since z is positive, ReLU passes changes through with a slope of 1. The derivative of the loss with respect to z is therefore 4 − 2 = 2.</p>
+<div class="eq"><small>Distribute the error across the inputs</small><div><math display="block"><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>w</mi><mi>₁</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>4</mn></math></div>
+<div><math display="block"><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>w</mi><mi>₂</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo>×</mo><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mo>−</mo><mn>2</mn></math></div>
+<div><math display="block"><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mo>=</mo><mn>2</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>2</mn></math></div></div>
+<p>The derivatives have different signs. Decreasing the second weight would increase the prediction because the second input is negative. Gradient descent increases that weight instead.</p>
+<pre tabindex="0"><code>import torch
+
+x = torch.tensor([2., -1.])
+w = torch.tensor([3., 1.], requires_grad=True)
+b = torch.tensor(-1., requires_grad=True)
+z = x @ w + b
+loss = (z.relu() - 2).square() / 2
+loss.backward()
+torch.testing.assert_close(w.grad, torch.tensor([4., -2.]))
+assert b.grad.item() == 2
+print(w.grad, b.grad)</code></pre>
+<p>Change the bias to −6. Now z is −1. ReLU blocks the gradient, even though the prediction is wrong. Change the expected gradients to zero to check this case. Notice why backward needs information about the forward pass.</p>
 <p class="warning"><b>Watch out</b><br>A large learning rate can overshoot. For ReLU, the derivative is zero on the negative side. At zero PyTorch selects zero. The choice of activation affects how much information reaches earlier layers.</p>
 
 <h2 id="exercise">Try it yourself</h2>

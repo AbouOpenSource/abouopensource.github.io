@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">What the backward pass remembers</a>
 <a href="#section-2">Build a ledger</a>
 <a href="#section-3">Predict what a smaller batch can save</a>
+<a href="#section-4">When a small slice keeps a large array alive</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">What the backward pass remembers</h2>
 <p>Consider a hidden layer h = ReLU(Wx + b) and a prediction vᵀh. To differentiate with respect to v, we need h. To differentiate with respect to W, we need x and information about which units were active. PyTorch’s automatic differentiation system, Autograd, records operations and saves values needed by their backward rules.</p>
@@ -42,6 +43,24 @@ h = (2 * x).relu()
 print(h.grad_fn)  # operation recorded by Autograd
 h.sum().backward()
 print(x.grad.shape)</code></pre>
+<h2 id="section-4">When a small slice keeps a large array alive</h2>
+<p>Storage is the block of bytes that holds tensor values. A view describes how to read part of that block. Creating a view can cost almost nothing. Keeping it can be expensive.</p>
+<p>Imagine Maya saves one row from a batch for inspection. The original matrix has 1,024 rows and 256 columns. Each value takes four bytes. Her saved row contains just 256 numbers.</p>
+<div class="eq"><small>Visible bytes and retained storage</small><div><math display="block"><msub><mi>M</mi><mrow><mi>row</mi></mrow></msub><mo>=</mo><mn>256</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn><mi>bytes</mi></math></div>
+<div><math display="block"><msub><mi>M</mi><mrow><mi>storage</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>024</mn><mo>×</mo><mn>1</mn><mo>,</mo><mn>024</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>048</mn><mo>,</mo><mn>576</mn><mi>bytes</mi></math></div></div>
+<pre tabindex="0"><code>import torch
+
+batch = torch.zeros(1024, 256, dtype=torch.float32)
+row = batch[0]
+copy = row.clone()
+del batch
+print(row.numel() * row.element_size())
+print(row.untyped_storage().nbytes())
+print(copy.untyped_storage().nbytes())
+assert row.untyped_storage().nbytes() == 1024**2
+assert copy.untyped_storage().nbytes() == 1024</code></pre>
+<p>The three readings are 1,024, 1,048,576 and 1,024 bytes. Deleting the name batch left the storage reachable through row. Keep only the independent copy and delete the view to let the original storage go.</p>
+<p>A copy briefly increases demand because the two blocks overlap. If the original matrix must remain alive anyway, a view is usually cheaper. If you also want to drop gradient history, detach the slice before cloning it.</p>
 <p class="warning"><b>Watch out</b><br>Kernel selection can change with shape. The busiest stage can move. Fit the model over a narrow range and check predictions against new measurements.</p>
 <figure id="lab" data-lab="ledger"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

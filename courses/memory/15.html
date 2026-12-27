@@ -20,6 +20,7 @@
 <a href="#section-3">Learn an action value</a>
 <a href="#section-4">From a table to neural policies</a>
 <a href="#section-5">Transfer to a real training loop</a>
+<a href="#section-6">Choose between a fast action and a cautious one</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Turn the controller into a learning problem</h2>
 <p>Reinforcement learning (RL) trains an agent through interactions. A Markov decision process (MDP) specifies states S, available actions A, a transition law P, rewards R and a discount factor γ. A policy π gives action probabilities for each state.</p>
@@ -47,6 +48,25 @@ print(old + 0.1 * (target - old))  # 0.48</code></pre>
 <p>Here ε is a clipping width. With A = 2, ρ = 1.4 and ε = 0.2, the term is the smaller of 2.8 and 2.4. This clipping rule does not impose a device memory limit.</p>
 <h2 id="section-5">Transfer to a real training loop</h2>
 <p>Train across several synthetic workload patterns. Hold out entire traces for testing. Check feature order, units and action meanings before transferring. First log proposed actions without applying them. Compare against fixed and rule-based baselines on identical seeds. Retain an independent guard and a fallback controller.</p>
+<h2 id="section-6">Choose between a fast action and a cautious one</h2>
+<p>Suppose the controller can hold or grow. Holding earns 0.6 now and leaves a best estimated future value of 0.8. Growing earns 0.9 now but leaves a future value of only 0.2. The larger group has little room for a sudden workload change.</p>
+<p>The best action depends on how much future performance matters. First compare the two learning targets at discount γ = 0.9.</p>
+<div class="eq"><small>Two targets for the same state</small><div><math display="block"><msub><mi>y</mi><mrow><mi>hold</mi></mrow></msub><mo>=</mo><mn>0.6</mn><mo>+</mo><mn>0.9</mn><mo>×</mo><mn>0.8</mn><mo>=</mo><mn>1.32</mn></math></div>
+<div><math display="block"><msub><mi>y</mi><mrow><mi>grow</mi></mrow></msub><mo>=</mo><mn>0.9</mn><mo>+</mo><mn>0.9</mn><mo>×</mo><mn>0.2</mn><mo>=</mo><mn>1.08</mn></math></div></div>
+<p>With no weight on the future, growing wins. Find the discount at which the two targets are equal. Move the immediate rewards to one side and the future values to the other.</p>
+<div class="eq"><small>Break-even discount</small><div><math display="block"><mn>0.6</mn><mo>+</mo><mn>0.8</mn><mi>γ</mi><mo>=</mo><mn>0.9</mn><mo>+</mo><mn>0.2</mn><mi>γ</mi></math></div>
+<div><math display="block"><mi>γ</mi><mo>=</mo><mfrac><mrow><mn>0.9</mn><mo>−</mo><mn>0.6</mn></mrow><mrow><mn>0.8</mn><mo>−</mo><mn>0.2</mn></mrow></mfrac><mo>=</mo><mn>0.5</mn></math></div></div>
+<pre tabindex="0"><code>def targets(discount):
+    return {&quot;hold&quot;: 0.6 + discount*0.8,
+            &quot;grow&quot;: 0.9 + discount*0.2}
+
+for gamma in (0., 0.5, 0.9):
+    print(gamma, targets(gamma))
+assert targets(0.)[&quot;grow&quot;] &gt; targets(0.)[&quot;hold&quot;]
+assert targets(0.9)[&quot;grow&quot;] &lt; targets(0.9)[&quot;hold&quot;]</code></pre>
+<p>These targets assume that both actions are feasible and that the future estimates are trustworthy. To test that assumption, lower the estimated future value of holding to 0.4. At γ = 0.9 the hold target falls to 0.96. Growing now wins. A policy can change because its forecasts changed, even when the rewards stayed the same.</p>
+<h3>Check for a misleading win</h3>
+<p>A policy that sees the next sequence length has more information than one that sees only the previous peak. Give the same signal to the greedy baseline. Repeat the comparison with the signal delayed for both policies. This isolates the contribution of the forecast from the contribution of learning.</p>
 <p class="warning"><b>Watch out</b><br>A high simulated reward may hide poor accuracy or a mismatched memory model. Track completed work, failures and validation quality separately. Include policy inference time in the real benchmark.</p>
 
 <h2 id="exercise">Try it yourself</h2>

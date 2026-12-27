@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">One token looks at its neighbors</a>
 <a href="#section-2">Count every pair</a>
 <a href="#section-3">Budget for decoding</a>
+<a href="#section-4">Compute attention for one query</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">One token looks at its neighbors</h2>
 <p>A large language model (LLM) represents each token by a learned vector called an embedding. Position information gives the model a notion of order. A Transformer block mixes information across positions with attention. A feed-forward network then transforms each position. Residual connections add earlier representations back. Normalization controls their scale.</p>
@@ -41,6 +42,24 @@ print(y.shape)</code></pre>
 <p>During generation a key–value (KV) cache reuses previous projections. With D layers, Hₖᵥ key–value heads, width d per head and q bytes per component, each new token adds both a key and a value per layer.</p>
 <div class="eq"><small>Cache for equal-length sequences</small><div><math display="block"><msub><mi>M</mi><mrow><mi>cache</mi></mrow></msub><mo>=</mo><mn>2</mn><msub><mi>DbH</mi><mrow><mi>kv</mi></mrow></msub><mi>Ldq</mi></math></div></div>
 <p>For D = 12, b = 1, Hₖᵥ = 8, L = 2,048, d = 64 and q = 2, the cache uses 48 MiB. Sharing keys and values among several query heads can reduce the count.</p>
+<h2 id="section-4">Compute attention for one query</h2>
+<p>A token is one unit of the input sequence. It may be a word, part of a word or punctuation. To see how one token mixes information from two positions, use a query with two components. Let q = (1, 1). The keys are (1, 1) and (1, −1). Their scalar values are 2 and 6.</p>
+<p>The first dot product is 2. The second is 0. The width is two, so divide the scores by the square root of two. Exponentiating gives positive weights. Dividing by their sum makes them add to one.</p>
+<div class="eq"><small>First position’s share</small><div><math display="block"><mi>s</mi><mi>₁</mi><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><msqrt><mn>2</mn></msqrt></mrow></mfrac><mi>≈</mi><mn>1.414</mn></math></div>
+<div><math display="block"><mi>p</mi><mi>₁</mi><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>(</mo><mn>1.414</mn><mo>)</mo></mrow><mrow><mi>exp</mi><mo>(</mo><mn>1.414</mn><mo>)</mo><mo>+</mo><mi>exp</mi><mo>(</mo><mn>0</mn><mo>)</mo></mrow></mfrac><mi>≈</mi><mn>0.804</mn></math></div></div>
+<p>The second share is about 0.196. The result is a weighted average. It should be closer to 2 than to 6.</p>
+<div class="eq"><small>Weighted value</small><div><math display="block"><mi>y</mi><mi>≈</mi><mn>0.804</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>0.196</mn><mo>×</mo><mn>6</mn><mo>=</mo><mn>2.784</mn></math></div></div>
+<pre tabindex="0"><code>import torch
+
+query = torch.tensor([1., 1.])
+keys = torch.tensor([[1., 1.], [1., -1.]])
+values = torch.tensor([2., 6.])
+scores = keys @ query / 2**0.5
+prob = scores.softmax(0)
+print(prob, (prob @ values).item())
+torch.testing.assert_close(prob.sum(), torch.tensor(1.))
+assert 2.78 &lt; (prob @ values).item() &lt; 2.79</code></pre>
+<p>Python gives about 2.7823. The hand calculation used rounded probabilities. Now imagine that the second position is in the future. A causal mask excludes it before softmax. The only visible position receives weight one, so the output is 2. Repeating this calculation for every query explains where the two length dimensions of the score matrix come from.</p>
 <p class="warning"><b>Watch out</b><br>A score tensor and an inference cache answer different questions. Model weights, padding and other live tensors also contribute to peak memory.</p>
 <figure id="lab" data-lab="attention"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

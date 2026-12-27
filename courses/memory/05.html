@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Three views of one device</a>
 <a href="#section-2">Find a reference that grows</a>
 <a href="#section-3">Diagnose in a fixed order</a>
+<a href="#section-4">Catch a growing log</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Three views of one device</h2>
 <p>Compute Unified Device Architecture (CUDA) is NVIDIA’s GPU computing platform. The device has large global memory and much smaller on-chip storage such as registers and shared memory. Training tensors normally live in global memory. Kernels move pieces closer to the computing units.</p>
@@ -37,6 +38,25 @@ for step in range(3):
 <h2 id="section-3">Diagnose in a fixed order</h2>
 <p>Measure at the same point after each update. Warm up first so that optimizer state exists. If allocated memory keeps rising, inspect lists, hooks, retained graphs and cached outputs. Try a short run with logging disabled. If allocation stabilizes but reservation grows, compare shapes and inspect a memory summary.</p>
 <p>On CUDA, compare torch.cuda.memory_allocated() with torch.cuda.memory_reserved(). Use torch.cuda.memory_summary() to inspect blocks. torch.cuda.empty_cache() can return unused cached blocks to other applications. It cannot free a live tensor.</p>
+<h2 id="section-4">Catch a growing log</h2>
+<p>A memory leak in a training loop can be ordinary Python code that keeps tensors longer than intended. Suppose each update stores 32 predictions with 1,000 scores per prediction. Every score occupies four bytes.</p>
+<div class="eq"><small>Retained output after n updates</small><div><math display="block"><msub><mi>M</mi><mrow><mi>log</mi></mrow></msub><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>n</mi><mo>×</mo><mn>32</mn><mo>×</mo><mn>1</mn><mo>,</mo><mn>000</mn><mo>×</mo><mn>4</mn><mi>bytes</mi></math></div></div>
+<p>After 100 updates, the list holds 12.8 MB of scores. This is a lower bound if it also holds references to computation graphs. The experiment below isolates just the score storage. It runs on CPU or GPU.</p>
+<pre tabindex="0"><code>import torch
+
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+history = []
+for step in range(100):
+    scores = torch.zeros(32, 1000, device=device)
+    history.append(scores.detach())
+    if step in (0, 9, 99):
+        print(step + 1, sum(t.numel()*t.element_size() for t in history))
+assert len(history) == 100
+history.clear()
+del scores</code></pre>
+<p>At steps 1, 10 and 100 the stored values occupy 128,000, 1,280,000 and 12,800,000 bytes. Each step creates a separate tensor, so summing the payloads is valid here. Detaching stopped gradient tracking but kept the data on its original device.</p>
+<h3>Keep only what the metric needs</h3>
+<p>For a mean score, maintain a running sum and a count. In this example a scalar total and a counter can replace 3.2 million stored values. If the task needs the last five predictions, keep a fixed-length queue instead. Rerun the same input sequence and check whether allocated memory levels off.</p>
 <p class="warning"><b>Watch out</b><br>Calling item() for each GPU loss can force the CPU to wait. During a benchmark, collect detached scalar totals and synchronize only at the reporting boundary.</p>
 
 <h2 id="exercise">Try it yourself</h2>

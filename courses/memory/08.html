@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Read the bits</a>
 <a href="#section-2">Scale a small derivative</a>
 <a href="#section-3">Choose precision by operation</a>
+<a href="#section-4">See what rounding removes</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Read the bits</h2>
 <p>A floating-point number stores a sign, an exponent controlling scale and fraction bits controlling detail. For a normal value with sign bit s, fraction f and unbiased exponent e, the value follows the expression below.</p>
@@ -45,6 +46,23 @@ def amp_step(model, optimizer, x, y, scaler):
     scaler.step(optimizer)
     scaler.update()</code></pre>
 <p>Pass a torch.amp.GradScaler(&quot;cuda&quot;) to this GPU function. With gradient accumulation, keep the same scale across all groups. Unscale once, after the last backward pass. BF16 often works without a scaler.</p>
+<h2 id="section-4">See what rounding removes</h2>
+<p>Two adjacent representable numbers define a gap. Between 1 and 2, the exponent is fixed. With f fraction bits, there are 2 raised to f equal intervals. The distance between neighbors is the reciprocal of that count.</p>
+<div class="eq"><small>Gap immediately above one</small><div><math display="block"><mi>Δ</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mn>2</mn><mrow><mi>f</mi></mrow></msup></mrow></mfrac></math></div>
+<div><math display="block"><msub><mi>Δ</mi><mrow><mi>FP</mi></mrow></msub><mn>16</mn><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>,</mo><mn>024</mn></mrow></mfrac></math></div>
+<div><math display="block"><msub><mi>Δ</mi><mrow><mi>BF</mi></mrow></msub><mn>16</mn><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>128</mn></mrow></mfrac></math></div></div>
+<p>Consider a change from 1 to 1.001. The FP16 gap is about 0.000977. The new value rounds to the next number. The BF16 gap is 0.0078125. The same change rounds back to 1.</p>
+<pre tabindex="0"><code>import torch
+
+for dtype in (torch.float32, torch.float16, torch.bfloat16):
+    x = torch.tensor([1., 1.001, 100000.], dtype=dtype)
+    values = x.float()
+    print(dtype, float(values[1]-values[0]), float(values[2]))
+
+assert torch.tensor(1.001, dtype=torch.bfloat16).item() == 1.
+assert torch.tensor(1.001, dtype=torch.float16).item() &gt; 1.</code></pre>
+<p>FP16 distinguishes the small change here, yet the large number becomes infinity. BF16 can represent the large magnitude with rounding. The gap grows with the exponent, so the gap near one cannot be used at every scale.</p>
+<p>Keep a higher-precision copy of weights when tiny updates would otherwise disappear. Loss scaling addresses small gradients. It cannot restore information already lost when two nearby weights round to the same value.</p>
 <p class="warning"><b>Watch out</b><br>If half of a 6 GB peak is eligible to shrink by half, the simplified estimate is 4.5 GB. Cast copies and workspaces can change the observed gain. Check loss and accuracy against FP32.</p>
 
 <h2 id="exercise">Try it yourself</h2>

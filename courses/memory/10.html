@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">What does the optimizer remember?</a>
 <a href="#section-2">Choose what to shrink</a>
 <a href="#section-3">Freeze a large matrix</a>
+<a href="#section-4">Compute Adam’s first update by hand</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">What does the optimizer remember?</h2>
 <p>Plain stochastic gradient descent (SGD) subtracts the current gradient g multiplied by a learning rate η. Momentum keeps an extra velocity vector. With coefficient μ, past gradients decay over time.</p>
@@ -44,6 +45,27 @@ B = torch.nn.Parameter(torch.zeros(1000, 8))
 x = torch.randn(4, 1000)
 y = x @ W.T + (x @ A.T) @ B.T
 y.square().mean().backward()</code></pre>
+<h2 id="section-4">Compute Adam’s first update by hand</h2>
+<p>A moment summarizes a sequence of values. The first moment tracks the average gradient. The second raw moment tracks the average squared gradient. The second quantity stays nonnegative even when the gradient changes sign.</p>
+<p>Use the gradient 3 from chapter 1. Start both running estimates at zero. Choose β₁ = 0.9 and β₂ = 0.999. The new estimates receive only 10% and 0.1% of the current observation.</p>
+<div class="eq"><small>First observation</small><div><math display="block"><mi>m</mi><mi>₁</mi><mo>=</mo><mn>0.1</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>0.3</mn></math></div>
+<div><math display="block"><mi>v</mi><mi>₁</mi><mo>=</mo><mn>0.001</mn><mo>×</mo><msup><mn>3</mn><mrow><mn>2</mn></mrow></msup><mo>=</mo><mn>0.009</mn></math></div></div>
+<p>Divide by the fraction of weight assigned to actual observations. At the first step, the corrected estimates recover 3 and 9. With a learning rate of 0.1 and negligible ε, the step size is about 0.1.</p>
+<div class="eq"><small>Correct the initial estimates</small><div><math display="block"><mi>m̂</mi><mi>₁</mi><mo>=</mo><mfrac><mrow><mn>0.3</mn></mrow><mrow><mn>1</mn><mo>−</mo><mn>0.9</mn></mrow></mfrac><mo>=</mo><mn>3</mn></math></div>
+<div><math display="block"><mi>v̂</mi><mi>₁</mi><mo>=</mo><mfrac><mrow><mn>0.009</mn></mrow><mrow><mn>1</mn><mo>−</mo><mn>0.999</mn></mrow></mfrac><mo>=</mo><mn>9</mn></math></div>
+<div><math display="block"><msub><mi>w</mi><mrow><mi>new</mi></mrow></msub><mi>≈</mi><mn>2</mn><mo>−</mo><mn>0.1</mn><mo>×</mo><mfrac><mrow><mn>3</mn></mrow><mrow><msqrt><mn>9</mn></msqrt></mrow></mfrac><mo>=</mo><mn>1.9</mn></math></div></div>
+<pre tabindex="0"><code>import torch
+
+w = torch.nn.Parameter(torch.tensor(2.0))
+opt = torch.optim.Adam([w], lr=0.1, betas=(0.9, 0.999))
+loss = (3*w - 5).square() / 2
+loss.backward()
+opt.step()
+state = opt.state[w]
+print(w.item(), state[&quot;exp_avg&quot;].item(), state[&quot;exp_avg_sq&quot;].item())
+torch.testing.assert_close(w.detach(), torch.tensor(1.9))
+torch.testing.assert_close(state[&quot;exp_avg_sq&quot;], torch.tensor(0.009))</code></pre>
+<p>The optimizer stores the uncorrected estimates. They must survive into the next step. For each million FP32 weights, these two arrays require 8 MB. Plain SGD moved the weight to 1.7 in chapter 1. Using the same learning rate with a different rule changes the update.</p>
 <p class="warning"><b>Watch out</b><br>Starting both factors at zero would produce zero gradients for both. With only B initialized to zero, the initial output matches the frozen model and B can learn on the first step.</p>
 
 <h2 id="exercise">Try it yourself</h2>

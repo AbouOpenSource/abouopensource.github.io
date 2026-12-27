@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Choose a fair window</a>
 <a href="#section-2">Interpret a run</a>
 <a href="#section-3">Find the expensive operation</a>
+<a href="#section-4">Compare unequal timing windows</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Choose a fair window</h2>
 <p>Use identical model weights, data shapes and optimization settings. Fix the seed. Run a few warm-up updates to initialize kernels and optimizer state. Record startup separately if the first step is the one that fails. On CUDA the CPU can enqueue work and move on. Synchronize before starting and before stopping a wall-clock timer.</p>
@@ -44,6 +45,25 @@ def benchmark(step, steps, batch_size):
 <h2 id="section-3">Find the expensive operation</h2>
 <p>Use torch.profiler with profile_memory=True and record_shapes=True on a short trace. Group events by operation and shape. Find large allocations and check whether they overlap the peak. Profile separately from your timing run. Instrumentation has a cost.</p>
 <p>Repeat each configuration with several seeds. Save the device, software version, batch shape and precision. Show the median and the range. If one run is slow, inspect its trace before discarding it.</p>
+<h2 id="section-4">Compare unequal timing windows</h2>
+<p>Maya tests a steady workload and then a longer sequence. The first interval completes 640 examples in two seconds. The second completes 320 in four seconds. The two rates are 320 and 80 examples per second. How fast was the whole run?</p>
+<p>An average of 320 and 80 gives 200. That assigns equal weight to two intervals of different lengths. Multiply each rate by its duration to recover completed work. Add the work, then divide by the total time.</p>
+<div class="eq"><small>Throughput over both intervals</small><div><math display="block"><mi>T</mi><mo>=</mo><mfrac><mrow><mi>T</mi><mi>₁</mi><mi>t</mi><mi>₁</mi><mo>+</mo><mi>T</mi><mi>₂</mi><mi>t</mi><mi>₂</mi></mrow><mrow><mi>t</mi><mi>₁</mi><mo>+</mo><mi>t</mi><mi>₂</mi></mrow></mfrac></math></div>
+<div><math display="block"><mi>T</mi><mo>=</mo><mfrac><mrow><mn>640</mn><mo>+</mo><mn>320</mn></mrow><mrow><mn>2</mn><mo>+</mo><mn>4</mn></mrow></mfrac><mo>=</mo><mn>160</mn></math></div></div>
+<pre tabindex="0"><code>windows = [(640, 2.0), (320, 4.0)]
+
+def total_rate(records):
+    completed = sum(n for n, seconds in records)
+    elapsed = sum(seconds for n, seconds in records)
+    return completed / elapsed
+
+assert total_rate(windows) == 160
+windows.append((0, 2.0))
+print(total_rate(windows))
+assert total_rate(windows) == 120</code></pre>
+<p>The last interval models a failed attempt that took two seconds. Useful throughput falls to 120 examples per second. Removing that interval would hide the cost of failure.</p>
+<h3>Read a timing report</h3>
+<p>Latency is the time to finish one item or one request. Throughput counts work per unit time. Batching may improve throughput while an individual request waits longer. A training benchmark should also say whether it counts examples or tokens. With variable lengths, report both so that a change in sequence length remains visible.</p>
 <p class="warning"><b>Watch out</b><br>A CPU timing test cannot measure a CUDA peak. Mark missing readings as unavailable. A zero would imply a real measurement.</p>
 
 <h2 id="exercise">Try it yourself</h2>

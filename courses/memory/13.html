@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Write a decision problem</a>
 <a href="#section-2">Filter before ranking</a>
 <a href="#section-3">Compare more than one objective</a>
+<a href="#section-4">Find the largest legal group before benchmarking</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Write a decision problem</h2>
 <p>Let b be the micro-batch size and K the number of passes per update. Keep B training examples per update. For now every group has the same size, so b must divide B. Measure throughput T and peak memory M under identical conditions. Choose a reserved safety fraction ρ between zero and one.</p>
@@ -41,6 +42,25 @@ print(max(ok, key=lambda r: r[2]) if ok else &quot;No fit&quot;)</code></pre>
 <h2 id="section-3">Compare more than one objective</h2>
 <p>A candidate dominates another if it uses no more memory and delivers no less throughput, with at least one strict improvement. The Pareto frontier contains all undominated options. A new kernel using 5.9 GiB at 315 examples per second dominates the 6.4 GiB option. It does not dominate the 4.1 GiB option.</p>
 <p>If the frontier is empty after filtering, change the problem. Try reducing the model state or using checkpointing. Do not silently relax the limit.</p>
+<h2 id="section-4">Find the largest legal group before benchmarking</h2>
+<p>Use the small memory model from chapter 3. Let F be fixed memory and a the additional cost per example, both in GiB. Keep a working limit C. An integer group size b can fit only if its estimated demand stays below or at C.</p>
+<div class="eq"><small>Solve the inequality</small><div><math display="block"><mi>F</mi><mo>+</mo><mi>ab</mi><mo>≤</mo><mi>C</mi></math></div>
+<div><math display="block"><mi>ab</mi><mo>≤</mo><mi>C</mi><mo>−</mo><mi>F</mi></math></div>
+<div><math display="block"><mi>b</mi><mo>≤</mo><mfrac><mrow><mi>C</mi><mo>−</mo><mi>F</mi></mrow><mrow><mi>a</mi></mrow></mfrac></math></div></div>
+<p>Assume a is positive. Take F = 2 GiB and a = 0.25 GiB per example. A 10% margin on an 8 GiB device leaves C = 7.2 GiB. The bound is 20.8 examples. Rounding down gives 20.</p>
+<p>If all groups must have the same size, 20 is invalid for a target of 64. The largest divisor within the bound is 16. Four passes complete the update. These numbers come from a simple estimate. We still need timing measurements to choose the fastest size.</p>
+<pre tabindex="0"><code>from math import floor
+
+def legal_groups(target, fixed, cost, limit):
+    bound = floor((limit - fixed) / cost)
+    return [b for b in range(1, min(target, bound) + 1)
+            if target % b == 0]
+
+sizes = legal_groups(64, 2, 0.25, 7.2)
+print(sizes)
+assert sizes == [1, 2, 4, 8, 16]
+assert not legal_groups(64, 2, 0.25, 2.1)</code></pre>
+<p>If the limit is 2.1 GiB, even one example cannot fit. Returning an empty list tells the controller to stop or change the model. If uneven groups are allowed, chapter 7 explains how to train with 20, 20, 20 and 4 examples.</p>
 <p class="warning"><b>Watch out</b><br>A sample maximum is evidence for the tested shapes. Reserve headroom for variability. Recheck on unseen lengths and report the fraction of trials that cross the limit.</p>
 <figure id="lab" data-lab="frontier"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

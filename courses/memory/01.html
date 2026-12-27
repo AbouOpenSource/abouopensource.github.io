@@ -14,46 +14,101 @@
 <article>
 <header><div class="tag">Part 01 · Chapter 01 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg></div>
 <h1>Why training runs out of memory</h1><p class="lead">A model file takes 2 GB. Why can a training step need more than 10 GB?</p></header>
-<div class="goal"><small>Learning goals</small><p>Distinguish storage from working memory. Decide which part of a training step to measure.</p></div>
+<div class="goal"><small>Learning goals</small><p>Follow one prediction from input to update. Explain which values stay in memory and find the busiest stage.</p></div>
 <div class="plan"><a href="#concept">Follow one batch</a>
 <a href="#section-2">What changes during training?</a>
 <a href="#section-3">Find the high point</a>
 <a href="#section-4">Work through the 2 GB case</a>
-<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<a href="#section-5">Check one update in Python</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Follow one batch</h2>
-<p>Maya trains a classifier. She wants one update for every 64 examples. Her graphics processing unit (GPU) can process only 16 at once. Keep this constraint in mind. We will return to it throughout the course.</p>
-<p>The central processing unit (CPU) prepares examples in the computer’s random-access memory (RAM). A discrete GPU has its own video RAM (VRAM). Copying a batch to the GPU can leave two copies alive. Free host RAM cannot automatically satisfy a request for GPU memory.</p>
+<p>Maya trains a classifier. It learns to assign a label to each image. She wants to update the model after every 64 images. Her graphics processing unit (GPU) can handle only 16 at once. In chapter 7 we will combine four small groups into one update.</p>
+<p>A batch is a group of examples. The central processing unit (CPU) can prepare it in the computer’s random-access memory (RAM). A discrete GPU has its own video RAM (VRAM). During a transfer, copies can live in both places. Free space in one does not automatically make room in the other.</p>
 <h2 id="section-2">What changes during training?</h2>
-<p>During inference, the model produces predictions. In a simple classifier, each layer can usually release its input after use. Training also needs derivatives. The forward pass saves selected values. The backward pass uses them to compute gradients. The optimizer then changes the weights.</p>
-<div class="scroll"><table><thead><tr><th>Stage</th><th>New storage to look for</th></tr></thead><tbody><tr><td>Load</td><td>Weights and persistent buffers</td></tr>
-<tr><td>Forward</td><td>Inputs, saved values and outputs</td></tr>
-<tr><td>Backward</td><td>Gradients and temporary workspaces</td></tr>
-<tr><td>Update</td><td>Optimizer state and update buffers</td></tr></tbody></table></div>
+<p>During inference, the model uses its current weights to make a prediction. A weight is a number that controls how much an input influences the result. During training, the model also compares the prediction with a known answer. It uses the error to adjust its weights.</p>
+<p>Let’s follow a single number through one update. We will use a simple regression model. It predicts a number, which makes the arithmetic easy to check by hand.</p>
+<h3>1. Start with one weight</h3>
+<p>The input x is 3. The correct answer y is 5. Start with a weight w of 2. A hat over y marks the prediction.</p>
+<div class="eq"><small>Our model</small><div><math display="block"><mi>ŷ</mi><mo>=</mo><mi>wx</mi></math></div></div>
+<h3>2. Make a prediction</h3>
+<p>The forward pass applies the model to the input. Here the prediction is one unit too high.</p>
+<div class="eq"><small>Forward pass</small><div><math display="block"><mi>ŷ</mi><mo>=</mo><mn>2</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>6</mn></math></div></div>
+<p>In a larger network, each layer produces intermediate results called activations. During ordinary inference, the model can release a result once no later operation needs it. During training, it may need that value again. For our multiplication, we will need x.</p>
+<h3>3. Measure the error</h3>
+<p>A loss is a number that measures how far a prediction is from the target. We square the error so that positive and negative errors both count. The factor of one half simplifies the derivative.</p>
+<div class="eq"><small>Half the squared error</small><div><math display="block"><mi>ℓ</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mi>ŷ</mi><mo>−</mo><mi>y</mi><msup><mo>)</mo><mrow><mn>2</mn></mrow></msup></mrow><mrow><mn>2</mn></mrow></mfrac></math></div>
+<div><math display="block"><mi>ℓ</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mn>6</mn><mo>−</mo><mn>5</mn><msup><mo>)</mo><mrow><mn>2</mn></mrow></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mn>0.5</mn></math></div></div>
+<h3>4. Work backward</h3>
+<p>A derivative tells us how quickly one value changes as another moves. The gradient collects the derivatives of the loss with respect to the weights. Here there is just one weight.</p>
+<p>First, a small change in the prediction changes the loss at a rate of ŷ − y. That is 1. Next, changing w by one unit changes the prediction by x. That is 3. The chain rule multiplies the two rates.</p>
+<div class="eq"><small>Backward pass</small><div><math display="block"><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>ŷ</mi></mrow></mfrac><mo>×</mo><mfrac><mrow><mi>∂</mi><mi>ŷ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac></math></div>
+<div><math display="block"><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mo>(</mo><mi>ŷ</mi><mo>−</mo><mi>y</mi><mo>)</mo><mi>x</mi><mo>=</mo><mn>1</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>3</mn></math></div></div>
+<p>The positive sign tells us that a small decrease in w will reduce the loss. We needed both the error and x. This is why the forward pass must keep some values available. Once their last backward operation finishes, those saved values can usually be released.</p>
+<h3>5. Update the weight</h3>
+<p>An optimizer is a rule for changing weights. We use gradient descent. The learning rate η controls the size of the step. Set it to 0.1.</p>
+<div class="eq"><small>One update</small><div><math display="block"><msub><mi>w</mi><mrow><mi>new</mi></mrow></msub><mo>=</mo><mi>w</mi><mo>−</mo><mi>η</mi><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac></math></div>
+<div><math display="block"><msub><mi>w</mi><mrow><mi>new</mi></mrow></msub><mo>=</mo><mn>2</mn><mo>−</mo><mn>0.1</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>1.7</mn></math></div></div>
+<p>Run the same input through the updated model. The prediction changes from 6 to 5.1. The loss falls from 0.5 to 0.005. This improvement concerns one example. We still need separate data to check how well the model predicts new examples.</p>
+<div class="eq"><small>Check the result</small><div><math display="block"><msub><mi>ŷ</mi><mrow><mi>new</mi></mrow></msub><mo>=</mo><mn>1.7</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>5.1</mn></math></div>
+<div><math display="block"><msub><mi>ℓ</mi><mrow><mi>new</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>(</mo><mn>5.1</mn><mo>−</mo><mn>5</mn><msup><mo>)</mo><mrow><mn>2</mn></mrow></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mn>0.005</mn></math></div></div>
+<h3>What stays in memory?</h3>
+<p>A buffer is a stored value used by the model. For example, a layer can keep a running average across batches. This persistent buffer survives an update. A temporary workspace holds intermediate values for one calculation.</p>
+<div class="scroll"><table><thead><tr><th>What occupies memory?</th><th>Ordinary inference</th><th>Training</th></tr></thead><tbody><tr><td>Weights and persistent buffers</td><td>Used for prediction</td><td>Used across updates</td></tr>
+<tr><td>Input and activations</td><td>Released after their last use</td><td>Some remain available for backward</td></tr>
+<tr><td>Loss</td><td>Optional for evaluation</td><td>Supplies the learning signal here</td></tr>
+<tr><td>Weight gradients</td><td>Usually absent</td><td>Accumulate until cleared</td></tr>
+<tr><td>Optimizer history</td><td>Usually absent</td><td>Depends on the update rule</td></tr></tbody></table></div>
 <h2 id="section-3">Find the high point</h2>
-<p>Imagine four snapshots after these stages. They show 2, 7, 6 and 9 GB. Only the largest simultaneous demand matters. A brief allocation between two snapshots can make the true peak even higher.</p>
+<p>A peak is the largest amount of memory in use at any one time. Let M_live(t) count the live bytes at time t. We look for the largest reading over the full step.</p>
 <div class="eq"><small>Peak live memory</small><div><math display="block"><msub><mi>M</mi><mrow><mi>peak</mi></mrow></msub><mo>=</mo><msub><mi>max</mi><mrow><mi>t</mi></mrow></msub><msub><mi>M</mi><mrow><mi>live</mi></mrow></msub><mo>(</mo><mi>t</mi><mo>)</mo></math></div></div>
-<p>Here t is time and M_live(t) counts the bytes in use at that instant. An out-of-memory error (OOM) means an allocation could not be served. The device may also be busy with another process.</p>
+<p>Suppose the first training step uses 2, 7, 6 and 9 GB at four different moments. The largest reading is 9 GB. Adding the readings would count the weights four times. A brief allocation between readings could still push the true peak higher.</p>
+<p>An out-of-memory error (OOM) occurs when the device cannot satisfy an allocation request. In this example an 8 GB device would fail by the update. A second process can leave even less space available.</p>
 <h2 id="section-4">Work through the 2 GB case</h2>
-<p>Assume the file contains only 32-bit weights. A later iteration can hold 2 GB of weights, 2 GB of gradients and 4 GB of optimizer state. If 3 GB of saved tensors are still live, demand reaches 11 GB. The overlap depends on the training loop. We use decimal GB here. One GB is one billion bytes.</p>
-<figure class="sketch"><small>Four snapshots of live memory</small><div class="measure"><span>Load</span><span class="rail"><i style="width:22.22222222222222%"></i></span><span>2 GB</span></div><div class="measure"><span>Forward</span><span class="rail"><i style="width:77.77777777777777%"></i></span><span>7 GB</span></div><div class="measure"><span>Backward</span><span class="rail"><i style="width:66.66666666666667%"></i></span><span>6 GB</span></div><div class="measure"><span>Update</span><span class="rail"><i style="width:100%"></i></span><span>9 GB</span></div><figcaption>An 8 GB device fails at the update even though all previous snapshots fit.</figcaption></figure>
+<p>Now move from one weight to 500 million weights. Each uses four bytes in 32-bit floating point (FP32). One decimal gigabyte (GB) is one billion bytes. The weights alone occupy 2 GB.</p>
+<p>The simple gradient descent rule above needs no history. For this larger model, switch to Adaptive Moment Estimation (Adam). Adam stores two running estimates per weight. One tracks gradients. The other tracks squared gradients. These two arrays are called moments. Together they need 4 GB in FP32.</p>
+<p>Assume Adam creates this state during its first update. In the next step it is already present. Assume we release the previous gradients before each new forward pass. The table shows illustrative snapshots, in GB.</p>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>First step</th><th>Later step</th><th>What is live in the later step?</th></tr></thead><tbody><tr><td>Ready</td><td>2</td><td>6</td><td>2 weights + 4 moments</td></tr>
+<tr><td>Forward and loss</td><td>7</td><td>11</td><td>6 persistent + 5 inputs and activations</td></tr>
+<tr><td>During backward</td><td>6</td><td>10</td><td>6 persistent + 2 gradients + 2 remaining inputs and activations</td></tr>
+<tr><td>During update</td><td>9</td><td>9</td><td>6 persistent + 2 gradients + 1 workspace</td></tr>
+<tr><td>After clearing gradients</td><td>6</td><td>6</td><td>Weights and moments</td></tr></tbody></table></div>
+<div class="eq"><small>One possible later forward peak</small><div><math display="block"><msub><mi>M</mi><mrow><mi>forward</mi></mrow></msub><mo>=</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>5</mn><mo>=</mo><mn>11</mn><mi>GB</mi></math></div></div>
+<p>In this simplified model, a 10 GB device could finish the first step and fail on the second. The weights stayed the same size. Adam’s history now overlaps with the forward activations.</p>
+<figure id="lab" data-lab="cycle"><noscript>Enable JavaScript to step through the memory allocations. The table above shows the same values.</noscript></figure>
+<h2 id="section-5">Check one update in Python</h2>
+<p>PyTorch stores numbers in arrays called tensors. SGD stands for stochastic gradient descent. Here it uses one example at a time and keeps no gradient history. Setting requires_grad=True tells PyTorch to track how operations depend on a tensor. The backward call computes the derivative. The optimizer reads it from w.grad.</p>
 <pre id="example" tabindex="0"><code>import torch
-weights = torch.empty(1_000, dtype=torch.float32)
-print(weights.numel() * weights.element_size())  # 4000 bytes</code></pre>
-<p class="warning"><b>Watch out</b><br>Try prediction and training separately. A smaller batch can save space but may increase the number of passes. Check the quality of the trained model as well as its speed.</p>
+
+w = torch.nn.Parameter(torch.tensor(2.0, dtype=torch.float64))
+optimizer = torch.optim.SGD([w], lr=0.1)
+optimizer.zero_grad(set_to_none=True)
+prediction = 3 * w
+loss = (prediction - 5).square() / 2
+loss.backward()
+print(prediction.item(), loss.item(), w.grad.item())
+optimizer.step()
+
+with torch.no_grad():
+    new_prediction = 3 * w
+    new_loss = (new_prediction - 5).square() / 2
+    print(w.item(), new_prediction.item(), round(new_loss.item(), 3))
+    assert abs(new_loss.item() - 0.005) &lt; 1e-10</code></pre>
+<p>The first line prints 6, 0.5 and 3. The second prints 1.7, 5.1 and 0.005. The last calculation uses no_grad because we only want to evaluate the result. To inspect the weight’s size, multiply w.numel() by w.element_size(). This single 64-bit value uses eight bytes.</p>
+<p class="warning"><b>Watch out</b><br>Try a learning rate of 0.3. Replace the final check with an expected loss of 1.445. A larger step can take the weight past the best value and increase the loss.</p>
 
 <h2 id="exercise">Try it yourself</h2>
-<div class="practice"><a download href="notebooks/02.ipynb"><small>Notebook 02 ↓</small> Neural network memory calculator</a>
-<p>Explore the interactive model in <a href="03.html#lab">The life of a training tensor</a>.</p>
+<div class="practice"><a download href="notebooks/01.ipynb"><small>Notebook 01 ↓</small> Tensors and gradients</a>
+<p>Run the notebook with two learning rates. Compare the loss before and after each update.</p>
 </div>
 <form class="check" data-answer="7" data-hint="Add the four simultaneous allocations." data-solution="1 + 1 + 2 + 3 = 7 GB.">
 <label for="answer">The weights use 1 GB. Gradients use 1 GB, moments 2 GB and activations 3 GB. If they overlap, how many GB are live?</label>
 <div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
 <p role="status"></p></form>
 <noscript><p>1 + 1 + 2 + 3 = 7 GB.</p></noscript>
-<details><summary>Four stages peak at 2, 7, 6 and 9 GB. Is 8 GB enough?</summary><p>No. The update alone needs 9 GB. Adding all four readings would count reused memory several times.</p></details>
-<details><summary>Will halving the batch solve every OOM?</summary><p>No. The weights alone may exceed the budget. First identify the stage that fails.</p></details>
-<div class="take"><small>Takeaway</small><p>Measure peak demand over a complete update. File size describes only one part of that demand.</p></div>
-<div class="links"></div>
+<details><summary>Why can a 10 GB device finish one step and fail during the next?</summary><p>The first update creates 4 GB of history. Those values remain live during the next forward pass. They raise the illustrated demand from 7 to 11 GB.</p></details>
+<details><summary>Will halving the batch solve every OOM?</summary><p>No. A smaller batch can reduce activations. It does not shrink the 6 GB of persistent weights and moments in this example.</p></details>
+<div class="take"><small>Takeaway</small><p>Follow the lifetime of each array. Measure both the first step and a later step before choosing a batch size.</p></div>
+<div class="links"><a href="https://docs.pytorch.org/docs/stable/notes/autograd.html">PyTorch · How Autograd saves values ↗</a></div>
 </article>
 <div class="end"><a href="../memory-budget.html#contents"><small>← Previous</small>Course overview</a>
 <a href="02.html"><small>Next →</small>From tensors to gradients</a></div>

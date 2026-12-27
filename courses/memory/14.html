@@ -19,6 +19,7 @@
 <a href="#section-2">Avoid repeated switching</a>
 <a href="#section-3">Compare two strategies</a>
 <a href="#section-4">Handle a failed attempt</a>
+<a href="#section-5">Replay a jump in demand</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Close the loop</h2>
 <p>A controller observes the last completed update and chooses settings for the next one. Its sensors report peak memory, throughput and failures. Its actions change the micro-batch size and the number of passes. The workload is a disturbance. Longer sequences can raise the peak even when the settings stay constant.</p>
@@ -41,6 +42,37 @@
 <p>At 7.6 GiB on an 8 GiB device, b = 16 becomes 8. Four passes become eight. If the next reading is 6 GiB, utilization is 75%. Hold b at 8. There is no reason to reverse the last decision immediately.</p>
 <h2 id="section-4">Handle a failed attempt</h2>
 <p>Record the failure and discard partial gradients. Release references from the failed attempt. Retry the same examples with a smaller legal group only if model state can be restored. An optimizer failure can leave partial changes. Recover from a known good snapshot when necessary. In distributed training, coordinate ranks before a retry.</p>
+<h2 id="section-5">Replay a jump in demand</h2>
+<p>Suppose each update uses 64 examples. Start with a group of 16. The device budget is 8 GiB. Fixed storage costs 2 GiB. Short examples add 0.125 GiB each. Longer examples add 0.25 GiB each.</p>
+<p>A forecast estimates the next peak before we choose a setting. For this exercise, use the cost per example from the most recent update. The forecast for a group twice as large doubles only the variable part.</p>
+<div class="eq"><small>Estimate a larger group</small><div><math display="block"><msub><mi>M</mi><mrow><mi>now</mi></mrow></msub><mo>=</mo><mi>F</mi><mo>+</mo><mi>ab</mi></math></div>
+<div><math display="block"><msub><mi>M</mi><mrow><mi>double</mi></mrow></msub><mo>=</mo><mi>F</mi><mo>+</mo><mn>2</mn><mo>(</mo><msub><mi>M</mi><mrow><mi>now</mi></mrow></msub><mo>−</mo><mi>F</mi><mo>)</mo></math></div></div>
+<p>The first two readings are both 4 GiB. They are below the low threshold of 5.2 GiB. Doubling predicts 6 GiB, within the high threshold of 7.2 GiB. The controller grows to 32. Now the workload changes.</p>
+<div class="scroll"><table><thead><tr><th>Attempt</th><th>Group</th><th>Peak GiB</th><th>Next decision</th></tr></thead><tbody><tr><td>1</td><td>16</td><td>4</td><td>Hold after one low reading</td></tr>
+<tr><td>2</td><td>16</td><td>4</td><td>Grow to 32</td></tr>
+<tr><td>3</td><td>32</td><td>10</td><td>Reject the oversized attempt and shrink</td></tr>
+<tr><td>4</td><td>16</td><td>6</td><td>Hold inside the band</td></tr></tbody></table></div>
+<p>This is a simulation. The third row is the demand the model predicts for the new load. On a real 8 GiB device, an allocation could fail before any counter reached 10 GiB.</p>
+<pre tabindex="0"><code>def replay(costs):
+    b, low = 16, 0
+    for cost in costs:
+        peak = 2 + b*cost
+        low = low + 1 if peak &lt; 5.2 else 0
+        previous = b
+        if peak &gt; 7.2:
+            if b == 1:
+                raise RuntimeError(&quot;No feasible smaller group&quot;)
+            b //= 2
+        elif low &gt;= 2 and 2 + 2*(peak-2) &lt;= 7.2:
+            b = min(64, 2*b)
+        if b != previous:
+            low = 0
+        yield previous, peak, b
+
+trace = list(replay([0.125, 0.125, 0.25, 0.25]))
+print(trace)
+assert [row[2] for row in trace] == [16, 32, 16, 16]</code></pre>
+<p>The delay matters. Two low readings tell us that the previous workload was stable. They cannot guarantee the next input has the same size. If sequence lengths are known in advance, include them in the forecast before scheduling a larger group.</p>
 <p class="warning"><b>Watch out</b><br>An observation arrives after computation. A controller needs conservative predictions for new shapes and a fallback for bad forecasts. Limit retries. Stop if no safe option remains.</p>
 <figure id="lab" data-lab="control"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

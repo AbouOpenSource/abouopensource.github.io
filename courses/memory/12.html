@@ -18,6 +18,7 @@
 <div class="plan"><a href="#concept">Split the data or split the work</a>
 <a href="#section-2">Distribute persistent storage</a>
 <a href="#section-3">Price the communication</a>
+<a href="#section-4">When ranks process different token counts</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <h2 id="concept">Split the data or split the work</h2>
 <p>A rank is one participating process. In data parallelism, ranks work on different examples with replicas of the same model. Distributed Data Parallel (DDP) synchronizes gradients. An all-reduce combines contributions across ranks and returns the reduced result to each rank.</p>
@@ -40,6 +41,21 @@ print(ideal_state(4, 4, 8, 4))</code></pre>
 <p>CPU offloading stores selected state in host RAM. Transfers can become the bottleneck. A simple transfer model adds startup latency α to bytes S divided by usable bandwidth C in bytes per second.</p>
 <div class="eq"><small>One transfer without overlap</small><div><math display="block"><mi>t</mi><mi>≈</mi><mi>α</mi><mo>+</mo><mfrac><mrow><mi>S</mi></mrow><mrow><mi>C</mi></mrow></mfrac></math></div></div>
 <p>Moving 2 GB at 25 GB per second takes about 80 ms plus latency. Prefetching can hide some of this time behind computation. It may keep extra tensors alive.</p>
+<h2 id="section-4">When ranks process different token counts</h2>
+<p>A token is one element in a sequence. Batches can include padding to make sequences the same length. Ignore the padding when computing the training loss. Two replicas may then have equal numbers of sequences but different numbers of valid tokens.</p>
+<p>Suppose rank A processes three valid tokens. The gradient contributed by each token is 2. Rank B has one valid token with gradient 10. Averaging the two local means gives 6. Pooling all four tokens gives 4.</p>
+<div class="eq"><small>Choose the correct denominator</small><div><math display="block"><msub><mi>g</mi><mrow><mi>target</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>10</mn></mrow><mrow><mn>4</mn></mrow></mfrac><mo>=</mo><mn>4</mn></math></div></div>
+<p>Assume standard DDP averages gradients across R ranks. Let nᵣ be the local valid count, N the global count and gᵣ the local mean gradient. Multiply each local mean loss by R times its share of tokens before backward. The average across ranks cancels R.</p>
+<div class="eq"><small>Scale each local contribution</small><div><math display="block"><msub><mi>α</mi><mrow><mi>r</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>R</mi><msub><mi>n</mi><mrow><mi>r</mi></mrow></msub></mrow><mrow><mi>N</mi></mrow></mfrac></math></div>
+<div><math display="block"><mi>g</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>R</mi></mrow></mfrac><msub><mo>∑</mo><mrow><mi>r</mi></mrow></msub><msub><mi>α</mi><mrow><mi>r</mi></mrow></msub><msub><mi>g</mi><mrow><mi>r</mi></mrow></msub></math></div></div>
+<pre tabindex="0"><code>import torch
+
+counts = torch.tensor([3., 1.])
+means = torch.tensor([2., 10.])
+scale = len(counts)*counts/counts.sum()
+print(scale, means.mean(), (scale*means).mean())
+assert (scale*means).mean().item() == 4.</code></pre>
+<p>The local scales are 1.5 and 0.5. This example simulates the reduction on one device. In a distributed run, sum the counts across ranks before computing the scale. With an empty local batch, use a differentiable local sum and the global denominator. Keep all ranks in the same communication sequence. Skip the update together if the global count is zero.</p>
 <p class="warning"><b>Watch out</b><br>Ideal state excludes activations, in-flight buffers and transiently gathered parameters. Equal weighting across ranks assumes equal loss denominators. With unequal token counts, normalize against the global count and account for gradient averaging.</p>
 
 <h2 id="exercise">Try it yourself</h2>
