@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objects, references and memory · Abou Sanou</title>
+<meta name="description" content="Should eight tasks each receive their own copy of an input matrix?">
+<style>*{box-sizing:border-box}
+html{scroll-padding-top:72px;background:#f5f3ee;color:#171b1b;font-family:Manrope,Arial,sans-serif}
+body{margin:0}
+a{color:inherit;text-underline-offset:4px}
+nav{position:sticky;z-index:2;top:0;background:#f5f3eef7;border-bottom:1px solid #d8d8d0}
+nav div,main{width:min(1100px,91%);margin:auto}
+nav div,nav a,.end{display:flex;align-items:center;gap:18px;font:bold 13px Arial,sans-serif;text-decoration:none}
+nav div{height:60px}
+nav a:first-child{margin-right:auto;gap:9px}
+nav b{background:#171b1b;color:#b7ed65;border-radius:50%;padding:10px}
+button{font:inherit;background:transparent;border:1px solid #919890;border-radius:5px;padding:8px;cursor:pointer}
+header{padding:clamp(44px,7vw,90px) 0 36px;display:grid;grid-template-columns:1.7fr 1fr;align-items:center;gap:26px}
+header svg{width:100%;max-width:400px}
+small,.tag{font:12px/1.6 'DM Mono',monospace;color:#496139}
+.tag{text-transform:uppercase;letter-spacing:.09em}
+h1,h2,h3,h4{line-height:1.09;letter-spacing:-.048em;text-wrap:balance}
+h1{font-size:clamp(46px,6vw,82px);margin:.3em 0}
+em{font:italic 1.04em Georgia;color:#526b38}
+header p,.lead{font:21px/1.5 Georgia;color:#475449;max-width:590px}
+#sommaire{display:grid;grid-template-columns:1fr 1fr;column-gap:42px;margin:15px 0 80px}
+article,footer{max-width:740px;margin:auto}
+section,footer{border-top:1px solid #949c90;padding:50px 0 68px}
+h2{font-size:clamp(36px,5vw,57px);margin:16px 0}
+h3{font-size:clamp(24px,3.3vw,32px);margin:44px 0 12px}
+p{font:19px/1.72 Georgia,serif;overflow-wrap:anywhere}
+figure,.eq{margin:26px 0;padding:clamp(14px,3vw,26px);background:#e8eddf;border-radius:12px}
+figure:empty{display:none}
+.eq{border-left:4px solid #627e48;border-radius:0;color:#203429;break-inside:auto}
+.eq>div{break-inside:avoid;overflow-x:auto;padding:4px 0 9px}
+.eq>div+div{border-top:1px solid #cbd6c0;padding-top:14px;margin-top:8px}
+.eq small{display:block;font:600 14px/1.5 Manrope,Arial,sans-serif;color:#405638}
+math{font-family:"Latin Modern Math","STIX Two Math","Cambria Math","DejaVu Math TeX Gyre",math}
+.eq math{font-size:clamp(18px,3vw,25px);margin:12px auto 4px;width:max-content}
+math mtext{font-family:Georgia,serif}
+p math{font-size:1em}
+@media print{.eq math{font-size:14pt}
+.eq>div{overflow:visible}
+}
+figure{background:#fdfcf8;border:1px solid #ccd3c8;font:15px/1.5 Arial}
+h4{font-size:22px;margin:0 0 18px}
+label{display:block;margin:12px 0;font-weight:bold}
+output{float:right;font:600 16px monospace;color:#315c39}
+select,input{display:block;width:100%;margin:6px 0;accent-color:#35613d;cursor:pointer}
+select{padding:8px;font-size:16px}
+figure svg{width:100%;font:15px Arial;fill:#45574b;margin:12px 0 0}
+.stats,.route{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.stats div,.route b{background:#edf1e8;flex:auto;padding:12px;border-radius:6px;font-size:14px}
+.stats strong{display:block;font-size:20px}
+.stats div:last-child,.route b:last-child{background:#d7efa9}
+.route{text-align:center;align-items:center}
+.scroll{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;font:15px/1.55 Arial;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:11px 9px;border-bottom:1px solid #c9cec4}
+th{background:#24382e;color:white}
+meter{display:block;width:100%}
+details{border-top:1px solid #c1c8bb;padding:17px 0}
+summary{font-weight:700;cursor:pointer;line-height:1.5}
+details p{margin:12px 0 0;color:#355434}
+.end{justify-content:space-between;margin-top:32px}
+footer,footer p{font:16px/1.7 Arial;overflow-wrap:anywhere}
+li{margin:7px 0}
+footer a{color:#335829}
+
+@media(max-width:720px){header{grid-template-columns:1fr}
+header svg{max-width:300px;justify-self:center}
+nav div{gap:10px}
+.who{display:none}
+p{font-size:18px}
+.eq{font-size:14px}
+td,th{padding:8px 6px;font-size:14px}
+.route{flex-direction:column}
+.route span{transform:rotate(90deg)}
+.route b{width:100%}
+figure svg{font-size:18px}
+}
+
+@media print{html{background:white;print-color-adjust:exact}
+nav,.end,input{display:none}
+header{padding:0;grid-template-columns:2fr 1fr}
+#sommaire{grid-template-columns:1fr 1fr}
+section,footer{padding:8px 0}
+p{font:11pt/1.43 Georgia}
+h2{font-size:25pt}
+h3{margin-top:22px;font-size:16pt}
+h2,h3,h4,.tag{break-after:avoid}
+figure,.eq,details,tr{break-inside:avoid}
+.scroll{overflow:visible}
+figure svg{max-height:170px}
+table,td,th,.eq{font-size:10pt}
+figure{padding:12px}
+a{text-decoration:none}
+}
+
+/* Figures et simulations */
+:root{--ink:#202c29;--accent:#196252;--rule:#cbd2cc}
+
+header{grid-template-columns:1.5fr 1fr;gap:clamp(24px,5vw,70px)}
+
+figure .timeline{display:block;margin:auto}
+
+em,output,small,.tag,.eq small{color:var(--accent)}
+
+figure,.eq{border:0;border-radius:0;background:transparent;padding:22px 0;margin:32px 0}
+
+figure{border-block:1px solid var(--ink);color:var(--ink);font-family:Manrope,Arial,sans-serif}
+
+figure h3{margin:0 0 18px;font:normal 24px/1.25 Georgia,serif;letter-spacing:-.02em}
+
+figure small{letter-spacing:0;text-transform:none}
+
+figure svg{font:15px Arial,sans-serif;fill:#53615b;display:block}
+
+.eq{padding:14px 18px;border-left:2px solid var(--accent);background:#19625206}
+
+.stats{gap:0;margin:18px 0 12px}
+
+.stats div,.stats div:last-child,.route b,.route b:last-child{background:transparent;border-radius:0;padding:0}
+
+.stats div{padding:10px 10px 0 0;flex:1 1 150px;border-top:1px solid var(--rule);font-size:14px}
+
+.stats strong{font:normal 22px/1.45 Georgia,serif;font-variant-numeric:tabular-nums}
+
+.stats div:last-child strong{color:var(--accent);font-weight:bold}
+
+.route{align-items:center;margin:6px 0 20px}
+
+.route b{flex:0 0 auto;font-weight:600}
+
+.route span{flex:1;display:flex;align-items:center;color:var(--accent);font-size:0}
+
+.route span:before{content:"";flex:1;border-top:1px solid}
+
+.route span:after{content:"";width:6px;height:6px;border:solid;border-width:1px 1px 0 0;transform:translateX(-5px) rotate(45deg)}
+
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:#414f49}
+
+.legend span:before{display:inline-block;content:"";width:23px;vertical-align:middle;border-top:2px solid var(--accent);margin-right:7px}
+
+.legend span+span:before{border-top:2px dashed #68736e}
+
+th{color:var(--ink);border-block:1px solid var(--ink);background:transparent}
+
+input{accent-color:var(--accent)}
+
+select{border:1px solid var(--rule);background:transparent;border-radius:0}
+
+@media(max-width:720px){header{grid-template-columns:1fr}
+figure .timeline{max-width:350px}
+.route{flex-direction:row;gap:4px;font-size:13px}
+.route span{transform:none}
+figure svg{font-size:18px}
+.stats div{flex-basis:120px}
+.stats strong{font-size:19px}
+.eq{padding:12px}
+}
+
+
+.catalog header{display:block;padding-bottom:30px}
+.catalog header p{max-width:640px}
+.catalog h1{max-width:930px}
+.catalog footer{max-width:none}
+.catalog footer p{max-width:740px}
+.track{padding:0;margin:0 0 55px;list-style:none}
+.track li{margin:0;border-top:1px solid var(--rule)}
+.track a,.final-link{display:grid;grid-template-columns:32px 90px 1fr 28px;align-items:center;gap:clamp(14px,3vw,40px);padding:24px 0;text-decoration:none}
+.track strong,.final-link strong{display:block;font-size:clamp(21px,2.6vw,31px);letter-spacing:-.04em;line-height:1.2;margin-bottom:5px}
+.track .question,.final-link .question{font:18px/1.45 Georgia,serif;color:#42504b}
+.track a:hover,.final-link:hover,.end a:hover{color:var(--accent);text-decoration:underline}
+.motif{width:100%;max-width:90px;color:var(--accent)}
+.arr{font-size:24px;color:var(--accent)}
+.final-link{border-block:1px solid var(--ink);margin-bottom:56px}
+.lesson main{max-width:740px}
+.lesson header{display:block;padding:50px 0 26px}
+.lesson h1{font-size:clamp(39px,6vw,68px)}
+.lesson h2{font-size:clamp(26px,4vw,36px);margin:44px 0 14px}
+.lesson .lead{max-width:100%}
+.lesson .tag{display:flex;justify-content:space-between;align-items:center}
+.lesson .tag svg{width:72px}
+.plan{border-bottom:1px solid var(--rule);margin-bottom:32px;padding:14px 0}
+.plan ol{padding-left:24px}
+.plan a{text-decoration:none}
+.plan a:hover{text-decoration:underline}
+.end{margin:50px 0 20px;justify-content:space-between;align-items:stretch;gap:24px}
+.end a{flex:1;border-top:1px solid var(--ink);padding-top:16px;text-decoration:none;font:600 17px/1.4 Manrope,Arial,sans-serif}
+.end a:last-child{text-align:right}
+.end small{display:block;margin-bottom:6px}
+.lesson footer{padding:18px 0 48px}
+.lesson footer p{font-size:16px}
+.lesson figure:empty{display:none}
+.lesson h2,.lesson li,footer{overflow-wrap:anywhere}
+@media(max-width:660px){
+  .track a,.final-link{grid-template-columns:24px 1fr 20px;gap:10px;padding:20px 0}
+  .catalog .motif{display:none}
+  .catalog h1{font-size:clamp(36px,9vw,54px)}
+  .track .question,.final-link .question{font-size:16px}
+  nav div,nav a{gap:9px;font-size:12px}
+  .end{gap:12px}
+  .end a{font-size:15px}
+  nav b{padding:7px}
+}
+@media print{
+  .plan,.end,nav{display:none}
+  .lesson header{padding:0}
+  .lesson h1{font-size:26pt}
+  .lesson h2{font-size:16pt;margin-top:18px}
+  .lesson footer{padding:10px 0}
+  .track a,.final-link{padding:10px 0;break-inside:avoid}
+}
+
+figure .timeline{width:100%;font-size:16px}
+
+
+.profiles h4{font:600 16px Manrope,Arial,sans-serif;margin:22px 0 10px}
+.profiles small{display:block;margin-top:6px}
+.bar{display:grid;grid-template-columns:36px 1fr 102px;align-items:center;gap:8px;font:13px/1.9 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.bar div{display:flex;background:#e6e8e3;height:12px}
+.bar i,.key:before{background:var(--accent)}
+.bar b,.key span:before{background:#79817e}
+.bar span:last-child{text-align:right}
+.key:before,.key span:before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px}
+.key span{margin-left:18px}
+.stats strong{overflow-wrap:anywhere}
+@media print{.profiles{break-inside:auto}.profiles h4{break-after:avoid}.scroll{overflow:visible}tr{break-inside:avoid}.bar,.key{print-color-adjust:exact}}
+.lesson .plan li{margin:.55em 0}.lesson .plan a:hover{text-decoration:underline}sup{font-size:.73em}
+
+/* Fractions dans le texte, les tableaux et les équations isolées. */
+math:not([display="block"]){math-style:normal;margin-inline:.12em}
+td math{font-size:1.08em}
+.eq math[display="block"]{margin-inline:auto}
+@media(max-width:540px){
+  .eq math[display="block"]{font-size:17px}
+  .eq>div{overscroll-behavior-inline:contain}
+}
+@media print{.eq math[display="block"]{font-size:13pt}}
+
+.course-access{display:flex;align-items:center;flex-wrap:wrap;gap:16px 22px;padding:26px 0;border-block:1px solid #cbd2cc;margin:28px 0}
+.course-access svg{color:#526b38}
+.course-access div{flex:1 1 300px}
+.course-access strong{font-size:18px;letter-spacing:-.03em}
+.course-access p{font:16px/1.5 Georgia,serif;color:#505957;margin:5px 0 0}
+.course-access a{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){.course-access{gap:14px}.course-access div{flex:1 1 75%}}
+@media print{.course-access{display:none}}
+html{scroll-padding-top:80px}
+main,.track a>span{min-width:0}
+h1,.track strong,.track .question{overflow-wrap:anywhere}
+.catalog header{padding-bottom:18px}
+.catalog header p{max-width:680px}
+.catalog h2{font-size:clamp(26px,4vw,40px)}
+.catalog .track{margin:18px 0 52px}
+.catalog .track a{padding:18px 0}
+.catalog .track strong{font-size:clamp(20px,2.4vw,27px)}
+.catalog .track li{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:22px 0;font:600 15px/1.5 Manrope,Arial,sans-serif}
+.links a,article a,.practice a{color:var(--accent)}
+.links .start{padding:12px 19px;background:var(--ink);color:#fff;text-decoration:none}
+.catalog .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));column-gap:2em;padding:0;list-style:none}
+.map li{border-top:1px solid var(--rule);padding:11px 0;line-height:1.55}
+.map small{display:block}
+.lesson .lead{margin:12px 0}
+.goal,.take,.practice{border-left:2px solid var(--accent);padding:4px 0 4px 20px;margin:22px 0}
+.goal p,.take p,.practice p{margin:4px 0;font-size:18px;line-height:1.5}
+.plan{display:flex;gap:8px 18px;flex-wrap:wrap;font:600 14px/1.6 Manrope,Arial,sans-serif;padding-bottom:22px}
+.plan a{text-decoration:underline;text-underline-offset:5px}
+.eq math[display=block]{font-size:clamp(18px,2.4vw,23px)}
+pre{background:#1b302c;color:#f0f3e8;padding:22px;overflow:auto;tab-size:4;font:14px/1.7 "DM Mono",monospace}
+pre code{font:inherit}
+.warning{font-size:17px;border-block:1px solid var(--rule);padding:18px 0}
+.warning b{font:600 14px Manrope,Arial,sans-serif;color:var(--accent)}
+figure label{display:block;margin:10px 0;font:600 14px/1.6 Manrope,Arial,sans-serif}
+figure form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:4px 24px;align-items:start}
+figure input{height:22px;margin:8px 0}
+figure button{width:max-content;align-self:center}
+figure .result p{font-size:17px;line-height:1.5}
+.measure{display:grid;grid-template-columns:minmax(76px,auto) 1fr auto;align-items:center;gap:12px;font:13px/1.9 "DM Mono",monospace}
+.rail{background:#d9ded8;height:9px}
+.rail i{display:block;height:100%;background:var(--accent)}
+.end a{min-width:0;overflow-wrap:anywhere}
+table math{white-space:nowrap}
+a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:540px){.measure{font-size:11px;gap:6px}.lesson h1{font-size:36px}pre{padding:14px;font-size:13px}.lesson .tag svg{width:55px}.lesson .tag{font-size:11px}.track .question{font-size:16px}nav button{padding:6px}}
+@media print{.links,.plan,figure button{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:black;background:white;border:1px solid #ccc;font-size:9pt}.eq math[display=block]{font-size:13pt}.goal,.take,.practice{break-inside:avoid}figure{break-inside:auto}}
+
+.check{margin:28px 0;font:600 16px/1.6 Manrope,Arial,sans-serif}
+.check div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.check input{min-width:100px;flex:1;cursor:text;border:1px solid #919890;padding:10px;font-size:16px;background:transparent}
+.check button{font-size:14px}
+.check button[type=submit]{background:var(--ink);color:white}
+.check p{font-size:17px;color:var(--accent)}
+@media print{.check div{display:none}.check::after{content:attr(data-solution);display:block;font:11pt Georgia}.check p{display:none}}
+
+.sketch small{display:block;margin:0 0 15px}
+.sketch figcaption{font:17px/1.5 Georgia,serif;margin:16px 0 0}
+.sketch .measure{grid-template-columns:84px 1fr 84px}
+.sketch .measure>span:last-child{text-align:right}
+.split,.steps,.bits,.bits>span{display:flex;align-items:center;gap:8px}
+.split span,.steps span{flex:1;background:#dae6dc;text-align:center;padding:15px 3px}
+.split span+span{background:#e5e3db}
+.steps strong{display:block;font:600 16px/1.7 Manrope,Arial,sans-serif}
+.steps i{font:24px Georgia;color:var(--accent)}
+.reverse{border:1px solid var(--accent);border-top:none;text-align:center;color:var(--accent);padding:10px;font-size:14px}
+.bits{margin:10px 0}
+.bits b{flex-basis:48px;font-family:monospace}
+.bits>span{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;flex:1}
+.bits i{height:20px;background:#ccd8d1}
+.bits .sign{background:var(--ink)}.bits .exp{background:#36846c}
+@media(max-width:500px){.steps{gap:4px}.steps span,.split span{font-size:12px}.steps strong{font-size:13px}.steps i{font-size:15px}.sketch .measure{grid-template-columns:65px 1fr 65px}}
+
+.flow{padding:18px 10px;text-align:center;border-block:1px solid var(--rule);font:16px/1.6 "DM Mono",monospace;color:#196252}
+.example-path{margin:22px 0;font:15px/1.6 Arial,sans-serif}
+.example-path strong{font-weight:bold;display:block}
+pre{white-space:pre;max-width:100%}
+.lesson h3{font-size:25px}
+summary{overflow-wrap:anywhere}
+nav div{width:min(1100px,94%)}
+@media print{pre{white-space:pre-wrap}}
+</style></head>
+<body id="top" class="lesson">
+<nav aria-label="Course navigation"><div>
+<a data-page="0" href="../ray.html"><b>AS</b> Contents</a><a href="#plan">Outline</a>
+<button type="button" id="print">Print</button></div></nav><main>
+<article>
+<header><div class="tag">Part 02 · Chapter 06 / 18 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 39H80M5 31H18L27 12L37 29L46 6L58 34L67 21H79"/></svg></div>
+<h1>Objects, references and memory</h1><p class="lead">Should eight tasks each receive their own copy of an input matrix?</p></header>
+<div class="goal"><small>Learning goals</small><p>Distinguish shared storage from private copies. Estimate how many tasks can fit.</p></div>
+<div class="plan" id="plan"><a href="#concept">Share a single input</a>
+<a href="#section-2">Estimate peak demand</a>
+<a href="#section-3">Follow references to release memory</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
+<figure><small>Follow the data</small><div class="flow">Shared array → Read-only views → Optional copies</div></figure>
+<h2 id="concept">Share a single input</h2>
+<p>A Ray object is immutable. An ObjectRef lets the driver or another worker refer to it. Put a reused array into the object store once with ray.put. A top-level reference passed to a task is resolved before the function runs. A reference nested in a list can remain a reference.</p>
+<p>NumPy arrays can use a read-only view over shared memory on the same node. This is a zero-copy read of the underlying array data. A writer needs its own writable copy. A remote node may first need a network transfer.</p>
+<pre id="example" tabindex="0"><code>import numpy as np, ray
+@ray.remote
+def shifted(a):
+    private = a.copy()
+    private += 1
+    return float(private.mean())
+ref = ray.put(np.arange(100, dtype=float))
+print(ray.get([shifted.remote(ref) for _ in range(2)]))</code></pre>
+<p>Both workers return 50.5. The original still averages 49.5. Sending the same reference avoids repeatedly putting an identical matrix into the store.</p>
+<h2 id="section-2">Estimate peak demand</h2>
+<p>Let S be the shared input, W the private bytes per active worker, p the concurrency and F the remaining runtime footprint. Count each shared block once. Summing process resident memory can count the same mapped pages repeatedly.</p>
+<div class="eq"><small>Simplified live memory</small><div><math display="block"><mi>M</mi><mi>≈</mi><mi>F</mi><mo>+</mo><mi>S</mi><mo>+</mo><mi>pW</mi></math></div></div>
+<p>With F = 1 GiB, S = 2 GiB and W = 0.5 GiB, four workers use about 5 GiB. A gibibyte (GiB) equals 2³⁰ bytes. If every worker also copies the entire input, add 8 GiB.</p>
+<h2 id="section-3">Follow references to release memory</h2>
+<p>Distributed reference counting tracks uses across processes. Pending tasks and live views can keep objects reachable. When the store fills, Ray can spill eligible objects to disk and restore them later. Restoring adds latency. Insufficient disk space can turn pressure into failures.</p>
+<p class="warning"><b>Watch out</b><br>Object spilling cannot rescue an arbitrarily large private allocation in a worker. Bound the number of outstanding results and discard consumed references.</p>
+<figure id="lab" data-lab="store"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download="ray-04.ipynb" href="data:application/octet-stream;base64,ewogIm5iZm9ybWF0IjogNCwKICJuYmZvcm1hdF9taW5vciI6IDUsCiAibWV0YWRhdGEiOiB7CiAgImtlcm5lbHNwZWMiOiB7CiAgICJuYW1lIjogInB5dGhvbjMiLAogICAibGFuZ3VhZ2UiOiAicHl0aG9uIiwKICAgImRpc3BsYXlfbmFtZSI6ICJQeXRob24gMyIKICB9LAogICJsYW5ndWFnZV9pbmZvIjogewogICAibmFtZSI6ICJweXRob24iCiAgfQogfSwKICJjZWxscyI6IFsKICB7CiAgICJjZWxsX3R5cGUiOiAibWFya2Rvd24iLAogICAiaWQiOiAicmF5LTQtMCIsCiAgICJtZXRhZGF0YSI6IHt9LAogICAic291cmNlIjogWwogICAgIiMgT2JqZWN0IHN0b3JhZ2UgYW5kIGNvcGllc1xuIiwKICAgICJcbiIsCiAgICAiSW5zcGVjdCBhIHNoYXJlZCBhcnJheS4gQ29weSBpdCBvbmx5IHdoZW4gYSB3b3JrZXIgbmVlZHMgdG8gbXV0YXRlIGl0LlxuIiwKICAgICJcbiIsCiAgICAiVXNlIHRoZSBjb3Vyc2UgZW52aXJvbm1lbnQgb24gTGludXggd2l0aCBQeXRob24gMy4xMi4gU3RhcnQgYSBmcmVzaCBrZXJuZWwuIFJ1biBpbiBvcmRlci4gQWxsIGlucHV0cyBhcmUgc3ludGhldGljLiBDUFUgb25seS4gQ2xvc2UgYW55IG90aGVyIFJheSBsYWIgZmlyc3QuIElmIHlvdSBpbnRlcnJ1cHQgYSBjZWxsLCBydW4gdGhlIGZpbmFsIGNsZWFudXAgY2VsbCBvciByZXN0YXJ0IHRoZSBrZXJuZWwuIgogICBdCiAgfSwKICB7CiAgICJjZWxsX3R5cGUiOiAiY29kZSIsCiAgICJpZCI6ICJyYXktNC0xIiwKICAgIm1ldGFkYXRhIjoge30sCiAgICJleGVjdXRpb25fY291bnQiOiBudWxsLAogICAib3V0cHV0cyI6IFtdLAogICAic291cmNlIjogWwogICAgImltcG9ydCBvc1xuIiwKICAgICJmb3IgbmFtZSBpbiAoXCJPTVBfTlVNX1RIUkVBRFNcIixcIk9QRU5CTEFTX05VTV9USFJFQURTXCIsXCJNS0xfTlVNX1RIUkVBRFNcIik6XG4iLAogICAgIiAgICBvcy5lbnZpcm9uW25hbWVdID0gXCIxXCJcbiIsCiAgICAib3MuZW52aXJvbltcIlJBWV9VU0FHRV9TVEFUU19FTkFCTEVEXCJdID0gXCIwXCJcbiIsCiAgICAib3MuZW52aXJvbltcIlJBWV9FTkFCTEVfVVZfUlVOX1JVTlRJTUVfRU5WXCJdID0gXCIwXCJcbiIsCiAgICAiaW1wb3J0IHJheVxuIiwKICAgICJyYXkuaW5pdChhZGRyZXNzPVwibG9jYWxcIiwgbnVtX2NwdXM9MiwgaW5jbHVkZV9kYXNoYm9hcmQ9RmFsc2UsXG4iLAogICAgIiAgICAgICAgIG9iamVjdF9zdG9yZV9tZW1vcnk9MjU2ICogMTAyNCoqMiwgX25vZGVfaXBfYWRkcmVzcz1cIjEyNy4wLjAuMVwiKSIKICAgXQogIH0sCiAgewogICAiY2VsbF90eXBlIjogImNvZGUiLAogICAiaWQiOiAicmF5LTQtMiIsCiAgICJtZXRhZGF0YSI6IHt9LAogICAiZXhlY3V0aW9uX2NvdW50IjogbnVsbCwKICAgIm91dHB1dHMiOiBbXSwKICAgInNvdXJjZSI6IFsKICAgICJpbXBvcnQgbnVtcHkgYXMgbnBcbiIsCiAgICAieCA9IG5wLmFyYW5nZSgxMDAwMDAsIGR0eXBlPW5wLmZsb2F0NjQpXG4iLAogICAgInJlZiA9IHJheS5wdXQoeClcbiIsCiAgICAiXG4iLAogICAgIkByYXkucmVtb3RlXG4iLAogICAgImRlZiBjZW50ZXIoYSk6XG4iLAogICAgIiAgICBiID0gYS5jb3B5KClcbiIsCiAgICAiICAgIGIgLT0gYi5tZWFuKClcbiIsCiAgICAiICAgIHJldHVybiBhLm5ieXRlcywgYS5mbGFncy53cml0ZWFibGUsIGZsb2F0KGIubWVhbigpKVxuIiwKICAgICJcbiIsCiAgICAicHJpbnQocmF5LmdldChbY2VudGVyLnJlbW90ZShyZWYpIGZvciBfIGluIHJhbmdlKDMpXSkpIgogICBdCiAgfSwKICB7CiAgICJjZWxsX3R5cGUiOiAibWFya2Rvd24iLAogICAiaWQiOiAicmF5LTQtMyIsCiAgICJtZXRhZGF0YSI6IHt9LAogICAic291cmNlIjogWwogICAgIiMjIENoZWNrIG93bmVyc2hpcCIKICAgXQogIH0sCiAgewogICAiY2VsbF90eXBlIjogImNvZGUiLAogICAiaWQiOiAicmF5LTQtNCIsCiAgICJtZXRhZGF0YSI6IHt9LAogICAiZXhlY3V0aW9uX2NvdW50IjogbnVsbCwKICAgIm91dHB1dHMiOiBbXSwKICAgInNvdXJjZSI6IFsKICAgICJvcmlnaW5hbCA9IHJheS5nZXQocmVmKVxuIiwKICAgICJhc3NlcnQgb3JpZ2luYWxbMF0gPT0gMCBhbmQgb3JpZ2luYWxbLTFdID09IDk5OTk5XG4iLAogICAgInByaW50KFwicGF5bG9hZCBieXRlc1wiLCBvcmlnaW5hbC5uYnl0ZXMpXG4iLAogICAgImRlbCBvcmlnaW5hbCwgcmVmIgogICBdCiAgfSwKICB7CiAgICJjZWxsX3R5cGUiOiAibWFya2Rvd24iLAogICAiaWQiOiAicmF5LTQtNSIsCiAgICJtZXRhZGF0YSI6IHt9LAogICAic291cmNlIjogWwogICAgIiMjIEV4cGVyaW1lbnRcbiIsCiAgICAiRG91YmxlIHRoZSBhcnJheSBsZW5ndGggYW5kIGNvbXB1dGUgdGhlIHByaXZhdGUgY29weSBidWRnZXQgZm9yIGZvdXIgY29uY3VycmVudCB3b3JrZXJzLlxuIiwKICAgICJcbiIsCiAgICAiIyMgSG93IHRvIGNoZWNrIHlvdXIgYW5zd2VyXG4iLAogICAgIldpdGggMjAwLDAwMCBkb3VibGVzLCB0aGUgcHJpdmF0ZSBjb3BpZXMgYWxvbmUgdXNlIDYuNCBNQi4gQSByZXRyaWV2ZWQgdmlldyBjYW4ga2VlcCB0aGUgdW5kZXJseWluZyBvYmplY3QgYWxpdmUuIgogICBdCiAgfSwKICB7CiAgICJjZWxsX3R5cGUiOiAiY29kZSIsCiAgICJpZCI6ICJyYXktNC02IiwKICAgIm1ldGFkYXRhIjoge30sCiAgICJleGVjdXRpb25fY291bnQiOiBudWxsLAogICAib3V0cHV0cyI6IFtdLAogICAic291cmNlIjogWwogICAgInJheS5zaHV0ZG93bigpIgogICBdCiAgfQogXQp9Cg=="><small>Notebook 04 ↓</small> Object storage and copies</a><p><a data-page="0" href="../ray.html">Environment and full lab pack</a> · CPU only</p></div>
+<form class="check" data-answer="6" data-hint="Count shared storage once." data-solution="1 + 2 + 3 = 6 GiB.">
+<label for="answer">How many GiB for 1 fixed, 2 shared and six private chunks of 0.5?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>1 + 2 + 3 = 6 GiB.</p></noscript>
+<details><summary>What if only two workers make full copies?</summary><p>Add 4 GiB to the 5 GiB estimate for a total of 9 GiB.</p></details>
+<details><summary>Does deleting the driver reference always release the bytes?</summary><p>No. A task or a view may still hold the data.</p></details>
+<div class="take"><small>Takeaway</small><p>Count shared input once per resident node and count writable copies per worker.</p></div>
+</article>
+<div class="end"><a data-page="5" href="05.html"><small>← Previous</small>Remote tasks and Monte Carlo</a>
+<a data-page="7" href="07.html"><small>Next →</small>Actors and persistent state</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main>
+<script>document.addEventListener("click", event => {
+  const link=event.target.closest("a")
+  if(!link)return
+  const href=link.getAttribute("href") || ""
+  if(link.dataset.page!==undefined && parent!==window) {
+    event.preventDefault()
+    parent.postMessage({chapter:Number(link.dataset.page)}, "*")
+  } else if(href.startsWith("#")) {
+    const target=document.getElementById(href.slice(1))
+    if(target){ event.preventDefault(); target.scrollIntoView() }
+  }
+})
+document.getElementById("print").addEventListener("click", () => window.print())
+let collapsed = []
+window.addEventListener("beforeprint", () => {
+  collapsed = [...document.querySelectorAll("details:not([open])")]
+  collapsed.forEach(item => item.open = true)
+})
+window.addEventListener("afterprint", () => {
+  collapsed.forEach(item => item.open = false)
+})
+document.querySelectorAll(".check").forEach(form => {
+  const field = form.querySelector("input")
+  const feedback = form.querySelector("[role=status]")
+  form.addEventListener("submit", event => {
+    event.preventDefault()
+    const value = Number(field.value.trim().replace(",","."))
+    const correct = field.value.trim() && Math.abs(value - Number(form.dataset.answer)) < 1e-6
+    feedback.textContent = correct ? "Correct. " + form.dataset.solution : "Try again. " + form.dataset.hint
+  })
+  form.querySelector("button[type=button]").addEventListener("click", () => {
+    feedback.textContent = form.dataset.solution
+  })
+  field.addEventListener("input", () => feedback.textContent = "")
+})
+</script><script>const fmt = x => x.toLocaleString("en-US",{maximumFractionDigits:3})
+const models = {
+speed:{title:"Amdahl’s law",fields:[["Workers",1,32,4],["Parallel share · %",0,100,90],["Overhead · s",0,40,5]],
+ run(p,f,h){
+ const t=100-f+f/p+h
+ return [[["Duration",fmt(t)+" s"],["Speedup",fmt(100/t)+"×"],["Efficiency",fmt(10000/(t*p))+"%"]],[["Serial part",100-f],["Parallel part",f/p],["Overhead",h]],"s","A fixed 100-second baseline. Change the worker count. At what point does the serial share dominate?"]
+}},
+architecture:{title:"Trace a Ray call",fields:[["Current stage",["Submit","Schedule","Fetch input","Execute","Collect"]],["Queue delay · ms",0,50,8],["Transfer · ms",0,40,3]],
+ run(step,q,m){
+ const names=["Driver","Raylet","Object store","Worker","Result"],notes=["The driver receives a reference.","The scheduler looks for a feasible worker.","The worker needs its input. A remote copy may be required.","The user function executes.","The driver gets the value."]
+ const bars=[1,q,m,5,1].map((x,i)=>[names[i],x])
+ return [[["Location",names[step]],["Elapsed",bars.slice(0,step+1).reduce((a,b)=>a+b[1],0)+" ms"]],bars.slice(0,step+1),"ms",notes[step]+" Durations are illustrative and additive."]
+}},
+store:{title:"Shared and private arrays",fields:[["Workers",1,8,4],["Input · MiB",64,2048,512,64],["Private copies",["Read only","One per worker"]],["Budget · GiB",1,12,4]],
+ run(p,s,c,b){
+ const privateBytes=p*(128+c*s),total=512+s+privateBytes
+ return [[["Total",fmt(total)+" MiB"],["Remaining",fmt(b*1024-total)+" MiB"]],[["Runtime",512],["Shared",s],["Private",privateBytes]],"MiB","One node. Each worker uses 128 MiB plus any writable copy. A negative margin signals demand beyond the budget."]
+}},
+graph:{title:"Explore the critical path",fields:[["Price branch · s",1,14,5],["Volume branch · s",1,14,3],["Workers",1,4,2]],
+ run(a,b,p){
+ const d=3+Math.max(a,b),w=3+a+b
+ return [[["Work",w+" s"],["Critical path",d+" s"],["Finish",(p===1?w:d)+" s"]],[["Decode",2],["Price",a],["Volume",b],["Join",1]],"s","Both branches depend on decoding. The join waits for both. More than two workers cannot shorten this graph.",'<div class="flow">Decode → [ Price ∥ Volume ] → Join</div>']
+}},
+capacity:{title:"Resource allocation",fields:[["CPU units",1,16,8],["Budget · GiB",1,24,10],["CPU per task",1,6,2],["GiB per task",1,8,3]],
+ run(c,m,k,b){
+ const cpu=Math.floor(c/k),mem=Math.floor(m/b),n=Math.min(cpu,mem)
+ return [[["Admitted",n],["CPU reserved",fmt(n*k*100/c)+"%"],["Unused",m-n*b+" GiB"]],[["CPU limit",cpu],["Memory limit",mem]],"jobs",n?"One node. Both constraints must hold. The smaller bar determines admission.":"No job fits. Split the work or change the node."]
+}},
+schedule:{title:"Queue policies",fields:[["Policy",["First come","Shortest first","Round robin"]],["First job · s",1,12,8],["Time slice · s",1,5,2]],
+ run(a,b,q){
+ let jobs=[b,2,1].map((n,i)=>({n,i})),end=[0,0,0],time=0,steps=[]
+ if(a===1)jobs.sort((x,y)=>x.n-y.n)
+ while(jobs.length){
+ let x=jobs.shift(),duration=a===2?Math.min(q,x.n):x.n
+ time+=duration
+ steps.push("ABC"[x.i]+" ("+duration+"s)")
+ x.n-=duration
+ if(x.n)jobs.push(x)
+ else end[x.i]=time
+ }
+ return [[["Makespan",time+" s"],["Mean finish",fmt((end[0]+end[1]+end[2])/3)+" s"]],end.map((v,i)=>["End "+"ABC"[i],v]),"s","One worker. All jobs arrive together. Only round robin uses the time slice. Execution order → "+steps.join(" → ")]
+}},
+balance:{title:"Load balancing",fields:[["Workers",2,4,2],["Slow task · s",2,18,8],["Assignment",["Round robin by index","Least loaded","Longest first"]]],
+ run(p,b,k){
+ let tasks=[2,2,b,5,3,1,1,4],loads=Array(p).fill(0)
+ if(k===2)tasks.sort((a,b)=>b-a)
+ tasks.forEach((v,i)=>loads[k===0?i%p:loads.indexOf(Math.min(...loads))]+=v)
+ const last=Math.max(...loads)
+ return [[["Finish",last+" s"],["Utilization",fmt(100*loads.reduce((x,y)=>x+y)/(last*p))+"%"]],loads.map((v,i)=>["Worker "+(i+1),v]),"s","Jobs in seconds → "+tasks.join(", ")+". Compare static assignments. Assume known durations and no transfer costs."]
+}},
+retry:{title:"Recovery after failure",fields:[["Failure probability · %",0,100,10],["Retries",0,5,2],["Mode",["Independent failures","Same permanent fault"]]],
+ run(q,r,mode){
+ const f=q/100,rows=Array.from({length:r+1},(_,i)=>["Attempt "+(i+1),100*(mode?f:f**(i+1))])
+ return [[["Unresolved",Number(rows.at(-1)[1].toPrecision(4))+"%"],["Attempt limit",r+1]],rows,"%","Each bar shows the share still failing. A permanent fault affects the same jobs on every attempt. Very small bars are rounded."]
+}},
+search:{title:"Successive halving",fields:[["Trials",3,81,9],["Reduction factor",2,4,3],["Rounds",1,4,3]],
+ run(n,k,r){
+ let count=n,last=0,cost=0,bars=[]
+ for(let i=0;i<r;i++){let b=k**i;bars.push(["Epoch "+b,count]);cost+=count*(b-last);count=Math.max(1,Math.floor(count/k));last=b}
+ return [[["Trial-epochs",cost],["Full training",n*last],["Saved",fmt(100*(1-cost/(n*last)))+"%"]],bars,"trials","Continue the best fraction using checkpoints. This synchronous illustration omits waiting and evaluation costs."]
+}},
+control:{title:"Adaptive submission window",fields:[["Working budget · MiB",40,200,100,10],["Large result · MiB",10,70,30,5],["Policy",["Fixed four","Reactive","Predictive guard"]]],
+ run(b,m,k){
+ let n=4,bad=0,processed=0
+ const rows=[10,10,10,m,m,m,10,10].map((size,i)=>{
+ if(k===2)n=Math.min(8,Math.floor(b/size))
+ let requested=n*size, label="t"+(i+1)+" × "+n
+ if(requested>b)bad++
+ else processed+=n
+ if(k===1)n=requested>b?Math.max(1,Math.floor(n/2)):Math.min(8,n+1)
+ return [label,requested,requested>b]
+ })
+ return [[["Excesses",bad],["Completed jobs",processed]],rows,"MiB","Eight simulated rounds. An over-budget round loses all work. The predictive policy can pause. The reactive policy learns the demand only after submission."]
+}}
+}
+function mount(figure) {
+  const model=models[figure.dataset.lab]
+  const controls=model.fields.map(([label,lo,hi,val,step=1],i)=>{
+    const id="param-"+i
+    return '<label for="'+id+'">'+label+(Array.isArray(lo)?
+      '<select id="'+id+'">'+lo.map((v,k)=>'<option value="'+k+'">'+v+'</option>').join("")+'</select>':
+      '<output for="'+id+'"></output><input id="'+id+'" type="range" min="'+lo+'" max="'+hi+'" step="'+step+'" value="'+val+'">')+'</label>'
+  })
+  figure.innerHTML='<small>Interactive model</small><h3>'+model.title+'</h3><form>'+controls.join("")+'<button type="reset">Reset</button></form><div class="result" aria-live="polite"></div>'
+  const form=figure.querySelector("form")
+  function render() {
+    const values=Array.from(form.querySelectorAll("input,select"),node=>{
+      const output=node.parentNode.querySelector("output")
+      if(output) output.value=node.value
+      return Number(node.value)
+    })
+    const [stats,bars,unit,note,plot=""]=model.run(...values)
+    const max=Math.max(1,...bars.map(row=>row[1]))
+    figure.querySelector(".result").innerHTML='<div class="stats">'+stats.map(([name,value])=>'<div>'+name+'<strong>'+value+'</strong></div>').join("")+'</div>'+plot+
+      bars.map(([name,value,failed])=>'<div class="measure"><span>'+name+'</span><span class="rail"><i style="width:'+100*value/max+'%"></i></span><span>'+fmt(value)+' '+unit+(failed?' · excess':'')+'</span></div>').join("")+
+      '<p>'+note+'</p>'
+  }
+  form.addEventListener("input",render)
+  form.addEventListener("reset",()=>requestAnimationFrame(render))
+  render()
+}
+document.querySelectorAll("[data-lab]").forEach(mount)
+</script></body></html>

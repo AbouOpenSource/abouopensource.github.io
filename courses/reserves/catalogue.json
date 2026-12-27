@@ -22,9 +22,5 @@
   {
     "id": "risques-portefeuille",
     "title": "Gestion des risques et allocation de portefeuille"
-  },
-  {
-    "id": "ray",
-    "title": "Distributed Computing with Ray"
   }
 ]

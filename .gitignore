@@ -8,3 +8,8 @@
 !/courses/memory/project.html
 *.key
 /cours-prives/
+
+# Cours Ray en accès libre.
+!/courses/ray.html
+!/courses/ray/
+!/courses/ray/**/*.html
