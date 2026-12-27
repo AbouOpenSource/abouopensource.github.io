@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the GPU memory counters · Memory-Efficient Deep Learning</title>
+<meta name="description" content="You deleted a tensor. Why does the system monitor still show a busy GPU?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 02 · Chapter 05 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 39H80M5 31H18L27 12L37 29L46 6L58 34L67 21H79"/></svg></div>
+<h1>Read the GPU memory counters</h1><p class="lead">You deleted a tensor. Why does the system monitor still show a busy GPU?</p></header>
+<div class="goal"><small>Learning goals</small><p>Interpret allocated and reserved bytes. Isolate a growing reference list before changing allocator settings.</p></div>
+<div class="plan"><a href="#concept">Three views of one device</a>
+<a href="#section-2">Find a reference that grows</a>
+<a href="#section-3">Diagnose in a fixed order</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Three views of one device</h2>
+<p>Compute Unified Device Architecture (CUDA) is NVIDIA’s GPU computing platform. The device has large global memory and much smaller on-chip storage such as registers and shared memory. Training tensors normally live in global memory. Kernels move pieces closer to the computing units.</p>
+<p>PyTorch’s caching allocator can keep a freed block for later. Allocated memory counts live tensor storage tracked by the allocator. Reserved memory covers the blocks it manages. A device monitor may also see the CUDA context, libraries and other processes.</p>
+<div class="eq"><small>Space inside the allocator</small><div><math display="block"><mi>D</mi><mo>=</mo><msub><mi>M</mi><mrow><mi>reserved</mi></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mi>allocated</mi></mrow></msub></math></div></div>
+<p>If 7 GiB are reserved and 5 GiB allocated, the gap D is 2 GiB. Some free pieces may sit inside larger segments that still contain live blocks. A request for one continuous block may fail despite enough free bytes in total. This is one form of fragmentation.</p>
+<h2 id="section-2">Find a reference that grows</h2>
+<p>Maya logs every prediction for later. Appending a tensor to a list keeps that tensor alive. Before backward it can also keep saved graph data alive. Detaching removes the graph link. Moving a detached prediction to the CPU shifts its storage to host memory. A single running metric is cheaper if that is all you need.</p>
+<figure class="sketch"><small>Inside the caching allocator</small><div class="split"><span style="flex:5">5 GiB live</span><span style="flex:2">2 GiB gap</span></div><figcaption>The full bar represents 7 GiB reserved. The gap may consist of several separate pieces.</figcaption></figure>
+<pre id="example" tabindex="0"><code>import torch
+history = []
+for step in range(3):
+    x = torch.randn(4, requires_grad=True)
+    loss = x.square().mean()
+    loss.backward()
+    history.append(loss.item())  # keep one Python number</code></pre>
+<h2 id="section-3">Diagnose in a fixed order</h2>
+<p>Measure at the same point after each update. Warm up first so that optimizer state exists. If allocated memory keeps rising, inspect lists, hooks, retained graphs and cached outputs. Try a short run with logging disabled. If allocation stabilizes but reservation grows, compare shapes and inspect a memory summary.</p>
+<p>On CUDA, compare torch.cuda.memory_allocated() with torch.cuda.memory_reserved(). Use torch.cuda.memory_summary() to inspect blocks. torch.cuda.empty_cache() can return unused cached blocks to other applications. It cannot free a live tensor.</p>
+<p class="warning"><b>Watch out</b><br>Calling item() for each GPU loss can force the CPU to wait. During a benchmark, collect detached scalar totals and synchronize only at the reporting boundary.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/03.ipynb"><small>Notebook 03 ↓</small> Profile a complete update</a>
+<p>Explore the interactive model in <a href="03.html#lab">The life of a training tensor</a>.</p>
+</div>
+<form class="check" data-answer="2.5" data-hint="Subtract live bytes from reserved bytes." data-solution="9 − 6.5 = 2.5 GiB. Free blocks can be fragmented.">
+<label for="answer">A device reserves 9 GiB and uses 6.5 GiB for live tensors. How many GiB separate the two readings?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>9 − 6.5 = 2.5 GiB. Free blocks can be fragmented.</p></noscript>
+<details><summary>Allocated memory stays at 4 GiB. Reserved rises to 6 GiB and then stabilizes. Is that proof of a leak?</summary><p>No. A stable 2 GiB gap can be reusable allocator space. Check repeated identical steps.</p></details>
+<details><summary>Will detach() alone free a stored GPU prediction?</summary><p>No. The detached tensor still shares its storage. Remove the reference, summarize it or transfer a copy to the CPU.</p></details>
+<div class="take"><small>Takeaway</small><p>Match each question to the right counter. Track what remains alive after an update.</p></div>
+<div class="links"><a href="https://docs.pytorch.org/docs/stable/notes/cuda.html">PyTorch · CUDA memory management ↗</a></div>
+</article>
+<div class="end"><a href="04.html"><small>← Previous</small>Estimate a model’s footprint</a>
+<a href="06.html"><small>Next →</small>Measure peak memory and speed</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

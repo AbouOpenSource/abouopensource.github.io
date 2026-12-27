@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive memory control · Memory-Efficient Deep Learning</title>
+<meta name="description" content="How should a training loop respond when long sequences arrive halfway through a run?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 05 · Chapter 14 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 12H64L57 5M64 12L57 19M76 36H20L27 29M20 36L27 43M8 21V36M76 12V27"/></svg></div>
+<h1>Adaptive memory control</h1><p class="lead">How should a training loop respond when long sequences arrive halfway through a run?</p></header>
+<div class="goal"><small>Learning goals</small><p>Design feedback with a dead band. Keep the effective batch fixed. Plan how to recover from a failed attempt.</p></div>
+<div class="plan"><a href="#concept">Close the loop</a>
+<a href="#section-2">Avoid repeated switching</a>
+<a href="#section-3">Compare two strategies</a>
+<a href="#section-4">Handle a failed attempt</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Close the loop</h2>
+<p>A controller observes the last completed update and chooses settings for the next one. Its sensors report peak memory, throughput and failures. Its actions change the micro-batch size and the number of passes. The workload is a disturbance. Longer sequences can raise the peak even when the settings stay constant.</p>
+<div class="eq"><small>Headroom after update t</small><div><math display="block"><msub><mi>H</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>budget</mi></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mi>t</mi></mrow></msub></math></div>
+<div><math display="block"><msub><mi>u</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mi>t</mi></mrow></msub></mrow><mrow><msub><mi>M</mi><mrow><mi>budget</mi></mrow></msub></mrow></mfrac></math></div></div>
+<p>With an 8 GiB budget and a 7.6 GiB peak, headroom is 0.4 GiB and utilization is 95%. A positive gap may still be too small to absorb the next change.</p>
+<h2 id="section-2">Avoid repeated switching</h2>
+<p>A single threshold can cause oscillation. Readings of 79% and 81% repeatedly cross an 80% line. Hysteresis uses different thresholds for growing and shrinking. Hold the current action in between. Require two low readings before growing and reset the counter after every change.</p>
+<p>Assume b comes from the powers of two up to 64. Halve it above 90%. Below 65%, consider doubling it only if the predicted peak stays within the 90% working limit. Keep K = 64 divided by b. If the smallest group exceeds the working limit, stop and replan.</p>
+<figure class="sketch"><small>One feedback cycle</small><div class="steps"><span><strong>Observe</strong>7.6 of 8 GiB</span><i aria-hidden="true">→</i><span><strong>Decide</strong>16 → 8</span><i aria-hidden="true">→</i><span><strong>Train</strong>8 passes</span></div><div class="reverse">← Feed the next peak back to the controller</div><figcaption>Re-evaluate after a full update. Holding the target at 64 preserves the number of examples.</figcaption></figure>
+<pre id="example" tabindex="0"><code>def choose(b, peak, budget, low_count, predicted_next):
+    if peak &gt; 0.90 * budget:
+        return b // 2 if b &gt; 1 else None
+    if (peak &lt; 0.65 * budget and low_count &gt;= 2
+            and predicted_next &lt;= 0.90 * budget):
+        return min(64, 2 * b)
+    return b</code></pre>
+<h2 id="section-3">Compare two strategies</h2>
+<p>A headroom rule uses recent utilization to move one level at a time. A greedy controller can rank all allowable actions by estimated speed, discard any predicted to cross the limit and pick the fastest survivor. Try both on the same trace. Count how often they switch and how long recovery takes.</p>
+<p>At 7.6 GiB on an 8 GiB device, b = 16 becomes 8. Four passes become eight. If the next reading is 6 GiB, utilization is 75%. Hold b at 8. There is no reason to reverse the last decision immediately.</p>
+<h2 id="section-4">Handle a failed attempt</h2>
+<p>Record the failure and discard partial gradients. Release references from the failed attempt. Retry the same examples with a smaller legal group only if model state can be restored. An optimizer failure can leave partial changes. Recover from a known good snapshot when necessary. In distributed training, coordinate ranks before a retry.</p>
+<p class="warning"><b>Watch out</b><br>An observation arrives after computation. A controller needs conservative predictions for new shapes and a fallback for bad forecasts. Limit retries. Stop if no safe option remains.</p>
+<figure id="lab" data-lab="control"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/09.ipynb"><small>Notebook 09 ↓</small> Control a changing workload</a>
+<p>Change one input at a time in the model above. Predict the result before you move the slider.</p>
+</div>
+<form class="check" data-answer="8" data-hint="Divide the target batch by the new group size." data-solution="128 divided by 16 = 8 passes.">
+<label for="answer">After shrinking a group from 32 to 16, how many passes preserve a batch of 128?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>128 divided by 16 = 8 passes.</p></noscript>
+<details><summary>Does a 60% reading immediately double the batch?</summary><p>No. Require two low readings and a safe forecast. A low current reading alone is insufficient.</p></details>
+<details><summary>Why change settings only between updates?</summary><p>The loss weights, gradient normalization and sample count must stay consistent across all groups contributing to an update.</p></details>
+<div class="take"><small>Takeaway</small><p>Observe, decide and verify at a defined boundary. Keep recovery separate from ordinary control.</p></div>
+<div class="links"><a href="https://github.com/AbouOpenSource/end_to_end_memory_control">Memory Control on GitHub ↗</a></div>
+</article>
+<div class="end"><a href="13.html"><small>← Previous</small>Optimize under a memory limit</a>
+<a href="15.html"><small>Next →</small>Learn a memory policy</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

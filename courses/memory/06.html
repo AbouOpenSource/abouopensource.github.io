@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure peak memory and speed · Memory-Efficient Deep Learning</title>
+<meta name="description" content="One run appears twice as fast. Did the GPU finish before you stopped the timer?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 02 · Chapter 06 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 39H80M5 31H18L27 12L37 29L46 6L58 34L67 21H79"/></svg></div>
+<h1>Measure peak memory and speed</h1><p class="lead">One run appears twice as fast. Did the GPU finish before you stopped the timer?</p></header>
+<div class="goal"><small>Learning goals</small><p>Define a repeatable measurement window. Report peak allocation and throughput with the same scope.</p></div>
+<div class="plan"><a href="#concept">Choose a fair window</a>
+<a href="#section-2">Interpret a run</a>
+<a href="#section-3">Find the expensive operation</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Choose a fair window</h2>
+<p>Use identical model weights, data shapes and optimization settings. Fix the seed. Run a few warm-up updates to initialize kernels and optimizer state. Record startup separately if the first step is the one that fails. On CUDA the CPU can enqueue work and move on. Synchronize before starting and before stopping a wall-clock timer.</p>
+<p>Reset peak counters after warm-up. This resets the high-water mark to current usage. It leaves live tensors in place. Measure several updates together. State whether loading data and copying it to the device are inside the window.</p>
+<div class="eq"><small>Two complementary metrics</small><div><math display="block"><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>N</mi><mrow><mi>completed</mi></mrow></msub></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></math></div>
+<div><math display="block"><mi>U</mi><mo>=</mo><mfrac><mrow><msub><mi>M</mi><mrow><mi>peak</mi></mrow></msub></mrow><mrow><msub><mi>M</mi><mrow><mi>budget</mi></mrow></msub></mrow></mfrac><mo>×</mo><mn>100</mn><mi>%</mi></math></div></div>
+<p>N counts completed examples, Δt measures elapsed seconds, T is throughput and U is peak budget utilization. An unsuccessful attempt consumes time but contributes no completed examples.</p>
+<h2 id="section-2">Interpret a run</h2>
+<p>Suppose 40 updates each complete 64 examples in 8 seconds total. The run processes 320 examples per second. A 6 GiB allocated peak under an 8 GiB budget uses 75%. This figure says nothing about reserved memory or unrelated device allocations.</p>
+<figure class="sketch"><small>Time one steady-state window</small><div class="split"><span>Warm up</span><span style="flex:3">Measure 40 updates</span></div><figcaption>Synchronize at both edges of the measured region. Exclude warm-up from the elapsed time.</figcaption></figure>
+<pre id="example" tabindex="0"><code>import time, torch
+def benchmark(step, steps, batch_size):
+    for _ in range(3):
+        step()
+    torch.cuda.synchronize()
+    torch.cuda.reset_peak_memory_stats()
+    start = time.perf_counter()
+    for _ in range(steps):
+        step()
+    torch.cuda.synchronize()
+    elapsed = time.perf_counter() - start
+    return steps * batch_size / elapsed, torch.cuda.max_memory_allocated()</code></pre>
+<p>This CUDA helper assumes every call to step completes one full batch on the current GPU. The notebook includes a CPU path and checks the measured device.</p>
+<h2 id="section-3">Find the expensive operation</h2>
+<p>Use torch.profiler with profile_memory=True and record_shapes=True on a short trace. Group events by operation and shape. Find large allocations and check whether they overlap the peak. Profile separately from your timing run. Instrumentation has a cost.</p>
+<p>Repeat each configuration with several seeds. Save the device, software version, batch shape and precision. Show the median and the range. If one run is slow, inspect its trace before discarding it.</p>
+<p class="warning"><b>Watch out</b><br>A CPU timing test cannot measure a CUDA peak. Mark missing readings as unavailable. A zero would imply a real measurement.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/03.ipynb"><small>Notebook 03 ↓</small> Profile a complete update</a>
+<p>Explore the interactive model in <a href="03.html#lab">The life of a training tensor</a>.</p>
+</div>
+<form class="check" data-answer="256" data-hint="Divide completed examples by total seconds." data-solution="20 × 64 divided by 5 = 256.">
+<label for="answer">A window lasts 5 seconds and completes 20 updates of 64 examples. How many examples per second?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>20 × 64 divided by 5 = 256.</p></noscript>
+<details><summary>Three trials take 8, 9 and 13 seconds for 2,880 examples each. What is the median throughput?</summary><p>The three rates are 360, 320 and about 222 examples per second. The median is 320.</p></details>
+<details><summary>Why record the first update separately?</summary><p>Adam may allocate both moments on that update. A warm steady-state run can hide a startup spike.</p></details>
+<div class="take"><small>Takeaway</small><p>Report hardware, scope and units alongside every performance number.</p></div>
+<div class="links"></div>
+</article>
+<div class="end"><a href="05.html"><small>← Previous</small>Read the GPU memory counters</a>
+<a href="07.html"><small>Next →</small>Batch size and gradient accumulation</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

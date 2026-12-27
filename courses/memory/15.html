@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn a memory policy · Memory-Efficient Deep Learning</title>
+<meta name="description" content="When is a learned policy worth the cost of training and validating it?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 05 · Chapter 15 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 12H64L57 5M64 12L57 19M76 36H20L27 29M20 36L27 43M8 21V36M76 12V27"/></svg></div>
+<h1>Learn a memory policy</h1><p class="lead">When is a learned policy worth the cost of training and validating it?</p></header>
+<div class="goal"><small>Learning goals</small><p>Define a decision process. Compute a learning update. Test a policy against a rule on unseen workloads.</p></div>
+<div class="plan"><a href="#concept">Turn the controller into a learning problem</a>
+<a href="#section-2">Design a reward</a>
+<a href="#section-3">Learn an action value</a>
+<a href="#section-4">From a table to neural policies</a>
+<a href="#section-5">Transfer to a real training loop</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Turn the controller into a learning problem</h2>
+<p>Reinforcement learning (RL) trains an agent through interactions. A Markov decision process (MDP) specifies states S, available actions A, a transition law P, rewards R and a discount factor γ. A policy π gives action probabilities for each state.</p>
+<p>The state might include current batch size, peak utilization, recent throughput and a sequence-length indicator. Actions shrink, hold or grow. The transition law describes the next state given the current state and action. If hidden workload history matters, these observations may only partially describe the state.</p>
+<div class="eq"><small>Discounted performance over horizon H</small><div><math display="block"><mi>J</mi><mo>(</mo><mi>π</mi><mo>)</mo><mo>=</mo><msub><mi>E</mi><mrow><mi>π</mi></mrow></msub><mo>[</mo><msubsup><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>H</mi><mo>−</mo><mn>1</mn></mrow></msubsup><msup><mi>γ</mi><mrow><mi>t</mi></mrow></msup><msub><mi>r</mi><mrow><mi>t</mi></mrow></msub><mo>]</mo></math></div></div>
+<p>With γ = 0.9, rewards of 1 now and 2 at the next step give 2.8. A high discount gives more weight to future effects such as oscillation.</p>
+<h2 id="section-2">Design a reward</h2>
+<p>Normalize throughput by a fixed reference to obtain T. Let U be peak memory divided by budget. F is one for a failed attempt and zero otherwise. Choose nonnegative weights α, β and λ before evaluation.</p>
+<div class="eq"><small>One illustrative reward</small><div><math display="block"><mi>r</mi><mo>=</mo><mi>α</mi><mi>T</mi><mo>−</mo><mi>β</mi><mi>U</mi><mo>−</mo><mi>λ</mi><mi>F</mi></math></div></div>
+<p>For α = 1, β = 0.2 and λ = 3, a successful step with T = 0.8 and U = 0.7 earns 0.66. A failed attempt with zero throughput and U = 1 earns −3.2. A penalty alone cannot guarantee safety. Filter actions separately.</p>
+<h2 id="section-3">Learn an action value</h2>
+<p>Q(s,a) estimates future discounted return after taking action a in state s. In Q-learning, compare the current value with the observed reward plus the best estimated future value in the next state s′. Set the future term to zero at a terminal state. The learning rate η controls the correction.</p>
+<div class="eq"><small>One Q-learning update</small><div><math display="block"><mi>y</mi><mo>=</mo><mi>r</mi><mo>+</mo><mi>γ</mi><msub><mi>max</mi><mrow><mi>a</mi><mi>′</mi></mrow></msub><mi>Q</mi><mo>(</mo><mi>s</mi><mi>′</mi><mo>,</mo><mi>a</mi><mi>′</mi><mo>)</mo></math></div>
+<div><math display="block"><mi>Q</mi><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>←</mo><mi>Q</mi><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>+</mo><mi>η</mi><mo>(</mo><mi>y</mi><mo>−</mo><mi>Q</mi><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>)</mo></math></div></div>
+<figure class="sketch"><small>Interaction in a simulator</small><div class="steps"><span><strong>State</strong>High load</span><i aria-hidden="true">→</i><span><strong>Action</strong>Shrink</span><i aria-hidden="true">→</i><span><strong>Outcome</strong>New peak</span></div><div class="reverse">← Reward and next observation</div><figcaption>The policy uses the state to choose an action. The environment returns a reward and the next observation.</figcaption></figure>
+<pre id="example" tabindex="0"><code>old, reward, gamma, best_next = 0.4, 0.66, 0.9, 0.6
+target = reward + gamma * best_next
+print(old + 0.1 * (target - old))  # 0.48</code></pre>
+<p>An ε-greedy policy explores a random legal action with probability ε. Otherwise it chooses the best known one. In notebook 10, exploration runs in a simulator. Freeze the learned table before evaluation.</p>
+<h2 id="section-4">From a table to neural policies</h2>
+<p>A Deep Q-Network (DQN) replaces the table with a neural network. A replay buffer supplies earlier transitions. A slowly updated target network stabilizes the regression target. Replay and both networks also consume memory.</p>
+<p>Proximal Policy Optimization (PPO) learns a probability distribution over actions. Let ρ be the new probability of a sampled action divided by its old probability. An advantage estimate A tells us how much better the action performed than expected. The clipped objective limits the incentive to move the ratio too far.</p>
+<div class="eq"><small>One PPO surrogate term</small><div><math display="block"><mi>ρ</mi><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mrow><mi>new</mi></mrow></msub><mo>(</mo><mi>a</mi><mi>∣</mi><mi>s</mi><mo>)</mo></mrow><mrow><msub><mi>π</mi><mrow><mi>old</mi></mrow></msub><mo>(</mo><mi>a</mi><mi>∣</mi><mi>s</mi><mo>)</mo></mrow></mfrac></math></div>
+<div><math display="block"><mi>min</mi><mo>(</mo><mi>ρ</mi><mi>A</mi><mo>,</mo><mi>clip</mi><mo>(</mo><mi>ρ</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><mi>A</mi><mo>)</mo></math></div></div>
+<p>Here ε is a clipping width. With A = 2, ρ = 1.4 and ε = 0.2, the term is the smaller of 2.8 and 2.4. This clipping rule does not impose a device memory limit.</p>
+<h2 id="section-5">Transfer to a real training loop</h2>
+<p>Train across several synthetic workload patterns. Hold out entire traces for testing. Check feature order, units and action meanings before transferring. First log proposed actions without applying them. Compare against fixed and rule-based baselines on identical seeds. Retain an independent guard and a fallback controller.</p>
+<p class="warning"><b>Watch out</b><br>A high simulated reward may hide poor accuracy or a mismatched memory model. Track completed work, failures and validation quality separately. Include policy inference time in the real benchmark.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/10.ipynb"><small>Notebook 10 ↓</small> Learn a memory policy</a>
+<p>Explore the interactive model in <a href="14.html#lab">Adaptive memory control</a>.</p>
+</div>
+<form class="check" data-answer="1.1" data-hint="Add the discounted future value to the reward." data-solution="0.5 + 0.8 × 0.75 = 1.1.">
+<label for="answer">With reward 0.5, discount 0.8 and best next value 0.75, what is the nonterminal Q-learning target?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>0.5 + 0.8 × 0.75 = 1.1.</p></noscript>
+<details><summary>If the transition ends the episode, what is the corrected Q value in the example?</summary><p>The target becomes 0.66. The update gives 0.4 + 0.1 × (0.66 − 0.4) = 0.426.</p></details>
+<details><summary>Why keep a rule-based controller in the evaluation?</summary><p>It measures whether learning adds value beyond a simpler policy. It also provides a fallback when observations fall outside the training range.</p></details>
+<div class="take"><small>Takeaway</small><p>Learn in a controlled environment. Evaluate on new workloads with a separate safety check and a reproducible baseline.</p></div>
+<div class="links"><a href="https://arxiv.org/abs/1707.06347">PPO paper ↗</a><a href="https://github.com/AbouOpenSource/end_to_end_memory_control">Memory Control on GitHub ↗</a></div>
+</article>
+<div class="end"><a href="14.html"><small>← Previous</small>Adaptive memory control</a>
+<a href="project.html"><small>Next →</small>Build your own memory controller</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

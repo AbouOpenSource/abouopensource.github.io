@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimize under a memory limit · Memory-Efficient Deep Learning</title>
+<meta name="description" content="Which configuration should you choose if the fastest one breaks the budget?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 05 · Chapter 13 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 12H64L57 5M64 12L57 19M76 36H20L27 29M20 36L27 43M8 21V36M76 12V27"/></svg></div>
+<h1>Optimize under a memory limit</h1><p class="lead">Which configuration should you choose if the fastest one breaks the budget?</p></header>
+<div class="goal"><small>Learning goals</small><p>Enumerate legal batch sizes. Apply a safety margin. Compare feasible candidates on a Pareto frontier.</p></div>
+<div class="plan"><a href="#concept">Write a decision problem</a>
+<a href="#section-2">Filter before ranking</a>
+<a href="#section-3">Compare more than one objective</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Write a decision problem</h2>
+<p>Let b be the micro-batch size and K the number of passes per update. Keep B training examples per update. For now every group has the same size, so b must divide B. Measure throughput T and peak memory M under identical conditions. Choose a reserved safety fraction ρ between zero and one.</p>
+<div class="eq"><small>Maximize completed examples per second</small><div><math display="block"><msub><mi>max</mi><mrow><mi>b</mi><mo>,</mo><mi>K</mi></mrow></msub><mi>T</mi><mo>(</mo><mi>b</mi><mo>,</mo><mi>K</mi><mo>)</mo></math></div>
+<div><math display="block"><mi>M</mi><mo>(</mo><mi>b</mi><mo>,</mo><mi>K</mi><mo>)</mo><mo>≤</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo>)</mo><msub><mi>M</mi><mrow><mi>budget</mi></mrow></msub></math></div>
+<div><math display="block"><mi>bK</mi><mo>=</mo><mi>B</mi><mspace width="0.8em"/><mi>b</mi><mo>,</mo><mi>K</mi><mo>∈</mo><mi>ℕ</mi><mi>⁺</mi></math></div></div>
+<p>A fair comparison may require a validation score above a target after the same number of examples. Holding B fixed removes one source of variation. It cannot guarantee the same convergence.</p>
+<h2 id="section-2">Filter before ranking</h2>
+<p>Take B = 64 and a budget of 8 GiB with a 10% margin. The working limit is 7.2 GiB. These illustrative measurements describe one workload.</p>
+<div class="scroll"><table><thead><tr><th>b</th><th>K</th><th>Peak GiB</th><th>Examples per second</th></tr></thead><tbody><tr><td>4</td><td>16</td><td>3.2</td><td>180</td></tr>
+<tr><td>8</td><td>8</td><td>4.1</td><td>265</td></tr>
+<tr><td>16</td><td>4</td><td>6.4</td><td>310</td></tr>
+<tr><td>32</td><td>2</td><td>7.5</td><td>350</td></tr>
+<tr><td>64</td><td>1</td><td>10.2</td><td>360</td></tr></tbody></table></div>
+<p>The last two rows violate the working limit. Of the remaining rows, 16 × 4 has the highest throughput. Giving up the margin would allow 32 × 2, but it would leave less room for a sudden increase.</p>
+
+<pre id="example" tabindex="0"><code>rows = [(4, 3.2, 180), (8, 4.1, 265), (16, 6.4, 310),
+        (32, 7.5, 350), (64, 10.2, 360)]
+ok = [r for r in rows if r[1] &lt;= 0.9*8]
+print(max(ok, key=lambda r: r[2]) if ok else &quot;No fit&quot;)</code></pre>
+<h2 id="section-3">Compare more than one objective</h2>
+<p>A candidate dominates another if it uses no more memory and delivers no less throughput, with at least one strict improvement. The Pareto frontier contains all undominated options. A new kernel using 5.9 GiB at 315 examples per second dominates the 6.4 GiB option. It does not dominate the 4.1 GiB option.</p>
+<p>If the frontier is empty after filtering, change the problem. Try reducing the model state or using checkpointing. Do not silently relax the limit.</p>
+<p class="warning"><b>Watch out</b><br>A sample maximum is evidence for the tested shapes. Reserve headroom for variability. Recheck on unseen lengths and report the fraction of trials that cross the limit.</p>
+<figure id="lab" data-lab="frontier"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/09.ipynb"><small>Notebook 09 ↓</small> Control a changing workload</a>
+<p>Change one input at a time in the model above. Predict the result before you move the slider.</p>
+</div>
+<form class="check" data-answer="10.2" data-hint="Keep 85% of the budget." data-solution="12 × 0.85 = 10.2 GiB.">
+<label for="answer">What is the working limit in GiB for a 12 GiB budget and a 15% margin?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>12 × 0.85 = 10.2 GiB.</p></noscript>
+<details><summary>With a 20% margin on 8 GiB, which original row wins?</summary><p>The limit is 6.4 GiB. Equality is allowed, so the 16 × 4 row still wins.</p></details>
+<details><summary>A new run uses 4.5 GiB at 250 examples per second. Keep it?</summary><p>The 4.1 GiB run processes 265 examples per second. It dominates the new run under both criteria.</p></details>
+<div class="take"><small>Takeaway</small><p>Feasibility comes first. Choose among feasible points using the objective that matters to the workload.</p></div>
+<div class="links"></div>
+</article>
+<div class="end"><a href="12.html"><small>← Previous</small>Distributed training and sharding</a>
+<a href="14.html"><small>Next →</small>Adaptive memory control</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

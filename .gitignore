@@ -2,5 +2,9 @@
 # Les pages ouvertes déjà suivies par Git restent modifiables.
 /courses/**/*.html
 !/courses/acces.html
+# Chapitres du cours Memory déjà ouvert.
+!/courses/memory/0[1-9].html
+!/courses/memory/1[0-5].html
+!/courses/memory/project.html
 *.key
 /cours-prives/

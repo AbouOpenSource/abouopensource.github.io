@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From tensors to gradients · Memory-Efficient Deep Learning</title>
+<meta name="description" content="How does a prediction error tell a weight which way to move?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 01 · Chapter 02 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg></div>
+<h1>From tensors to gradients</h1><p class="lead">How does a prediction error tell a weight which way to move?</p></header>
+<div class="goal"><small>Learning goals</small><p>Read tensor shapes. Differentiate a loss by hand. Check your answer with automatic differentiation.</p></div>
+<div class="plan"><a href="#concept">Read the dimensions</a>
+<a href="#section-2">From predictions to a loss</a>
+<a href="#section-3">Trace the chain rule</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Read the dimensions</h2>
+<p>A scalar has one value. A vector lists values along one axis. A matrix uses two axes. A tensor generalizes this idea to any number of axes. Its shape gives the length of each axis.</p>
+<p>Let x be a column of three features. A layer with two outputs uses a weight matrix W of shape (2, 3) and a bias b of length two. Each row of W takes a dot product with x. The layer adds the matching bias.</p>
+<div class="eq"><small>Linear map and activation</small><div><math display="block"><mi>z</mi><mo>=</mo><mi>Wx</mi><mo>+</mo><mi>b</mi></math></div>
+<div><math display="block"><msub><mi>a</mi><mrow><mi>i</mi></mrow></msub><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><msub><mi>z</mi><mrow><mi>i</mi></mrow></msub><mo>)</mo></math></div></div>
+<p>The rectified linear unit (ReLU) keeps positive values and maps negative ones to zero. Without nonlinearities, a chain of affine layers would still be affine. PyTorch stores a batch as rows. With X of shape (64, 3), the result XWᵀ + b has shape (64, 2).</p>
+<h2 id="section-2">From predictions to a loss</h2>
+<p>A loss measures the cost of a prediction. Use squared error for one continuous target y. Write ŷ for the prediction. For N examples take the mean of their losses ℓᵢ. The symbol θ collects the trainable parameters.</p>
+<div class="eq"><small>One example and a dataset</small><div><math display="block"><mi>ℓ</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mi>ŷ</mi><mo>−</mo><mi>y</mi><msup><mo>)</mo><mrow><mn>2</mn></mrow></msup></mrow><mrow><mn>2</mn></mrow></mfrac></math></div>
+<div><math display="block"><mi>L</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>N</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><msub><mi>ℓ</mi><mrow><mi>i</mi></mrow></msub></math></div></div>
+<h2 id="section-3">Trace the chain rule</h2>
+<p>Take a single weight w. Let x = 3, y = 5 and w = 2. A forward pass gives ŷ = wx = 6. The error is 1 and the loss is 0.5. A partial derivative varies one input while holding the others fixed. Backpropagation multiplies derivatives along a path and adds contributions from different paths.</p>
+<div class="eq"><small>Follow the path from w to the loss</small><div><math display="block"><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>∂</mi><mi>ℓ</mi></mrow><mrow><mi>∂</mi><mi>ŷ</mi></mrow></mfrac><mo>×</mo><mfrac><mrow><mi>∂</mi><mi>ŷ</mi></mrow><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mo>(</mo><mi>ŷ</mi><mo>−</mo><mi>y</mi><mo>)</mo><mi>x</mi><mo>=</mo><mn>3</mn></math></div></div>
+<p>The gradient is the collection of partial derivatives. A positive derivative tells us to decrease w to reduce the loss locally. With learning rate η = 0.1, the new weight is 1.7. Its prediction is 5.1 and the loss falls to 0.005.</p>
+<div class="eq"><small>One gradient descent step</small><div><math display="block"><msub><mi>θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>θ</mi><mrow><mi>t</mi></mrow></msub><mo>−</mo><mi>η</mi><msub><mi>∇</mi><mrow><mi>θ</mi></mrow></msub><mi>L</mi><mo>(</mo><msub><mi>θ</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></math></div></div>
+<figure class="sketch"><small>One path through the graph</small><div class="steps"><span><strong>Weight</strong>w = 2</span><i aria-hidden="true">→</i><span><strong>Predict</strong>3w = 6</span><i aria-hidden="true">→</i><span><strong>Loss</strong>ℓ = 0.5</span></div><div class="reverse">← Backward · 1 × 3 = 3</div><figcaption>Read from left to right for the prediction. Follow the arrows in reverse to multiply the local derivatives.</figcaption></figure>
+<pre id="example" tabindex="0"><code>import torch
+w = torch.tensor(2., requires_grad=True)
+loss = (3*w - 5).square() / 2
+loss.backward()
+print(loss.item(), w.grad.item())  # 0.5, 3.0</code></pre>
+<p class="warning"><b>Watch out</b><br>A large learning rate can overshoot. For ReLU, the derivative is zero on the negative side. At zero PyTorch selects zero. The choice of activation affects how much information reaches earlier layers.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/01.ipynb"><small>Notebook 01 ↓</small> Tensors and gradients</a>
+<p>Explore the interactive model in <a href="07.html#lab">Batch size and gradient accumulation</a>.</p>
+</div>
+<form class="check" data-answer="4" data-hint="Multiply the prediction error by x." data-solution="(3 × 2 − 4) × 2 = 4.">
+<label for="answer">Use the half-squared loss. For x = 2, w = 3 and y = 4, what is the derivative with respect to w?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>(3 × 2 − 4) × 2 = 4.</p></noscript>
+<details><summary>Use w = 1 with the same x and y. What is the gradient?</summary><p>The prediction is 3. Multiply the error −2 by 3 to get −6. The update with η = 0.1 raises w to 1.6.</p></details>
+<details><summary>How many parameters does the two-output layer contain?</summary><p>Each output has three weights and one bias. The total is 2 × 4 = 8.</p></details>
+<div class="take"><small>Takeaway</small><p>Tensor shapes determine the computation. Backward needs enough saved information to evaluate local derivatives.</p></div>
+<div class="links"></div>
+</article>
+<div class="end"><a href="01.html"><small>← Previous</small>Why training runs out of memory</a>
+<a href="03.html"><small>Next →</small>The life of a training tensor</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed training and sharding · Memory-Efficient Deep Learning</title>
+<meta name="description" content="Four GPUs are available. Does each one still need a copy of the model?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 04 · Chapter 12 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 6H29V18H7ZM55 6H77V18H55ZM7 30H29V42H7ZM55 30H77V42H55ZM18 18V30M66 18V30M29 12H55M29 36H55"/></svg></div>
+<h1>Distributed training and sharding</h1><p class="lead">Four GPUs are available. Does each one still need a copy of the model?</p></header>
+<div class="goal"><small>Learning goals</small><p>Compare replication and sharding. Compute a global batch and identify the communication cost.</p></div>
+<div class="plan"><a href="#concept">Split the data or split the work</a>
+<a href="#section-2">Distribute persistent storage</a>
+<a href="#section-3">Price the communication</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Split the data or split the work</h2>
+<p>A rank is one participating process. In data parallelism, ranks work on different examples with replicas of the same model. Distributed Data Parallel (DDP) synchronizes gradients. An all-reduce combines contributions across ranks and returns the reduced result to each rank.</p>
+<p>Model parallelism divides model computation. Tensor parallelism splits one operation, such as a matrix multiplication, across devices. Pipeline parallelism assigns different layers to stages. Multiple micro-batches help keep stages busy. A stage waiting for input or work creates a pipeline bubble.</p>
+<div class="eq"><small>Effective batch for equal data-parallel groups</small><div><math display="block"><msub><mi>B</mi><mrow><mi>global</mi></mrow></msub><mo>=</mo><mi>b</mi><mo>×</mo><mi>K</mi><mo>×</mo><mi>R</mi></math></div></div>
+<p>Here b is the local micro-batch size, K the number of accumulated passes and R the number of independent data replicas. Four replicas processing eight examples twice give 64 examples. Splitting each replica across two devices does not double that number.</p>
+<h2 id="section-2">Distribute persistent storage</h2>
+<p>The Zero Redundancy Optimizer (ZeRO) stages partition increasingly large categories of state. Let P, G and O denote full parameter, gradient and optimizer bytes. Assume equal shards across R ranks.</p>
+<div class="scroll"><table><thead><tr><th>Scheme</th><th>Ideal state per rank</th></tr></thead><tbody><tr><td>DDP</td><td>P + G + O</td></tr>
+<tr><td>ZeRO 1</td><td><math display="block"><mi>P</mi><mo>+</mo><mi>G</mi><mo>+</mo><mfrac><mrow><mi>O</mi></mrow><mrow><mi>R</mi></mrow></mfrac></math></td></tr>
+<tr><td>ZeRO 2</td><td><math display="block"><mi>P</mi><mo>+</mo><mfrac><mrow><mo>(</mo><mi>G</mi><mo>+</mo><mi>O</mi><mo>)</mo></mrow><mrow><mi>R</mi></mrow></mfrac></math></td></tr>
+<tr><td>ZeRO 3</td><td><math display="block"><mfrac><mrow><mo>(</mo><mi>P</mi><mo>+</mo><mi>G</mi><mo>+</mo><mi>O</mi><mo>)</mo></mrow><mrow><mi>R</mi></mrow></mfrac></math></td></tr></tbody></table></div>
+<p>For P = 4, G = 4 and O = 8 GiB across four ranks, these estimates are 16, 10, 7 and 4 GiB. Fully Sharded Data Parallel (FSDP) in full-sharding mode follows the last principle. Layers gather parameters for computation. A reduce-scatter can sum gradients and leave each rank with its slice.</p>
+<figure class="sketch"><small>Ideal state per rank on four ranks</small><div class="measure"><span>DDP</span><span class="rail"><i style="width:100%"></i></span><span>16 GiB</span></div><div class="measure"><span>ZeRO 1</span><span class="rail"><i style="width:62.5%"></i></span><span>10 GiB</span></div><div class="measure"><span>ZeRO 2</span><span class="rail"><i style="width:43.75%"></i></span><span>7 GiB</span></div><div class="measure"><span>ZeRO 3</span><span class="rail"><i style="width:25%"></i></span><span>4 GiB</span></div><figcaption>Each stage distributes one more category of training state.</figcaption></figure>
+<pre id="example" tabindex="0"><code>def ideal_state(p, g, o, replicas):
+    return [p+g+o, p+g+o/replicas,
+            p+(g+o)/replicas, (p+g+o)/replicas]
+print(ideal_state(4, 4, 8, 4))</code></pre>
+<h2 id="section-3">Price the communication</h2>
+<p>CPU offloading stores selected state in host RAM. Transfers can become the bottleneck. A simple transfer model adds startup latency α to bytes S divided by usable bandwidth C in bytes per second.</p>
+<div class="eq"><small>One transfer without overlap</small><div><math display="block"><mi>t</mi><mi>≈</mi><mi>α</mi><mo>+</mo><mfrac><mrow><mi>S</mi></mrow><mrow><mi>C</mi></mrow></mfrac></math></div></div>
+<p>Moving 2 GB at 25 GB per second takes about 80 ms plus latency. Prefetching can hide some of this time behind computation. It may keep extra tensors alive.</p>
+<p class="warning"><b>Watch out</b><br>Ideal state excludes activations, in-flight buffers and transiently gathered parameters. Equal weighting across ranks assumes equal loss denominators. With unequal token counts, normalize against the global count and account for gradient averaging.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/04.ipynb"><small>Notebook 04 ↓</small> Accumulate unequal groups</a>
+<p>Explore the interactive model in <a href="07.html#lab">Batch size and gradient accumulation</a>.</p>
+</div>
+<form class="check" data-answer="96" data-hint="Count the examples across independent replicas." data-solution="3 × 4 × 8 = 96 examples.">
+<label for="answer">Three data replicas each process four groups of eight. How many examples contribute to an update?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>3 × 4 × 8 = 96 examples.</p></noscript>
+<details><summary>Eight devices form two data replicas of four tensor-parallel devices each. With b = 4 and K = 3, what is the global batch?</summary><p>2 × 4 × 3 = 24 examples. The four devices within each replica cooperate on the same examples.</p></details>
+<details><summary>Why could a 4 GiB ideal shard exceed a 5 GiB budget?</summary><p>Activations plus a temporary layer gather can need more than the remaining 1 GiB.</p></details>
+<div class="take"><small>Takeaway</small><p>Count independent data replicas for batch size. Count simultaneously live shards and gathers for memory.</p></div>
+<div class="links"><a href="https://arxiv.org/abs/1910.02054">ZeRO paper ↗</a><a href="https://docs.pytorch.org/docs/stable/fsdp.html">PyTorch · FSDP ↗</a></div>
+</article>
+<div class="end"><a href="11.html"><small>← Previous</small>Transformer memory and long sequences</a>
+<a href="13.html"><small>Next →</small>Optimize under a memory limit</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

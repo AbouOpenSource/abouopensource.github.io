@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activation checkpointing · Memory-Efficient Deep Learning</title>
+<meta name="description" content="What if you could trade extra computation for fewer saved activations?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 03 · Chapter 09 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg></div>
+<h1>Activation checkpointing</h1><p class="lead">What if you could trade extra computation for fewer saved activations?</p></header>
+<div class="goal"><small>Learning goals</small><p>Choose boundaries for recomputation. Estimate the best segment length in a simplified chain.</p></div>
+<div class="plan"><a href="#concept">Save a boundary and replay the block</a>
+<a href="#section-2">Choose a block length</a>
+<a href="#section-3">Select the right blocks</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Save a boundary and replay the block</h2>
+<p>Normally a backward rule reads values saved in the forward pass. With activation checkpointing, keep the inputs of a selected block. During backward, run enough of the block again to recover needed intermediates. A training checkpoint on disk serves a different purpose. It restores a run after interruption.</p>
+<p>Imagine a chain of 16 layers. Divide it into four blocks. Save each block’s input. During backward, start with the last block and recover its local activations. Release those intermediates before moving to the preceding block.</p>
+<h2 id="section-2">Choose a block length</h2>
+<p>Assume L identical layers, each saving A bytes. Let k be the number of layers in a block. Budget roughly one boundary per block plus k local activations during replay. Ignore weights, end effects and workspace changes.</p>
+<div class="eq"><small>Approximate activation storage</small><div><math display="block"><mi>M</mi><mo>(</mo><mi>k</mi><mo>)</mo><mi>≈</mi><mi>A</mi><mo>(</mo><mo>⌈</mo><mfrac><mrow><mi>L</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo>⌉</mo><mo>+</mo><mi>k</mi><mo>)</mo></math></div>
+<div><math display="block"><mfrac><mrow><mi>dM</mi></mrow><mrow><mi>dk</mi></mrow></mfrac><mi>≈</mi><mi>A</mi><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>L</mi></mrow><mrow><msup><mi>k</mi><mrow></mrow></msup><mn>2</mn></mrow></mfrac><mi>}</mi><mo>)</mo></math></div></div>
+<p>For a continuous approximation, drop the ceiling and set the derivative to zero. This gives k = √L. Smaller blocks keep more boundaries. Larger blocks need more local storage. Under these assumptions, the minimum grows roughly with √L instead of L.</p>
+<p>For 64 layers of 12 MiB each, ordinary storage is 768 MiB. With k = 8 the proxy gives 12 × (8 + 8) = 192 MiB. That saves about 576 MiB of activations in this model.</p>
+<h2 id="section-3">Select the right blocks</h2>
+
+<pre id="example" tabindex="0"><code>import torch
+from torch.utils.checkpoint import checkpoint
+block = torch.nn.Sequential(torch.nn.Linear(8, 8), torch.nn.GELU())
+x = torch.randn(4, 8, requires_grad=True)
+out = checkpoint(block, x, use_reentrant=False)
+out.sum().backward()</code></pre>
+<p>Here GELU means Gaussian Error Linear Unit. The non-reentrant implementation can stop recomputation when it has recovered the values it needs. Look for large activations that are inexpensive to regenerate. Time the entire update.</p>
+<p class="warning"><b>Watch out</b><br>Replay must agree with the original forward pass. Mutable state, device changes and random operations require care. Check gradients against a run with checkpointing disabled. Unequal layer sizes make the square-root rule approximate.</p>
+<figure id="lab" data-lab="replay"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/06.ipynb"><small>Notebook 06 ↓</small> Recompute activations</a>
+<p>Change one input at a time in the model above. Predict the result before you move the slider.</p>
+</div>
+<form class="check" data-answer="80" data-hint="Count boundaries and replayed layers." data-solution="(10 + 10) × 4 = 80 MiB.">
+<label for="answer">For 100 identical layers of 4 MiB each, how many MiB does the model predict at k = 10?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>(10 + 10) × 4 = 80 MiB.</p></noscript>
+<details><summary>For 36 layers and 5 MiB per layer, what does the model suggest?</summary><p>Try six layers per block. Six boundaries plus six local activations use about 60 MiB, compared with 180 MiB for the original chain.</p></details>
+<details><summary>The peak occurs during an optimizer update. Will recomputing activations help?</summary><p>It may reduce the forward or backward peak while leaving the largest allocation unchanged. Profile the update separately.</p></details>
+<div class="take"><small>Takeaway</small><p>Recompute where the saved bytes justify the cost. Validate gradients before trusting a speed comparison.</p></div>
+<div class="links"><a href="https://docs.pytorch.org/docs/stable/checkpoint.html">PyTorch · Activation checkpointing ↗</a></div>
+</article>
+<div class="end"><a href="08.html"><small>← Previous</small>Mixed precision training</a>
+<a href="10.html"><small>Next →</small>Optimizer state and model compression</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

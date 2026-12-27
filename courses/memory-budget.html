@@ -1,54 +1,75 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Train models within a memory budget — Abou Sanou</title>
-  <meta name="description" content="Split a training batch into smaller steps with PyTorch.">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/portfolio.css">
-</head>
-<body class="reader">
-  <header class="topbar shell">
-    <a class="brand" href="../"><b>AS</b> Abou Sanou</a>
-    <nav><a href="../#courses">← All courses</a><a href="../#projects">Projects</a></nav>
-  </header>
-  <main>
-    <article class="lesson">
-      <header>
-        <p class="eyebrow">Course 01 / Computer science</p>
-        <h1>Train models within a memory budget</h1>
-        <p>Split a training batch into smaller steps with PyTorch.</p>
-        <nav aria-label="On this page">
-          <a href="#concept">Concept</a>
-          <a href="#example">Code example</a>
-          <a href="#exercise">Exercise</a>
-        </nav>
-      </header>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory-Efficient Deep Learning · Abou Sanou</title>
+<meta name="description" content="From mathematical foundations to adaptive memory control. Train, profile and compare PyTorch models under a memory limit.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory/memory.css">
+<script defer src="memory/reader.js"></script>
 
-      <!-- Course content -->
-<p>You want to update a model after every 64 examples, but your GPU can process only 16 at a time. You can separate the number of examples in a forward pass from the number used for an optimizer update.</p>
-<h2 id="concept">Accumulate gradients</h2>
-<p>PyTorch adds gradients to the values already stored on each parameter. Clear those values once, process four groups of 16 examples, then update the weights once. The intermediate activations for each group can be released after its backward pass.</p>
-<h2 id="example">One update over four groups</h2>
-<p>Assume that <code>x</code> and <code>y</code> contain 64 examples and their labels, and that the loss function averages the individual losses. The model and optimizer are already initialized.</p>
-<pre><code>optimizer.zero_grad(set_to_none=True)
-for xb, yb in zip(x.split(16), y.split(16)):
-    loss = loss_fn(model(xb), yb)
-    (loss * (len(xb) / len(x))).backward()
-optimizer.step()</code></pre>
-<p>Each group contributes one quarter of its mean loss. Weighting by group size also handles a shorter final group. Layers such as batch normalization can still behave differently because they compute statistics on each group.</p>
-
-      <section id="exercise">
-        <h2>Try it yourself</h2>
-        <p>Repeat with groups of 8 examples. Count the backward passes and optimizer updates. Compare peak memory usage for both group sizes.</p>
-        <a href="https://github.com/AbouOpenSource/end_to_end_memory_control">Explore Memory Control on GitHub ↗</a>
-      </section>
-    </article>
-    <footer class="lesson-footer">
-      <a href="../#courses">← All courses</a>
-      <a href="data-pipeline.html">Next · Data engineering →</a>
-    </footer>
-  </main>
-</body>
-</html>
+</head><body class="catalog" id="top">
+<nav aria-label="Course navigation"><div><a href="../#courses"><b>AS</b> Portfolio</a><a href="#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<header><div class="tag">Computer science / ML systems</div>
+<h1>Memory-Efficient<br><em>Deep Learning</em></h1>
+<p>From mathematical foundations to adaptive memory control. Train on 64 examples when only 16 fit at once. Then build a controller that reacts as the workload changes.</p>
+<small>15 chapters · 10 notebooks · 7 simulations · Final project</small>
+<div class="links"><a class="start" href="memory/01.html">Start learning →</a><a href="#notebooks">Notebooks ↓</a><a href="#simulations">Simulations ↓</a><a href="memory/project.html">Final project →</a></div>
+<details><summary>Before you start · 25–35 hours including practice</summary>
+<p>Bring basic Python and algebra. Chapters 1–4 introduce tensors and gradients. Chapters 5–10 cover measurement and optimization. Continue to chapters 11–15 for distributed training and control.</p>
+<p>All ten notebooks run on a central processing unit (CPU). To measure graphics processing unit (GPU) memory, use a CUDA-capable device. Browser simulations use illustrative numbers. No training data leaves your device through these simulations.</p></details>
+</header>
+<div id="contents">
+<small class="tag">Part 01 · Undergraduate</small>
+<h2>Mathematical and memory foundations</h2><ol class="track" start="1">
+<li><a href="memory/01.html"><small>01</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg><span><strong>Why training runs out of memory</strong><span class="question">A model file takes 2 GB. Why can a training step need more than 10 GB?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/02.html"><small>02</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg><span><strong>From tensors to gradients</strong><span class="question">How does a prediction error tell a weight which way to move?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/03.html"><small>03</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg><span><strong>The life of a training tensor</strong><span class="question">Which tensors stay alive between two updates?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/04.html"><small>04</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg><span><strong>Estimate a model’s footprint</strong><span class="question">Can you reject an impossible configuration before allocating a tensor?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+</ol>
+<small class="tag">Part 02 · Undergraduate to graduate</small>
+<h2>Profiling and measurement</h2><ol class="track" start="5">
+<li><a href="memory/05.html"><small>05</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 39H80M5 31H18L27 12L37 29L46 6L58 34L67 21H79"/></svg><span><strong>Read the GPU memory counters</strong><span class="question">You deleted a tensor. Why does the system monitor still show a busy GPU?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/06.html"><small>06</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 39H80M5 31H18L27 12L37 29L46 6L58 34L67 21H79"/></svg><span><strong>Measure peak memory and speed</strong><span class="question">One run appears twice as fast. Did the GPU finish before you stopped the timer?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+</ol>
+<small class="tag">Part 03 · Graduate</small>
+<h2>Memory optimization techniques</h2><ol class="track" start="7">
+<li><a href="memory/07.html"><small>07</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg><span><strong>Batch size and gradient accumulation</strong><span class="question">How can 64 examples influence one update when only 16 fit at once?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/08.html"><small>08</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg><span><strong>Mixed precision training</strong><span class="question">Can smaller numbers save memory without erasing the learning signal?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/09.html"><small>09</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg><span><strong>Activation checkpointing</strong><span class="question">What if you could trade extra computation for fewer saved activations?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/10.html"><small>10</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg><span><strong>Optimizer state and model compression</strong><span class="question">How much memory can you save by training fewer parameters?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+</ol>
+<small class="tag">Part 04 · Advanced graduate</small>
+<h2>Large-scale training</h2><ol class="track" start="11">
+<li><a href="memory/11.html"><small>11</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 6H29V18H7ZM55 6H77V18H55ZM7 30H29V42H7ZM55 30H77V42H55ZM18 18V30M66 18V30M29 12H55M29 36H55"/></svg><span><strong>Transformer memory and long sequences</strong><span class="question">Why can doubling the sequence length quadruple one allocation?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/12.html"><small>12</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 6H29V18H7ZM55 6H77V18H55ZM7 30H29V42H7ZM55 30H77V42H55ZM18 18V30M66 18V30M29 12H55M29 36H55"/></svg><span><strong>Distributed training and sharding</strong><span class="question">Four GPUs are available. Does each one still need a copy of the model?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+</ol>
+<small class="tag">Part 05 · Graduate to research</small>
+<h2>Adaptive control and reinforcement learning</h2><ol class="track" start="13">
+<li><a href="memory/13.html"><small>13</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 12H64L57 5M64 12L57 19M76 36H20L27 29M20 36L27 43M8 21V36M76 12V27"/></svg><span><strong>Optimize under a memory limit</strong><span class="question">Which configuration should you choose if the fastest one breaks the budget?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/14.html"><small>14</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 12H64L57 5M64 12L57 19M76 36H20L27 29M20 36L27 43M8 21V36M76 12V27"/></svg><span><strong>Adaptive memory control</strong><span class="question">How should a training loop respond when long sequences arrive halfway through a run?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+<li><a href="memory/15.html"><small>15</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 12H64L57 5M64 12L57 19M76 36H20L27 29M20 36L27 43M8 21V36M76 12V27"/></svg><span><strong>Learn a memory policy</strong><span class="question">When is a learned policy worth the cost of training and validating it?</span></span><span class="arr" aria-hidden="true">→</span></a></li>
+</ol></div>
+<a class="final-link" href="memory/project.html"><small>End</small><svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 6H76V42H8ZM8 16H76M22 30L34 36L55 21"/></svg><span><strong>Build your own memory controller</strong><span class="question">Can your controller complete more useful work without crossing a memory budget or losing accuracy?</span></span><span class="arr" aria-hidden="true">→</span></a>
+<h2 id="notebooks">Practice in Python</h2>
+<p>Download a notebook. Open it in Jupyter or upload it to <a href="https://colab.research.google.com/">Google Colab</a>. Run the cells in order. For labs 03, 05 and 06, select a GPU runtime to test the CUDA path.</p>
+<ul class="map"><li><a download href="memory/notebooks/01.ipynb"><small>Notebook 01 ↓</small> Tensors and gradients</a></li>
+<li><a download href="memory/notebooks/02.ipynb"><small>Notebook 02 ↓</small> Neural network memory calculator</a></li>
+<li><a download href="memory/notebooks/03.ipynb"><small>Notebook 03 ↓</small> Profile a complete update</a></li>
+<li><a download href="memory/notebooks/04.ipynb"><small>Notebook 04 ↓</small> Accumulate unequal groups</a></li>
+<li><a download href="memory/notebooks/05.ipynb"><small>Notebook 05 ↓</small> Mixed precision and range</a></li>
+<li><a download href="memory/notebooks/06.ipynb"><small>Notebook 06 ↓</small> Recompute activations</a></li>
+<li><a download href="memory/notebooks/07.ipynb"><small>Notebook 07 ↓</small> Optimizer state and LoRA</a></li>
+<li><a download href="memory/notebooks/08.ipynb"><small>Notebook 08 ↓</small> Attention memory</a></li>
+<li><a download href="memory/notebooks/09.ipynb"><small>Notebook 09 ↓</small> Control a changing workload</a></li>
+<li><a download href="memory/notebooks/10.ipynb"><small>Notebook 10 ↓</small> Learn a memory policy</a></li></ul>
+<h2 id="simulations">Interactive models</h2>
+<ul class="map"><li><small>Chapter 03</small><a href="memory/03.html#lab">The life of a training tensor</a></li>
+<li><small>Chapter 04</small><a href="memory/04.html#lab">Estimate a model’s footprint</a></li>
+<li><small>Chapter 07</small><a href="memory/07.html#lab">Batch size and gradient accumulation</a></li>
+<li><small>Chapter 09</small><a href="memory/09.html#lab">Activation checkpointing</a></li>
+<li><small>Chapter 11</small><a href="memory/11.html#lab">Transformer memory and long sequences</a></li>
+<li><small>Chapter 13</small><a href="memory/13.html#lab">Optimize under a memory limit</a></li>
+<li><small>Chapter 14</small><a href="memory/14.html#lab">Adaptive memory control</a></li></ul>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

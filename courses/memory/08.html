@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixed precision training · Memory-Efficient Deep Learning</title>
+<meta name="description" content="Can smaller numbers save memory without erasing the learning signal?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 03 · Chapter 08 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg></div>
+<h1>Mixed precision training</h1><p class="lead">Can smaller numbers save memory without erasing the learning signal?</p></header>
+<div class="goal"><small>Learning goals</small><p>Distinguish range from resolution. Choose where to cast values and when to unscale gradients.</p></div>
+<div class="plan"><a href="#concept">Read the bits</a>
+<a href="#section-2">Scale a small derivative</a>
+<a href="#section-3">Choose precision by operation</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Read the bits</h2>
+<p>A floating-point number stores a sign, an exponent controlling scale and fraction bits controlling detail. For a normal value with sign bit s, fraction f and unbiased exponent e, the value follows the expression below.</p>
+<div class="eq"><small>Normalized binary value</small><div><math display="block"><mi>x</mi><mo>=</mo><mo>(</mo><mo>−</mo><mn>1</mn><msup><mo>)</mo><mrow><mi>s</mi></mrow></msup><mo>(</mo><mn>1</mn><mo>+</mo><mi>f</mi><mo>)</mo><msup><mn>2</mn><mrow><mi>e</mi></mrow></msup></math></div></div>
+<div class="scroll"><table><thead><tr><th>Format</th><th>Sign</th><th>Exponent</th><th>Fraction</th><th>Bytes</th></tr></thead><tbody><tr><td>FP32</td><td>1</td><td>8</td><td>23</td><td>4</td></tr>
+<tr><td>FP16</td><td>1</td><td>5</td><td>10</td><td>2</td></tr>
+<tr><td>BF16</td><td>1</td><td>8</td><td>7</td><td>2</td></tr></tbody></table></div>
+<p>A narrow exponent can cause overflow to infinity or underflow toward zero. Fewer fraction bits make nearby values harder to distinguish. BF16 covers a much wider range than FP16 but has coarser spacing near one.</p>
+<h2 id="section-2">Scale a small derivative</h2>
+<p>Suppose a derivative is 10⁻⁸. It can round to zero in FP16. Multiply the loss by a positive constant s = 1,024 before differentiation. The corresponding scaled derivative is 0.00001024. Divide the accumulated gradients by the same scale before updating in higher precision.</p>
+<div class="eq"><small>Why scaling works in exact arithmetic</small><div><math display="block"><msub><mi>L</mi><mrow><mi>scaled</mi></mrow></msub><mo>=</mo><mi>sL</mi></math></div>
+<div><math display="block"><mi>g</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>s</mi></mrow></mfrac><mi>∇</mi><msub><mi>L</mi><mrow><mi>scaled</mi></mrow></msub><mo>=</mo><mi>∇</mi><mi>L</mi></math></div></div>
+<p>Scaling cannot recover a value already lost in the forward pass. Too large a scale can overflow. Dynamic scaling reduces the scale after non-finite gradients and can skip an unsafe update.</p>
+<h2 id="section-3">Choose precision by operation</h2>
+<p>Automatic mixed precision (AMP) selects a type for eligible operations. A matrix product can use a lower precision while a sensitive reduction may use FP32. Keep the model in FP32 for this recipe. Create the scaler once and reuse it across updates.</p>
+<figure class="sketch"><small>Bit layouts from sign to fraction</small><div class="bits"><b>FP32</b><span><i class="sign"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i></span></div><div class="bits"><b>FP16</b><span><i class="sign"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i></span></div><div class="bits"><b>BF16</b><span><i class="sign"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="exp"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i><i class="fraction"></i></span></div><figcaption>One column represents one bit. The first dark square is the sign. Green squares hold the exponent. Pale squares hold the fraction.</figcaption></figure>
+<pre id="example" tabindex="0"><code>import torch
+def amp_step(model, optimizer, x, y, scaler):
+    optimizer.zero_grad(set_to_none=True)
+    with torch.autocast(&quot;cuda&quot;, dtype=torch.float16):
+        loss = torch.nn.functional.cross_entropy(model(x), y)
+    scaler.scale(loss).backward()
+    scaler.unscale_(optimizer)
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
+    scaler.step(optimizer)
+    scaler.update()</code></pre>
+<p>Pass a torch.amp.GradScaler(&quot;cuda&quot;) to this GPU function. With gradient accumulation, keep the same scale across all groups. Unscale once, after the last backward pass. BF16 often works without a scaler.</p>
+<p class="warning"><b>Watch out</b><br>If half of a 6 GB peak is eligible to shrink by half, the simplified estimate is 4.5 GB. Cast copies and workspaces can change the observed gain. Check loss and accuracy against FP32.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/05.ipynb"><small>Notebook 05 ↓</small> Mixed precision and range</a>
+<p>Explore the interactive model in <a href="04.html#lab">Estimate a model’s footprint</a>.</p>
+</div>
+<form class="check" data-answer="0.25" data-hint="Divide the scaled value by the scale." data-solution="64 divided by 256 = 0.25.">
+<label for="answer">A scaled gradient is 64 and the scale is 256. What value should the optimizer receive before clipping?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>64 divided by 256 = 0.25.</p></noscript>
+<details><summary>Why clip after unscaling?</summary><p>A threshold of 1 applied to gradients scaled by 1,024 would act like a threshold near 0.00098 on the original gradients.</p></details>
+<details><summary>Why might FP16 break while BF16 works?</summary><p>FP16 has fewer exponent bits. An intermediate value such as 100,000 exceeds the largest finite FP16 value of 65,504.</p></details>
+<div class="take"><small>Takeaway</small><p>Range, rounding and memory need separate checks. Test the final model as well as a single step.</p></div>
+<div class="links"><a href="https://docs.pytorch.org/docs/stable/notes/amp_examples.html">PyTorch · AMP and gradient accumulation ↗</a></div>
+</article>
+<div class="end"><a href="07.html"><small>← Previous</small>Batch size and gradient accumulation</a>
+<a href="09.html"><small>Next →</small>Activation checkpointing</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

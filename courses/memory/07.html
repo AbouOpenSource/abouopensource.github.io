@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch size and gradient accumulation · Memory-Efficient Deep Learning</title>
+<meta name="description" content="How can 64 examples influence one update when only 16 fit at once?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 03 · Chapter 07 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg></div>
+<h1>Batch size and gradient accumulation</h1><p class="lead">How can 64 examples influence one update when only 16 fit at once?</p></header>
+<div class="goal"><small>Learning goals</small><p>Derive the correct loss weights. Check the accumulated gradient against a full batch.</p></div>
+<div class="plan"><a href="#concept">Separate a pass from an update</a>
+<a href="#section-2">Why group size determines the weight</a>
+<a href="#section-3">A short final group</a>
+<a href="#section-4">One update over four groups</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Separate a pass from an update</h2>
+<p>Stochastic gradient descent (SGD) estimates a gradient from a sample of the dataset. A mini-batch is the set used for an update. A micro-batch is the part processed in one pass. Keep the weights fixed while collecting all K contributions. For equal groups of size b, the effective batch size B is bK.</p>
+<div class="eq"><small>Count the examples</small><div><math display="block"><mi>B</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></msubsup><msub><mi>n</mi><mrow><mi>k</mi></mrow></msub></math></div>
+<div><math display="block"><mi>B</mi><mo>=</mo><mi>bK</mi><mspace width="0.8em"/><mo>(</mo><mtext>equal groups</mtext><mo>)</mo></math></div></div>
+<p>With four groups of 16, call backward four times. Each call adds to the gradients stored on the parameters. After each backward pass, its saved activations can usually be released. Clear gradients once before the group of passes. Update weights once at the end.</p>
+<h2 id="section-2">Why group size determines the weight</h2>
+<p>Let Lₖ be the mean of the individual losses in group k of size nₖ. Multiplying Lₖ by nₖ recovers the group sum. Add the sums and divide by the total number of examples B. Differentiation is linear, so the weights also apply to the gradients.</p>
+<div class="eq"><small>From group means to one gradient</small><div><math display="block"><msub><mi>L</mi><mrow><mi>k</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>n</mi><mrow><mi>k</mi></mrow></msub></mrow></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>k</mi></mrow></msub><msub><mi>ℓ</mi><mrow><mi>i</mi></mrow></msub></math></div>
+<div><math display="block"><mi>L</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>B</mi></mrow></mfrac><msub><mo>∑</mo><mrow><mi>k</mi></mrow></msub><msub><mi>n</mi><mrow><mi>k</mi></mrow></msub><msub><mi>L</mi><mrow><mi>k</mi></mrow></msub></math></div>
+<div><math display="block"><mi>∇</mi><mi>L</mi><mo>=</mo><msub><mo>∑</mo><mrow><mi>k</mi></mrow></msub><mfrac><mrow><msub><mi>n</mi><mrow><mi>k</mi></mrow></msub></mrow><mrow><mi>B</mi></mrow></mfrac><mi>∇</mi><msub><mi>L</mi><mrow><mi>k</mi></mrow></msub></math></div></div>
+<h2 id="section-3">A short final group</h2>
+<p>Split 50 examples into groups of at most 16. Suppose the first three groups each have mean loss 1 and the last has mean loss 6.</p>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Count</th><th>Weight</th><th>Contribution</th></tr></thead><tbody><tr><td>1</td><td>16</td><td>0.32</td><td>0.32</td></tr>
+<tr><td>2</td><td>16</td><td>0.32</td><td>0.32</td></tr>
+<tr><td>3</td><td>16</td><td>0.32</td><td>0.32</td></tr>
+<tr><td>4</td><td>2</td><td>0.04</td><td>0.24</td></tr></tbody></table></div>
+<p>The full mean is 1.20. Giving each group one quarter produces 2.25. It overweights the two unusual examples. For a loss averaged over valid tokens, use the number of valid tokens in each group and skip empty groups. A weighted loss may have a different denominator.</p>
+<h2 id="section-4">One update over four groups</h2>
+<p>Assume x and y contain examples and labels on the same device as the model. The loss function averages one scalar loss per example. Split on the first axis. Transfer groups separately if the input itself is too large for the GPU.</p>
+
+<pre id="example" tabindex="0"><code>def update(model, optimizer, loss_fn, x, y, size=16):
+    optimizer.zero_grad(set_to_none=True)
+    for xb, yb in zip(x.split(size), y.split(size)):
+        loss = loss_fn(model(xb), yb)
+        (loss * (len(xb) / len(x))).backward()
+    optimizer.step()</code></pre>
+<p class="warning"><b>Watch out</b><br>Batch normalization centers and scales activations using each group’s own statistics during training. Dropout randomly switches off some activations. Rounding can also change the result. Compare a deterministic model first. Clip gradients and advance an update-based learning rate schedule only once per completed update.</p>
+<figure id="lab" data-lab="batch"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/04.ipynb"><small>Notebook 04 ↓</small> Accumulate unequal groups</a>
+<p>Change one input at a time in the model above. Predict the result before you move the slider.</p>
+</div>
+<form class="check" data-answer="20" data-hint="Find how many examples remain after two full groups." data-solution="8 of 40 is 20%.">
+<label for="answer">Split 40 examples into groups of at most 16. What percentage of the total loss weight belongs to the last group?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>8 of 40 is 20%.</p></noscript>
+<details><summary>Switch from 16 to 8 for 64 examples. What changes?</summary><p>Eight backward passes replace four. One optimizer update remains. Compare both peaks after warm-up with notebook 03. Halving the group size will leave parameter storage unchanged.</p></details>
+<details><summary>Two groups have 30 and 10 valid tokens. What weights recover the token mean?</summary><p>Use 30 out of 40 and 10 out of 40. The weights are 0.75 and 0.25, even if both groups have the same number of sequences.</p></details>
+<div class="take"><small>Takeaway</small><p>Recover the exact loss denominator. Accumulate the weighted gradients before changing any parameter.</p></div>
+<div class="links"><a href="https://docs.pytorch.org/docs/stable/notes/amp_examples.html">PyTorch · AMP and gradient accumulation ↗</a><a href="https://github.com/AbouOpenSource/end_to_end_memory_control">Memory Control on GitHub ↗</a></div>
+</article>
+<div class="end"><a href="06.html"><small>← Previous</small>Measure peak memory and speed</a>
+<a href="08.html"><small>Next →</small>Mixed precision training</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

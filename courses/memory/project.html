@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your own memory controller · Memory-Efficient Deep Learning</title>
+<meta name="description" content="Can your controller complete more useful work without crossing a memory budget or losing accuracy?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Final project <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 6H76V42H8ZM8 16H76M22 30L34 36L55 21"/></svg></div>
+<h1>Build your own memory controller</h1><p class="lead">Can your controller complete more useful work without crossing a memory budget or losing accuracy?</p></header>
+<div class="goal"><small>Learning goals</small><p>Compare five strategies on matched workloads. Deliver a reproducible experiment and explain where the evidence stops.</p></div>
+<div class="plan"><a href="#concept">Set the rules before running</a>
+<a href="#section-2">Build five baselines</a>
+<a href="#section-3">Connect the Memory Control project</a>
+<a href="#section-4">Turn logs into evidence</a>
+<a href="#section-5">Submission checklist</a>
+<a href="#example">Commands</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Set the rules before running</h2>
+<p>Train a classifier with 64 examples per update. Choose a device, dataset, precision and memory budget. Specify the counter used to enforce the budget. Reserve a margin. Keep the validation split and training example order fixed across policies. Record the code revision and hardware.</p>
+<p>Define the comparison window in advance. A useful test includes a steady workload, a sudden increase in demand and a return to the original load. Keep at least one demand pattern for testing only.</p>
+<h2 id="section-2">Build five baselines</h2>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Starting point</th><th>Question</th></tr></thead><tbody><tr><td>Fixed</td><td>One pass of 64</td><td>Does it fit?</td></tr>
+<tr><td>Accumulation</td><td>Eight groups of eight</td><td>What does a conservative choice cost?</td></tr>
+<tr><td>Headroom</td><td>Thresholds from chapter 14</td><td>How fast does it recover?</td></tr>
+<tr><td>Greedy</td><td>Fastest predicted feasible action</td><td>How reliable is the forecast?</td></tr>
+<tr><td>Learned</td><td>Frozen policy from lab 10 in simulation</td><td>Does it beat a simple rule?</td></tr></tbody></table></div>
+<p>Use notebooks 09 and 10 first. Make the information available to competing policies equal. Log the same metrics for each strategy. In a real loop, constrain every action to keep bK = 64 or report a separate experiment with a variable effective batch. Do not retry indefinitely.</p>
+<h2 id="section-3">Connect the Memory Control project</h2>
+<p>Open the project linked below. From its root, create a Python environment and install its requirements. Start with a CPU smoke test. These commands exercise the project interface. Its default settings can change the effective batch. The CPU proxy is a model of memory demand.</p>
+
+<pre id="example" tabindex="0"><code>python train_tiny.py --config configs/smoke.json --controller headroom --output out/course.csv
+python check_run.py out/course.csv
+python run_matrix.py --config configs/smoke.json --controllers static,headroom,safe_greedy --seeds 0,1,2,3,4 --out-dir out/course_matrix</code></pre>
+<p>Read memory_source before interpreting peak_mb. Compare micro_batch and grad_accum_steps with their next values. Check the effective sample count on every successful step. The three-controller matrix is an integration check. For example, if micro_batch stays at 16 but grad_accum_steps grows from 1 to 9, the effective batch grows from 16 to 144 on one replica. For a fixed-accumulation baseline, set initial_micro_batch to 8 and initial_grad_accum to 8 in a separate configuration with controller static.</p>
+<p>The real rl controller expects a compatible PPO checkpoint. The notebook’s Q table cannot be loaded as that checkpoint. Without a trained policy, report its simulation results separately. To test a real model, use a labeled validation set and add evaluation outside the timed training window.</p>
+<h2 id="section-4">Turn logs into evidence</h2>
+<p>For each seed, add all completed examples and divide by the total time, including failed attempts. Report the largest measured peak. Divide failed attempts by all attempts. Report the fraction of successive decisions that switch settings. Plot loss against completed examples and evaluate accuracy on the same held-out examples.</p>
+<div class="eq"><small>Metrics for a single run</small><div><math display="block"><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mrow><mi>t</mi></mrow></msub><msub><mi>completed</mi><mrow><mi>t</mi></mrow></msub></mrow><mrow><msub><mo>∑</mo><mrow><mi>t</mi></mrow></msub><msub><mi>seconds</mi><mrow><mi>t</mi></mrow></msub></mrow></mfrac></math></div>
+<div><math display="block"><mi>F</mi><mo>=</mo><mfrac><mrow><mtext>failed attempts</mtext></mrow><mrow><mtext>all attempts</mtext></mrow></mfrac></math></div>
+<div><math display="block"><mi>Accuracy</mi><mo>=</mo><mfrac><mrow><mtext>correct predictions</mtext></mrow><mrow><mtext>validation examples</mtext></mrow></mfrac></math></div></div>
+<p>For example, 98 successful updates of 64 examples and two failures in 20 seconds give 313.6 examples per second and a 2% failure rate. If the required failure rate is zero, this configuration fails the specification.</p>
+<p>Use paired differences dᵢ between your controller and the fixed baseline for each independent seed. Report the mean, sample standard deviation s and individual differences. For five approximately normal paired differences, an approximate two-sided 95% Student interval has the form below.</p>
+<div class="eq"><small>Interval for the mean difference</small><div><math display="block"><mi>d̄</mi><mo>±</mo><mn>2.776</mn><mo>×</mo><mfrac><mrow><mi>s</mi></mrow><mrow><msqrt><mn>5</mn></msqrt></mrow></mfrac></math></div></div>
+<p>A mean gain of 10 examples per second and s = 5 give an interval of approximately 3.8 to 16.2. With few seeds, inspect outliers and state the assumptions. If the baseline cannot run, report infeasibility and use a feasible comparator for paired speed differences.</p>
+<h2 id="section-5">Submission checklist</h2>
+<div class="scroll"><table><thead><tr><th>Deliverable</th><th>Assessment</th></tr></thead><tbody><tr><td>Runnable scripts, pinned settings and seeds</td><td>20 points</td></tr>
+<tr><td>Guard, recovery and effective-batch checks</td><td>25 points</td></tr>
+<tr><td>Five-policy comparison with clear measurement scopes</td><td>25 points</td></tr>
+<tr><td>Peak, throughput, failures, switching, loss and accuracy</td><td>20 points</td></tr>
+<tr><td>Limits, failed trials and recommendation</td><td>10 points</td></tr></tbody></table></div>
+<p class="warning"><b>Watch out</b><br>Keep measured GPU runs, CPU proxy results and synthetic policy scores in separate tables. A simulation-only submission should mark accuracy and measured GPU memory as unavailable and describe the validation protocol.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/10.ipynb"><small>Notebook 10 ↓</small> Learn a memory policy</a>
+<p>Explore the interactive model in <a href="13.html#lab">Optimize under a memory limit</a>.</p>
+<a download href="notebooks/09.ipynb"><small>Notebook 09 ↓</small> Control a changing workload</a></div>
+<form class="check" data-answer="307.2" data-hint="Only successful updates add examples. The clock includes all attempts." data-solution="48 × 64 divided by 10 = 307.2 examples per second.">
+<label for="answer">In 10 seconds, 48 updates succeed and two fail. At 64 examples per update, what is the throughput?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>48 × 64 divided by 10 = 307.2 examples per second.</p></noscript>
+<details><summary>The fastest policy fails on two seeds. Can you remove those runs?</summary><p>No. Report failures and their costs. Compare successful runs separately only if you clearly label that conditional result.</p></details>
+<details><summary>A controller improves throughput by changing the effective batch. Is the comparison conclusive?</summary><p>No. Repeat with a fixed effective batch or compare time to a fixed validation target under the same data budget.</p></details>
+<div class="take"><small>Takeaway</small><p>Submit the logs, a command to reproduce each run, a figure showing the demand jump and a short decision backed by the evidence.</p></div>
+<div class="links"><a href="https://github.com/AbouOpenSource/end_to_end_memory_control">Memory Control on GitHub ↗</a></div>
+</article>
+<div class="end"><a href="15.html"><small>← Previous</small>Learn a memory policy</a>
+<a href="../memory-budget.html#contents"><small>Finish →</small>Course overview</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why training runs out of memory · Memory-Efficient Deep Learning</title>
+<meta name="description" content="A model file takes 2 GB. Why can a training step need more than 10 GB?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 01 · Chapter 01 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg></div>
+<h1>Why training runs out of memory</h1><p class="lead">A model file takes 2 GB. Why can a training step need more than 10 GB?</p></header>
+<div class="goal"><small>Learning goals</small><p>Distinguish storage from working memory. Decide which part of a training step to measure.</p></div>
+<div class="plan"><a href="#concept">Follow one batch</a>
+<a href="#section-2">What changes during training?</a>
+<a href="#section-3">Find the high point</a>
+<a href="#section-4">Work through the 2 GB case</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Follow one batch</h2>
+<p>Maya trains a classifier. She wants one update for every 64 examples. Her graphics processing unit (GPU) can process only 16 at once. Keep this constraint in mind. We will return to it throughout the course.</p>
+<p>The central processing unit (CPU) prepares examples in the computer’s random-access memory (RAM). A discrete GPU has its own video RAM (VRAM). Copying a batch to the GPU can leave two copies alive. Free host RAM cannot automatically satisfy a request for GPU memory.</p>
+<h2 id="section-2">What changes during training?</h2>
+<p>During inference, the model produces predictions. In a simple classifier, each layer can usually release its input after use. Training also needs derivatives. The forward pass saves selected values. The backward pass uses them to compute gradients. The optimizer then changes the weights.</p>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>New storage to look for</th></tr></thead><tbody><tr><td>Load</td><td>Weights and persistent buffers</td></tr>
+<tr><td>Forward</td><td>Inputs, saved values and outputs</td></tr>
+<tr><td>Backward</td><td>Gradients and temporary workspaces</td></tr>
+<tr><td>Update</td><td>Optimizer state and update buffers</td></tr></tbody></table></div>
+<h2 id="section-3">Find the high point</h2>
+<p>Imagine four snapshots after these stages. They show 2, 7, 6 and 9 GB. Only the largest simultaneous demand matters. A brief allocation between two snapshots can make the true peak even higher.</p>
+<div class="eq"><small>Peak live memory</small><div><math display="block"><msub><mi>M</mi><mrow><mi>peak</mi></mrow></msub><mo>=</mo><msub><mi>max</mi><mrow><mi>t</mi></mrow></msub><msub><mi>M</mi><mrow><mi>live</mi></mrow></msub><mo>(</mo><mi>t</mi><mo>)</mo></math></div></div>
+<p>Here t is time and M_live(t) counts the bytes in use at that instant. An out-of-memory error (OOM) means an allocation could not be served. The device may also be busy with another process.</p>
+<h2 id="section-4">Work through the 2 GB case</h2>
+<p>Assume the file contains only 32-bit weights. A later iteration can hold 2 GB of weights, 2 GB of gradients and 4 GB of optimizer state. If 3 GB of saved tensors are still live, demand reaches 11 GB. The overlap depends on the training loop. We use decimal GB here. One GB is one billion bytes.</p>
+<figure class="sketch"><small>Four snapshots of live memory</small><div class="measure"><span>Load</span><span class="rail"><i style="width:22.22222222222222%"></i></span><span>2 GB</span></div><div class="measure"><span>Forward</span><span class="rail"><i style="width:77.77777777777777%"></i></span><span>7 GB</span></div><div class="measure"><span>Backward</span><span class="rail"><i style="width:66.66666666666667%"></i></span><span>6 GB</span></div><div class="measure"><span>Update</span><span class="rail"><i style="width:100%"></i></span><span>9 GB</span></div><figcaption>An 8 GB device fails at the update even though all previous snapshots fit.</figcaption></figure>
+<pre id="example" tabindex="0"><code>import torch
+weights = torch.empty(1_000, dtype=torch.float32)
+print(weights.numel() * weights.element_size())  # 4000 bytes</code></pre>
+<p class="warning"><b>Watch out</b><br>Try prediction and training separately. A smaller batch can save space but may increase the number of passes. Check the quality of the trained model as well as its speed.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/02.ipynb"><small>Notebook 02 ↓</small> Neural network memory calculator</a>
+<p>Explore the interactive model in <a href="03.html#lab">The life of a training tensor</a>.</p>
+</div>
+<form class="check" data-answer="7" data-hint="Add the four simultaneous allocations." data-solution="1 + 1 + 2 + 3 = 7 GB.">
+<label for="answer">The weights use 1 GB. Gradients use 1 GB, moments 2 GB and activations 3 GB. If they overlap, how many GB are live?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>1 + 1 + 2 + 3 = 7 GB.</p></noscript>
+<details><summary>Four stages peak at 2, 7, 6 and 9 GB. Is 8 GB enough?</summary><p>No. The update alone needs 9 GB. Adding all four readings would count reused memory several times.</p></details>
+<details><summary>Will halving the batch solve every OOM?</summary><p>No. The weights alone may exceed the budget. First identify the stage that fails.</p></details>
+<div class="take"><small>Takeaway</small><p>Measure peak demand over a complete update. File size describes only one part of that demand.</p></div>
+<div class="links"></div>
+</article>
+<div class="end"><a href="../memory-budget.html#contents"><small>← Previous</small>Course overview</a>
+<a href="02.html"><small>Next →</small>From tensors to gradients</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

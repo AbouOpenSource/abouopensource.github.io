@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimizer state and model compression · Memory-Efficient Deep Learning</title>
+<meta name="description" content="How much memory can you save by training fewer parameters?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 03 · Chapter 10 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 11H76V19H8ZM8 30H21V38H8ZM26 30H39V38H26ZM44 30H57V38H44ZM62 30H75V38H62Z"/></svg></div>
+<h1>Optimizer state and model compression</h1><p class="lead">How much memory can you save by training fewer parameters?</p></header>
+<div class="goal"><small>Learning goals</small><p>Compare optimizer states. Count adapter parameters and separate training savings from inference savings.</p></div>
+<div class="plan"><a href="#concept">What does the optimizer remember?</a>
+<a href="#section-2">Choose what to shrink</a>
+<a href="#section-3">Freeze a large matrix</a>
+<a href="#example">Code</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">What does the optimizer remember?</h2>
+<p>Plain stochastic gradient descent (SGD) subtracts the current gradient g multiplied by a learning rate η. Momentum keeps an extra velocity vector. With coefficient μ, past gradients decay over time.</p>
+<div class="eq"><small>Momentum update</small><div><math display="block"><msub><mi>v</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><mi>μ</mi><msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>g</mi><mrow><mi>t</mi></mrow></msub></math></div>
+<div><math display="block"><msub><mi>θ</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>θ</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mi>η</mi><msub><mi>v</mi><mrow><mi>t</mi></mrow></msub></math></div></div>
+<p>Adam maintains moving averages of the gradient and its elementwise square. Starting from zero biases the early averages downward. Divide each average by one minus its decay factor raised to step t. A small ε keeps the denominator positive.</p>
+<div class="eq"><small>Adam with bias correction</small><div><math display="block"><msub><mi>m</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>β</mi><mrow><mn>1</mn></mrow></msub><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>β</mi><mrow><mn>1</mn></mrow></msub><mo>)</mo><msub><mi>g</mi><mrow><mi>t</mi></mrow></msub></math></div>
+<div><math display="block"><msub><mi>v</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>β</mi><mrow><mn>2</mn></mrow></msub><msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>β</mi><mrow><mn>2</mn></mrow></msub><mo>)</mo><msubsup><mi>g</mi><mrow><mi>t</mi></mrow><mrow><mn>2</mn></mrow></msubsup></math></div>
+<div><math display="block"><msub><mi>m̂</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mrow><mi>t</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi>β</mi><mrow><mn>1</mn></mrow><mrow><mi>t</mi></mrow></msubsup></mrow></mfrac><mspace width="0.8em"/><msub><mi>v̂</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mrow><mi>t</mi></mrow></msub></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi>β</mi><mrow><mn>2</mn></mrow><mrow><mi>t</mi></mrow></msubsup></mrow></mfrac></math></div>
+<div><math display="block"><msub><mi>θ</mi><mrow><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>θ</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mi>η</mi><mfrac><mrow><msub><mi>m̂</mi><mrow><mi>t</mi></mrow></msub></mrow><mrow><mo>√</mo><mo>(</mo><msub><mi>v̂</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo><mo>+</mo><mi>ε</mi></mrow></mfrac></math></div></div>
+<p>The decay factors β₁ and β₂ lie between zero and one. AdamW applies weight decay separately from the adaptive gradient. For decay λ, multiply the old parameter by 1 − ηλ before subtracting the adaptive step. With FP32 state, momentum adds about 4 bytes per parameter and Adam adds 8.</p>
+<h2 id="section-2">Choose what to shrink</h2>
+<p>Quantization maps values to a smaller set of codes. An eight-bit weight needs one byte plus a share of the scaling metadata. Pruning removes connections. A dense matrix full of zeros still occupies its original space unless the storage layout changes. Distillation trains a smaller student to reproduce a teacher’s outputs.</p>
+<h2 id="section-3">Freeze a large matrix</h2>
+<p>Parameter-efficient fine-tuning (PEFT) changes only a small subset of values. Low-rank adaptation (LoRA) freezes W of shape m by n. It trains A of shape r by n and B of shape m by r. The integer r limits the rank of the update. A constant c controls its scale.</p>
+<div class="eq"><small>Low-rank update and trainable count</small><div><math display="block"><mi>W</mi><mi>′</mi><mo>=</mo><mi>W</mi><mo>+</mo><mi>cBA</mi></math></div>
+<div><math display="block"><msub><mi>P</mi><mrow><mi>adapter</mi></mrow></msub><mo>=</mo><mi>rn</mi><mo>+</mo><mi>mr</mi><mo>=</mo><mi>r</mi><mo>(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo>)</mo></math></div></div>
+<p>When m = n = 1,000 and r = 8, the adapter has 16,000 trainable values instead of one million. The reduction is 98.4%. W still occupies memory. Apply the small matrices in sequence to avoid materializing BA.</p>
+<figure class="sketch"><small>Trainable values · 1,000 × 1,000 weight</small><div class="measure"><span>Full</span><span class="rail"><i style="width:100%"></i></span><span>1000000 </span></div><div class="measure"><span>Rank 8</span><span class="rail"><i style="width:1.6%"></i></span><span>16000 </span></div><figcaption>The small bar counts only the two adapter matrices. The base weight remains resident.</figcaption></figure>
+<pre id="example" tabindex="0"><code>import torch
+W = torch.randn(1000, 1000)
+A = torch.nn.Parameter(torch.randn(8, 1000) * 0.01)
+B = torch.nn.Parameter(torch.zeros(1000, 8))
+x = torch.randn(4, 1000)
+y = x @ W.T + (x @ A.T) @ B.T
+y.square().mean().backward()</code></pre>
+<p class="warning"><b>Watch out</b><br>Starting both factors at zero would produce zero gradients for both. With only B initialized to zero, the initial output matches the frozen model and B can learn on the first step.</p>
+
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/07.ipynb"><small>Notebook 07 ↓</small> Optimizer state and LoRA</a>
+<p>Explore the interactive model in <a href="04.html#lab">Estimate a model’s footprint</a>.</p>
+</div>
+<form class="check" data-answer="4096" data-hint="Add the two widths and multiply by the rank." data-solution="8 × (256 + 256) = 4,096.">
+<label for="answer">How many adapter parameters for a 256 by 256 weight at rank 8?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>8 × (256 + 256) = 4,096.</p></noscript>
+<details><summary>How many trainable values for m = 512, n = 256 and r = 4?</summary><p>4 × (512 + 256) = 3,072. The frozen matrix contains 131,072 values.</p></details>
+<details><summary>Does an eight-bit checkpoint guarantee one quarter of FP32 training memory?</summary><p>No. Scales, unpacking buffers, activations and optimizer states may still use higher precision.</p></details>
+<div class="take"><small>Takeaway</small><p>Choose a technique for the dominant cost. Count frozen values separately from trainable ones.</p></div>
+<div class="links"><a href="https://arxiv.org/abs/2106.09685">LoRA paper ↗</a></div>
+</article>
+<div class="end"><a href="09.html"><small>← Previous</small>Activation checkpointing</a>
+<a href="11.html"><small>Next →</small>Transformer memory and long sequences</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

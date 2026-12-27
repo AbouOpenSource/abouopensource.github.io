@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformer memory and long sequences · Memory-Efficient Deep Learning</title>
+<meta name="description" content="Why can doubling the sequence length quadruple one allocation?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 04 · Chapter 11 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 6H29V18H7ZM55 6H77V18H55ZM7 30H29V42H7ZM55 30H77V42H55ZM18 18V30M66 18V30M29 12H55M29 36H55"/></svg></div>
+<h1>Transformer memory and long sequences</h1><p class="lead">Why can doubling the sequence length quadruple one allocation?</p></header>
+<div class="goal"><small>Learning goals</small><p>Derive attention shapes. Estimate dense scores and a decoder’s key–value cache.</p></div>
+<div class="plan"><a href="#concept">One token looks at its neighbors</a>
+<a href="#section-2">Count every pair</a>
+<a href="#section-3">Budget for decoding</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">One token looks at its neighbors</h2>
+<p>A large language model (LLM) represents each token by a learned vector called an embedding. Position information gives the model a notion of order. A Transformer block mixes information across positions with attention. A feed-forward network then transforms each position. Residual connections add earlier representations back. Normalization controls their scale.</p>
+<p>For one attention head, project L token vectors into queries Q, keys K and values V. A query describes what a position seeks. A key describes what another position offers. Their dot product gives a score. A causal mask prevents a token from seeing future positions.</p>
+<div class="eq"><small>Scaled dot-product attention</small><div><math display="block"><mi>S</mi><mo>=</mo><mfrac><mrow><mi>QK</mi><mi>ᵀ</mi></mrow><mrow><msqrt><mi>d</mi></msqrt></mrow></mfrac></math></div>
+<div><math display="block"><msub><mi>p</mi><mrow><mi>ij</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>(</mo><msub><mi>S</mi><mrow><mi>ij</mi></mrow></msub><mo>)</mo></mrow><mrow><msub><mo>∑</mo><mrow><mi>k</mi></mrow></msub><mi>exp</mi><mo>(</mo><msub><mi>S</mi><mrow><mi>ik</mi></mrow></msub><mo>)</mo></mrow></mfrac></math></div>
+<div><math display="block"><mi>Y</mi><mo>=</mo><mi>softmax</mi><mo>(</mo><mi>S</mi><mo>)</mo><mi>V</mi></math></div></div>
+<p>Each query and key has d components. With independent, centered, unit-variance components, the dot product has variance d. Dividing by √d keeps the score scale more stable. Softmax normalizes each row over allowed keys. Equal scores for two visible values 2 and 6 give an output of 4.</p>
+<h2 id="section-2">Count every pair</h2>
+<p>Multi-head attention runs H such operations and combines the outputs. With batch size b and q bytes per score, a fully materialized score tensor has shape (b, H, L, L). For each query there are L keys. Doubling L doubles both axes.</p>
+<div class="eq"><small>One dense score tensor</small><div><math display="block"><msub><mi>M</mi><mrow><mi>scores</mi></mrow></msub><mo>=</mo><msup><mi>bHL</mi><mrow><mn>2</mn></mrow></msup><mi>q</mi></math></div></div>
+<p>With b = 2, H = 8, L = 2,048 and q = 2, this tensor needs 128 MiB. At 4,096 tokens it needs 512 MiB. A triangular mask does not automatically halve dense storage.</p>
+
+<pre id="example" tabindex="0"><code>import torch
+from torch.nn.functional import scaled_dot_product_attention
+q, k, v = [torch.randn(2, 8, 128, 64) for _ in range(3)]
+y = scaled_dot_product_attention(q, k, v, is_causal=True)
+print(y.shape)</code></pre>
+<p>FlashAttention processes tiles and updates normalization statistics incrementally. This avoids writing a full score matrix to device memory. Exact dense attention still evaluates a quadratic number of pairs. PyTorch selects a compatible implementation based on the input and device.</p>
+<h2 id="section-3">Budget for decoding</h2>
+<p>During generation a key–value (KV) cache reuses previous projections. With D layers, Hₖᵥ key–value heads, width d per head and q bytes per component, each new token adds both a key and a value per layer.</p>
+<div class="eq"><small>Cache for equal-length sequences</small><div><math display="block"><msub><mi>M</mi><mrow><mi>cache</mi></mrow></msub><mo>=</mo><mn>2</mn><msub><mi>DbH</mi><mrow><mi>kv</mi></mrow></msub><mi>Ldq</mi></math></div></div>
+<p>For D = 12, b = 1, Hₖᵥ = 8, L = 2,048, d = 64 and q = 2, the cache uses 48 MiB. Sharing keys and values among several query heads can reduce the count.</p>
+<p class="warning"><b>Watch out</b><br>A score tensor and an inference cache answer different questions. Model weights, padding and other live tensors also contribute to peak memory.</p>
+<figure id="lab" data-lab="attention"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/08.ipynb"><small>Notebook 08 ↓</small> Attention memory</a>
+<p>Change one input at a time in the model above. Predict the result before you move the slider.</p>
+</div>
+<form class="check" data-answer="512" data-hint="The length grows by a factor of four. Both score axes grow." data-solution="32 × 4² = 512 MiB.">
+<label for="answer">A dense score array uses 32 MiB at 512 tokens. How many MiB at 2,048 tokens?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>32 × 4² = 512 MiB.</p></noscript>
+<details><summary>A sequence grows from 1,024 to 3,072 tokens. What changes?</summary><p>A dense score tensor grows by a factor of nine. A fixed-width KV cache grows by a factor of three.</p></details>
+<details><summary>What is the effect of halving the number of KV heads only?</summary><p>Cache storage halves. The number of query heads may stay the same, so the dense score count can remain unchanged.</p></details>
+<div class="take"><small>Takeaway</small><p>Track which axes grow with sequence length. Separate training activations from cached generation state.</p></div>
+<div class="links"><a href="https://arxiv.org/abs/2205.14135">FlashAttention paper ↗</a></div>
+</article>
+<div class="end"><a href="10.html"><small>← Previous</small>Optimizer state and model compression</a>
+<a href="12.html"><small>Next →</small>Distributed training and sharding</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>

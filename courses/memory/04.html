@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimate a model’s footprint · Memory-Efficient Deep Learning</title>
+<meta name="description" content="Can you reject an impossible configuration before allocating a tensor?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="memory.css">
+<script defer src="reader.js"></script>
+<script defer src="labs.js"></script>
+</head><body class="lesson" id="top">
+<nav aria-label="Course navigation"><div><a href="../../#courses"><b>AS</b> Portfolio</a><a href="../memory-budget.html#contents">Contents</a><button type="button" id="print">Print</button></div></nav>
+<main>
+<article>
+<header><div class="tag">Part 01 · Chapter 04 / 15 <svg class="motif" viewBox="0 0 84 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 36V12H24V36ZM34 36V12H50V36ZM60 36V12H76V36ZM8 24H24M34 18H50M60 30H76"/></svg></div>
+<h1>Estimate a model’s footprint</h1><p class="lead">Can you reject an impossible configuration before allocating a tensor?</p></header>
+<div class="goal"><small>Learning goals</small><p>Count parameters in dense and convolutional layers. Convert shapes into bytes and check an optimizer budget.</p></div>
+<div class="plan"><a href="#concept">Multiply the axes</a>
+<a href="#section-2">Count the trainable values</a>
+<a href="#section-3">Budget for the optimizer</a>
+<a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
+<h2 id="concept">Multiply the axes</h2>
+<p>A dense tensor with dimensions n₁ through n_d has one element for each combination of indices. If each element uses q bits, divide by eight to get bytes. This counts a compact payload. A view, sparse layout or packed format can need different storage.</p>
+<div class="eq"><small>Payload in bytes</small><div><math display="block"><mi>M</mi><mo>=</mo><mo>(</mo><msubsup><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>d</mi></mrow></msubsup><msub><mi>n</mi><mrow><mi>i</mi></mrow></msub><mo>)</mo><mo>×</mo><mfrac><mrow><mi>q</mi></mrow><mrow><mn>8</mn></mrow></mfrac></math></div></div>
+<p>A batch of 32 red, green and blue images of size 224 × 224 holds 4,816,896 values. A 32-bit floating-point value (FP32) takes four bytes. The images use 19,267,584 bytes. Divide by 2²⁰ to get 18.375 mebibytes (MiB). A megabyte (MB) contains 10⁶ bytes. A gibibyte (GiB) contains 2³⁰ bytes.</p>
+<h2 id="section-2">Count the trainable values</h2>
+<p>A dense layer maps I inputs to O outputs. Each output gets I weights and one optional bias. A standard convolution reuses each filter across image locations. Each of its O filters spans I input channels and a height H and width W. The counts below include bias and assume one convolution group.</p>
+<div class="eq"><small>Parameter counts</small><div><math display="block"><msub><mi>P</mi><mrow><mi>dense</mi></mrow></msub><mo>=</mo><mi>O</mi><mo>(</mo><mi>I</mi><mo>+</mo><mn>1</mn><mo>)</mo></math></div>
+<div><math display="block"><msub><mi>P</mi><mrow><mi>conv</mi></mrow></msub><mo>=</mo><mi>O</mi><mo>(</mo><mi>IHW</mi><mo>+</mo><mn>1</mn><mo>)</mo></math></div></div>
+<p>A 3 × 3 convolution from 3 to 64 channels has 64 × 28 = 1,792 parameters. Doubling both image dimensions leaves that count unchanged. If the output dimensions also double, the output occupies four times as much space.</p>
+<h2 id="section-3">Budget for the optimizer</h2>
+<p>Adaptive Moment Estimation (Adam) keeps two running statistics per parameter. Assume FP32 weights, gradients and both moments. For P trainable parameters, four arrays each use 4P bytes.</p>
+<div class="eq"><small>Training state before activations</small><div><math display="block"><msub><mi>M</mi><mrow><mi>state</mi></mrow></msub><mi>≈</mi><mn>4</mn><mo>×</mo><mn>4</mn><mi>P</mi><mo>=</mo><mn>16</mn><mi>P</mi><mi>bytes</mi></math></div></div>
+<p>For 100 million parameters the state alone takes 1,600 MB. Half precision (FP16) and brain floating point (BF16) each use two bytes per value. Changing activation precision need not shrink the four persistent arrays.</p>
+
+<pre id="example" tabindex="0"><code>import torch
+layer = torch.nn.Conv2d(3, 64, kernel_size=3)
+print(sum(p.numel() for p in layer.parameters()))
+print(sum(p.numel()*p.element_size() for p in layer.parameters()))</code></pre>
+<p class="warning"><b>Watch out</b><br>This estimate excludes optimizer step counters, padding, extra master copies and temporary tensors. Count shared weights only once. A linear growth rate in P says nothing about the amount of activation memory.</p>
+<figure id="lab" data-lab="state"><noscript>Enable JavaScript for the interactive model. The worked examples above remain available.</noscript></figure>
+<h2 id="exercise">Try it yourself</h2>
+<div class="practice"><a download href="notebooks/02.ipynb"><small>Notebook 02 ↓</small> Neural network memory calculator</a>
+<p>Change one input at a time in the model above. Predict the result before you move the slider.</p>
+</div>
+<form class="check" data-answer="8192" data-hint="Each FP16 value uses two bytes." data-solution="8 × 16 × 32 × 2 = 8,192 bytes.">
+<label for="answer">How many bytes does a compact FP16 tensor with shape (8, 16, 32) use?</label>
+<div><input id="answer" inputmode="decimal" placeholder="Your answer" required><button type="submit">Check</button><button type="button">Show solution</button></div>
+<p role="status"></p></form>
+<noscript><p>8 × 16 × 32 × 2 = 8,192 bytes.</p></noscript>
+<details><summary>A dense layer has 512 inputs and 10 outputs. How large are its FP32 parameters?</summary><p>There are 5,130 values including bias. Multiply by four to obtain 20,520 bytes.</p></details>
+<details><summary>Can 100 million trainable parameters fit the FP32 Adam state in 1.5 GB?</summary><p>No. The estimated 1.6 GB already exceeds 1.5 decimal GB. A 1.5 GiB limit would be slightly larger than 1.6 GB but leave very little room.</p></details>
+<div class="take"><small>Takeaway</small><p>State the precision of each array. Keep bytes, MB and MiB distinct.</p></div>
+<div class="links"></div>
+</article>
+<div class="end"><a href="03.html"><small>← Previous</small>The life of a training tensor</a>
+<a href="05.html"><small>Next →</small>Read the GPU memory counters</a></div>
+<footer><a href="#top">↑ Back to top</a> · Abou Sanou</footer></main></body></html>
