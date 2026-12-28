@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Submit first, collect later</a>
 <a href="#section-2">Estimate an area</a>
 <a href="#section-3">Choose a chunk size</a>
+<a href="#section-4">Send an update to the state owner</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Seeds → Independent draws → Hit totals → Estimate</div></figure>
 <h2 id="concept">Submit first, collect later</h2>
@@ -352,6 +353,19 @@ ready, rest = ray.wait(refs, num_returns=1)
 print(4 * sum(ray.get(ready + rest)) / sum(sizes))</code></pre>
 <h2 id="section-3">Choose a chunk size</h2>
 <p>For independent samples the hit fraction has approximate standard error √(p(1 − p) divided by N). Here p is the hit probability and N the total draws. Quadrupling N roughly halves this uncertainty. Splitting N into more tasks changes scheduling overhead.</p>
+<h2 id="section-4">Send an update to the state owner</h2>
+<p>A remote actor handle is a proxy. Calling a method with .remote schedules a message to the actor. The actor owns its state and executes methods under its concurrency rules. The result is still an ObjectRef.</p>
+<pre tabindex="0"><code>@ray.remote
+class Counter:
+    def __init__(self): self.value=0
+    def add(self,n):
+        self.value += n
+        return self.value
+counter=Counter.remote()
+print(ray.get([counter.add.remote(2),counter.add.remote(3)]))</code></pre>
+<p>The values normally arrive in the submitted order from the same caller when the actor runs methods sequentially. Do not rely on this if you enable concurrent actor methods or send updates from several clients. Include sequence numbers or serialize updates explicitly.</p>
+<p>If an actor restarts, ordinary in-memory fields are rebuilt. Persist critical state outside the actor or restore it from a checkpoint.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>Give every chunk a stable seed. Retrying the same chunk must reproduce the same draws. Different chunks need different streams.</p>
 
 <h2 id="exercise">Try it yourself</h2>

@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Trace a request</a>
 <a href="#section-2">Apply Little’s law</a>
 <a href="#section-3">Balance response time and throughput</a>
+<a href="#section-4">Use the Ray Dashboard and state APIs</a>
+<a href="#section-5">Correlate system and application signals</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">HTTP client → Request queue → Replica → Response</div></figure>
 <h2 id="concept">Trace a request</h2>
@@ -351,6 +353,21 @@ app = Score.bind()</code></pre>
 <h2 id="section-3">Balance response time and throughput</h2>
 <p>Request batching groups several inputs in one model call. It may raise throughput while the first arrival waits for the batch. Autoscaling changes the replica count as demand varies. Starting a new replica takes time. Check both warm and cold behavior.</p>
 <p>Sort observed latencies. The nearest-rank 95th percentile of 100 observations is the 95th smallest. Report failures separately. A short average can hide slow requests.</p>
+<h2 id="section-4">Use the Ray Dashboard and state APIs</h2>
+<p>Ray emits system events about nodes, tasks and actors. The dashboard can show task states, worker logs and resource use when its optional dependencies are installed. The CLI and State API can inspect tasks without adding custom metrics.</p>
+<pre tabindex="0"><code>import ray
+@ray.remote
+def wait_task():
+    import time
+    time.sleep(.2)
+    return 1
+ref=wait_task.remote()
+print(ray.get(ref))
+print(ray.cluster_resources())</code></pre>
+<h2 id="section-5">Correlate system and application signals</h2>
+<p>Give application spans a stable task type and chunk ID. Use the same ID in structured logs. Check whether a slow request spent time queued, computing or waiting for input. Capture the Ray version and node resources with every benchmark.</p>
+<p>Dashboard absence should not prevent a small CPU exercise. The console logs, State API and application metrics still support a local investigation.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>The local examples bind to 127.0.0.1. Use synthetic values and close the service after the test. They do not include a public deployment configuration.</p>
 
 <h2 id="exercise">Try it yourself</h2>

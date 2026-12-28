@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Choose an execution unit</a>
 <a href="#section-2">Time an I/O example</a>
 <a href="#section-3">Pay for crossing a boundary</a>
+<a href="#section-4">Create tasks from independent inputs</a>
+<a href="#section-5">Make retries reproducible</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Caller → Thread or process → Result</div></figure>
 <h2 id="concept">Choose an execution unit</h2>
@@ -352,6 +354,17 @@ async def collect():
 <h2 id="section-3">Pay for crossing a boundary</h2>
 <p>Serialization converts a Python value into a transferable representation. Deserialization rebuilds it. Shared memory can let processes read the same underlying bytes. A process pool can lose its advantage if a large input must be copied for each call.</p>
 <p>A transfer of 40 MB at an effective 500 MB per second takes 80 milliseconds before startup costs. Saving 25 milliseconds of calculation cannot cover that transfer. Try a larger task or reuse the input.</p>
+<h2 id="section-4">Create tasks from independent inputs</h2>
+<p>The @ray.remote decorator wraps a Python function. Calling function.remote(arguments) submits it. The call returns before the task has finished. Multiple references can be passed to ray.get as a list, which waits for all requested results.</p>
+<pre tabindex="0"><code>@ray.remote
+def add_tax(price, rate):
+    return price * (1 + rate)
+refs = [add_tax.remote(p, .2) for p in (10, 20, 30)]
+print(ray.get(refs))</code></pre>
+<h2 id="section-5">Make retries reproducible</h2>
+<p>Seed each simulation from a stable chunk identifier. If a task retries, it should recreate the same random stream. Return the chunk identifier with the result. This lets the driver detect missing or duplicated chunks.</p>
+<p>A task exception is wrapped in RayTaskError when the driver collects the result. Catch it around ray.get, log the task identity and decide whether the error is transient. Do not quietly omit failed values.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>Use importable functions with spawned processes. In a script, place the pool launch inside the main guard. Limit native library threads when running multiple processes.</p>
 
 <h2 id="exercise">Try it yourself</h2>

@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Read in blocks</a>
 <a href="#section-2">Aggregate without bias</a>
 <a href="#section-3">Follow the execution</a>
+<a href="#section-4">Track the learning loop</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Trade rows → Blocks → Partial sums → VWAP</div></figure>
 <h2 id="concept">Read in blocks</h2>
@@ -352,6 +353,22 @@ print(row[&quot;turnover&quot;] / row[&quot;size&quot;])</code></pre>
 <p>The unweighted price average would be 12. A zero total volume has no defined VWAP. Mark it explicitly. Counting rows and total volume helps detect duplicated input even when the ratio stays unchanged.</p>
 <h2 id="section-3">Follow the execution</h2>
 <p>Ray Data can stream blocks through compatible stages. Execution is lazy for many transformations. Consuming rows or writing output triggers work. Grouping by key can require a shuffle, which redistributes records or partial results among workers. A popular key can overload one partition.</p>
+<h2 id="section-4">Track the learning loop</h2>
+<p>RLlib separates environment interaction, rollout collection, learning and evaluation. An environment returns an observation, reward and termination flags. A policy maps observations to actions. A training algorithm updates that policy from collected experience.</p>
+<pre tabindex="0"><code>from ray.rllib.algorithms.ppo import PPOConfig
+cfg=(PPOConfig().environment(&quot;CartPole-v1&quot;).framework(&quot;torch&quot;)
+     .env_runners(num_env_runners=0)
+     .learners(num_learners=0,num_gpus_per_learner=0)
+     .training(train_batch_size_per_learner=200,minibatch_size=50)
+     .debugging(seed=3))
+algo=cfg.build_algo()
+try:
+    result=algo.train()
+    print(result[&quot;training_iteration&quot;],result[&quot;env_runners&quot;][&quot;episode_return_mean&quot;])
+finally:
+    algo.stop()</code></pre>
+<p>A short run checks integration, not policy quality. Compare the learned agent with a fixed baseline on held-out seeds. Report episode length and safety failures in addition to reward.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>Taking all rows on the driver can undo the benefit of distribution. Collect small aggregates and write large outputs in blocks.</p>
 
 <h2 id="exercise">Try it yourself</h2>

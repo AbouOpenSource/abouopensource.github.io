@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Give the state an owner</a>
 <a href="#section-2">Replay a delivery</a>
 <a href="#section-3">Avoid a single bottleneck</a>
+<a href="#section-4">Bundle resources together</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Trade ID → Portfolio actor → Updated position</div></figure>
 <h2 id="concept">Give the state an owner</h2>
@@ -356,6 +357,19 @@ ray.kill(book)</code></pre>
 <h2 id="section-3">Avoid a single bottleneck</h2>
 <p>If each method takes 5 ms, one serial actor handles at most about 200 calls per second with no overhead. An actor pool distributes work among several instances. Route each account consistently to one owner. A transfer across accounts still needs coordination.</p>
 <p>An asynchronous actor can let other methods run while waiting for I/O. Avoid reading mutable state, awaiting a response and then blindly overwriting newer state.</p>
+<h2 id="section-4">Bundle resources together</h2>
+<p>A placement group reserves a set of resource bundles as a unit. A task or actor can request a particular bundle. PACK tries to colocate bundles. SPREAD favors separate nodes. STRICT_PACK requires one node. STRICT_SPREAD requires distinct nodes.</p>
+<pre tabindex="0"><code>from ray.util.placement_group import placement_group, remove_placement_group
+from ray.util.scheduling_strategies import PlacementGroupSchedulingStrategy
+pg=placement_group([{&quot;CPU&quot;:1},{&quot;CPU&quot;:1}],strategy=&quot;PACK&quot;)
+ray.get(pg.ready())
+task=ray.remote(num_cpus=1)(lambda: &quot;reserved&quot;)
+ref=task.options(scheduling_strategy=PlacementGroupSchedulingStrategy(
+    placement_group=pg,placement_group_bundle_index=0)).remote()
+print(ray.get(ref))
+remove_placement_group(pg)</code></pre>
+<p>Reservations do not enforce a memory cap on arbitrary Python allocations. Check node-level memory and object-store pressure separately. Release a placement group after its coordinated work ends.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>A restart can recreate the class with empty fields. Persist an event log or a snapshot and the next sequence number.</p>
 
 <h2 id="exercise">Try it yourself</h2>

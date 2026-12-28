@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Batch small calls</a>
 <a href="#section-2">Limit pending work</a>
 <a href="#section-3">Profile before tuning</a>
+<a href="#section-4">Train the same model on several workers</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Producer → Bounded window → Consumers</div></figure>
 <h2 id="concept">Batch small calls</h2>
@@ -355,6 +356,26 @@ assert answer == sum(range(8000))</code></pre>
 <h2 id="section-3">Profile before tuning</h2>
 <p>Warm the workers. Measure time to submit, time until the first result and time to the last result. Record payload size, peak pending count and process memory. Compare five runs per setting. A long idle queue with busy workers suggests a different limit from idle workers waiting for disk.</p>
 <p>If each output uses 12 MiB, four outstanding outputs can occupy 48 MiB. A mebibyte (MiB) is 2²⁰ bytes. If the driver keeps all 100 results, it may retain 1,200 MiB despite the window.</p>
+<h2 id="section-4">Train the same model on several workers</h2>
+<p>Ray Train coordinates workers. A training loop executes on each worker. ScalingConfig chooses the worker count and whether accelerators are requested. prepare_model moves and wraps a PyTorch model for distributed synchronization.</p>
+<pre tabindex="0"><code>from ray import train
+from ray.train import ScalingConfig
+from ray.train.torch import TorchTrainer, prepare_model
+def loop(config):
+    import torch
+    model=prepare_model(torch.nn.Linear(1,1))
+    optimizer=torch.optim.SGD(model.parameters(),lr=.01)
+    x=torch.tensor([[1.],[2.]])
+    for _ in range(10):
+        optimizer.zero_grad()
+        loss=(model(x)-2*x).square().mean()
+        loss.backward();optimizer.step()
+    train.report({&quot;loss&quot;:float(loss)})
+trainer=TorchTrainer(loop,scaling_config=ScalingConfig(num_workers=2))
+result=trainer.fit()
+print(result.metrics)</code></pre>
+<p>Each rank should process a distinct shard. Distributed data parallelism averages gradients across workers. If local batch sizes differ, scale each local mean by its share of the global example count before gradient averaging. Save checkpoints through the Train API and validate them after restoration.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>Limiting pending calls is different from reserving worker resources. A window of four can still run on just two CPU units.</p>
 <figure id="lab" data-lab="balance"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

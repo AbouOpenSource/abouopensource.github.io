@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Follow the request</a>
 <a href="#section-2">Trace a call</a>
 <a href="#section-3">Explain the elapsed time</a>
+<a href="#section-4">Distinguish putting from passing</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Driver → Raylet → Worker → ObjectRef resolved</div></figure>
 <h2 id="concept">Follow the request</h2>
@@ -350,6 +351,17 @@ ray.shutdown()</code></pre>
 <p>For a simplified nonoverlapping trace, add submission time, queue delay, transfer time, execution time and result collection. Suppose these take 1, 8, 3, 5 and 1 milliseconds.</p>
 <div class="eq"><small>Latency of a call</small><div><math display="block"><mi>L</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>18</mn><mi>ms</mi></math></div></div>
 <p>Only 5 of 18 milliseconds are spent in the function. Cutting execution in half saves 2.5 milliseconds. Removing a six-millisecond wait would save more.</p>
+<h2 id="section-4">Distinguish putting from passing</h2>
+<p>ray.put(value) explicitly places a value into Ray’s object store and returns an ObjectRef. This is useful when the same large immutable input is passed to many tasks. For one small argument, direct passing is simpler.</p>
+<pre tabindex="0"><code>import numpy as np
+x=np.arange(1000000,dtype=np.float64)
+ref=ray.put(x)
+@ray.remote
+def mean(a):
+    return float(a.mean())
+print(ray.get([mean.remote(ref) for _ in range(3)]))</code></pre>
+<p>On one node, Ray can expose NumPy data through a read-only shared-memory view. A remote node may need a transfer. Mutation requires a private copy. Keep references only while downstream tasks need the object, because live references prevent release.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>A process identifier can reappear when a worker is reused. Two CPU units grant scheduling capacity. They do not guarantee that two short tasks run simultaneously.</p>
 <figure id="lab" data-lab="architecture"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

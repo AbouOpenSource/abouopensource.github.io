@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Share a single input</a>
 <a href="#section-2">Estimate peak demand</a>
 <a href="#section-3">Follow references to release memory</a>
+<a href="#section-4">Build a dataflow instead of waiting early</a>
+<a href="#section-5">Budget the critical path</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Shared array → Read-only views → Optional copies</div></figure>
 <h2 id="concept">Share a single input</h2>
@@ -351,6 +353,22 @@ print(ray.get([shifted.remote(ref) for _ in range(2)]))</code></pre>
 <p>With F = 1 GiB, S = 2 GiB and W = 0.5 GiB, four workers use about 5 GiB. A gibibyte (GiB) equals 2³⁰ bytes. If every worker also copies the entire input, add 8 GiB.</p>
 <h2 id="section-3">Follow references to release memory</h2>
 <p>Distributed reference counting tracks uses across processes. Pending tasks and live views can keep objects reachable. When the store fills, Ray can spill eligible objects to disk and restore them later. Restoring adds latency. Insufficient disk space can turn pressure into failures.</p>
+<h2 id="section-4">Build a dataflow instead of waiting early</h2>
+<p>A Ray task can receive another task’s ObjectRef as an argument. Ray resolves dependencies before invoking the downstream function. Passing references constructs a DAG. Calling ray.get in the middle blocks the driver and can prevent useful overlap.</p>
+<pre tabindex="0"><code>@ray.remote
+def decode():
+    return [2,3,7]
+@ray.remote
+def total(xs): return sum(xs)
+@ray.remote
+def count(xs): return len(xs)
+xs=decode.remote()
+result=total.remote(xs)
+n=count.remote(xs)
+print(ray.get(result)/ray.get(n))</code></pre>
+<h2 id="section-5">Budget the critical path</h2>
+<p>Independent tasks can overlap. A task that depends on both branches must wait for the slower branch. Add serial stages and the longest dependency chain to estimate a lower bound. Transfer and scheduling add more time, so the estimate is optimistic.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>Object spilling cannot rescue an arbitrarily large private allocation in a worker. Bound the number of outstanding results and discard consumed references.</p>
 <figure id="lab" data-lab="store"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

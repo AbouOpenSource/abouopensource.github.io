@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Compare like with like</a>
 <a href="#section-2">Derive Amdahl’s law</a>
 <a href="#section-3">Change the question</a>
+<a href="#section-4">What ray.init actually starts</a>
+<a href="#section-5">Read the execution contract</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">52 s on one worker → 16 s on four → 3.25× speedup</div></figure>
 <h2 id="concept">Compare like with like</h2>
@@ -349,6 +351,19 @@ nav div{width:min(1100px,94%)}
     return 1 / (1-f+f/p+overhead)
 print(speed(4, .9), speed(4, .9, .05))</code></pre>
 <p>A 5% overhead relative to the baseline lowers speedup to 2.67. With four workers and s = 0.1, the scaled work estimate is 3.7.</p>
+<h2 id="section-4">What ray.init actually starts</h2>
+<p>ray.init() starts or connects the driver to a local Ray runtime. The runtime starts background system processes and worker processes on the same machine. num_cpus is a logical scheduling limit. It does not create physical CPU cores. Ray.shutdown() disconnects and stops a runtime created by this driver.</p>
+<pre tabindex="0"><code>import ray
+ctx = ray.init(address=&quot;local&quot;, num_cpus=2,
+               include_dashboard=False,
+               object_store_memory=256*1024**2)
+print(ctx.address_info[&quot;address&quot;])
+print(ray.cluster_resources()[&quot;CPU&quot;])
+ray.shutdown()</code></pre>
+<h2 id="section-5">Read the execution contract</h2>
+<p>A remote function must be serializable so Ray can send its definition to workers. The worker receives arguments, executes the function and stores or returns its result. Python globals are copied into a worker environment. Mutating a worker global does not update the driver’s copy.</p>
+<p>A worker can serve more than one task over time. Do not equate task count with process count. Use process IDs and node IDs to inspect placement.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>The fractions f and s come from different experiments. Record the workload size with every speedup.</p>
 <figure id="lab" data-lab="speed"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

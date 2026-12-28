@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Logical and physical resources</a>
 <a href="#section-2">Apply every constraint</a>
 <a href="#section-3">Reserve a group</a>
+<a href="#section-4">Retry only work that can be repeated safely</a>
+<a href="#section-5">Separate three outcomes</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Resource requests → Feasible nodes → Placement</div></figure>
 <h2 id="concept">Logical and physical resources</h2>
@@ -347,6 +349,16 @@ print(sum(capacity(4,5,2,3) for _ in range(2)))</code></pre>
 <p>Two smaller nodes admit only two jobs together. Each has 2 GiB left after the first job. Those fragments cannot accommodate another 3 GiB request.</p>
 <h2 id="section-3">Reserve a group</h2>
 <p>A placement group reserves bundles together. Each bundle must fit on a single node. PACK favors fewer nodes. SPREAD favors distribution. STRICT_PACK requires one node. STRICT_SPREAD requires different nodes. A reservation can wait if even one required bundle cannot fit. Set a deadline and release the group after use.</p>
+<h2 id="section-4">Retry only work that can be repeated safely</h2>
+<p>Ray can retry worker failures. Application exceptions have their own opt-in settings. A retry runs the function again, so a remote task should avoid irreversible side effects or protect them with an idempotency key.</p>
+<pre tabindex="0"><code>@ray.remote(max_retries=1)
+def square_once(x):
+    return x*x
+print(ray.get(square_once.remote(7)))</code></pre>
+<h2 id="section-5">Separate three outcomes</h2>
+<p>A successful task returns a value. A task that raises returns an error to the caller. A worker that dies may be retried according to configured limits. A node failure can also make an object unavailable. Log these categories separately.</p>
+<p>Checkpoint a long computation at a known input position. On restart, resume from that position and validate completed chunk IDs before merging.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>These estimates rely on realistic per-job memory. A logical reservation alone cannot cap every allocation. Leave room for Ray and the operating system.</p>
 <figure id="lab" data-lab="capacity"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

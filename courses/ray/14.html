@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Split the examples</a>
 <a href="#section-2">Compute the first update</a>
 <a href="#section-3">Move the calculation to workers</a>
+<a href="#section-4">A request lifecycle</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Data shards → Local gradients → All-reduce → Shared slope</div></figure>
 <h2 id="concept">Split the examples</h2>
@@ -351,6 +352,24 @@ assert abs(w - 2) &lt; .001</code></pre>
 <h2 id="section-3">Move the calculation to workers</h2>
 <p>In notebook 11, TorchTrainer sets the worker count. prepare_model wraps the model for distributed training. Both ranks call backward the same number of times. Each rank reports once. Rank zero saves the final slope, which the driver reads back.</p>
 <p>Equal averaging is correct for equal local counts. With 30 and 10 observations the correct shares are 0.75 and 0.25. For a DDP average across two ranks, scale the local mean losses by 1.5 and 0.5 respectively.</p>
+<h2 id="section-4">A request lifecycle</h2>
+<p>A Ray Serve deployment is a class or function that can run as replicas. bind describes the application graph. serve.run starts it. An HTTP request reaches a route, waits for a replica if needed, runs the handler and receives a response.</p>
+<pre tabindex="0"><code>from ray import serve
+import requests
+@serve.deployment(num_replicas=1,ray_actor_options={&quot;num_cpus&quot;:1})
+class Double:
+    async def __call__(self,request):
+        return {&quot;y&quot;:2*float(request.query_params[&quot;x&quot;])}
+serve.start(http_options={&quot;host&quot;:&quot;127.0.0.1&quot;,&quot;port&quot;:8129})
+try:
+    serve.run(Double.bind(),route_prefix=&quot;/double&quot;)
+    r=requests.get(&quot;http://127.0.0.1:8129/double&quot;,params={&quot;x&quot;:3})
+    r.raise_for_status()
+    assert r.json()=={&quot;y&quot;:6.0}
+finally:
+    serve.shutdown()</code></pre>
+<p>Bind to loopback for local exercises. For a real endpoint configure authentication, timeouts, request validation and bounded input sizes. Measure cold start separately from warmed requests.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>To resume training, include optimizer state, step number, random generator state and data position. The demonstration saves only the parameter needed to check the prediction.</p>
 
 <h2 id="exercise">Try it yourself</h2>

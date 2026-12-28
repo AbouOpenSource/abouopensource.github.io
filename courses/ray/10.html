@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Choose an objective</a>
 <a href="#section-2">Compare policies</a>
 <a href="#section-3">Add data locality</a>
+<a href="#section-4">Lazy execution and block sizing</a>
+<a href="#section-5">Inspect cost and choose a format</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Ready queue → Worker assignment → Completion times</div></figure>
 <h2 id="concept">Choose an objective</h2>
@@ -351,6 +353,17 @@ print(schedule([2,2,8]), schedule([8,2,2]))</code></pre>
 <p>The first order finishes at 10 seconds. The second finishes at 8. This toy scheduler knows every duration in advance.</p>
 <h2 id="section-3">Add data locality</h2>
 <p>If a local worker is busy for 3 seconds, sending a job elsewhere seems appealing. Moving a large input might take 5 seconds. Waiting locally can then win. Ray considers feasibility and locality. A scheduling strategy such as SPREAD can distribute work across nodes.</p>
+<h2 id="section-4">Lazy execution and block sizing</h2>
+<p>A Ray Data Dataset describes a sequence of transformations. Many transformations build a plan first. A consuming operation such as iterating, taking rows or writing output triggers execution. map applies a transformation to rows. map_batches applies it to arrays or data frames in batches.</p>
+<pre tabindex="0"><code>import ray
+ds=ray.data.range(100000,override_num_blocks=8)
+out=ds.map_batches(lambda batch: {&quot;square&quot;: batch[&quot;id&quot;]**2},
+                   batch_format=&quot;numpy&quot;,batch_size=4096)
+print(out.count(),out.take(2))</code></pre>
+<h2 id="section-5">Inspect cost and choose a format</h2>
+<p>Small blocks improve scheduling flexibility but create more task overhead. Large blocks reduce scheduling calls but use more memory per worker and may reduce parallelism. Benchmark a few block counts. A groupby may shuffle data between workers. A hot key can become a bottleneck.</p>
+<p>Use Parquet for typed, columnar data when a later stage needs only some columns. Avoid collecting raw data on the driver. Reduce each block to sums and counts, then combine these sufficient statistics.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>The interactive policies are teaching models. Ray does not promise to execute your remote tasks in shortest-job order.</p>
 <figure id="lab" data-lab="schedule"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

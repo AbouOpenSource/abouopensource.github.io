@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Count what can run together</a>
 <a href="#section-2">Choose the bottleneck</a>
 <a href="#section-3">Calculate a first budget</a>
+<a href="#section-4">A concrete comparison</a>
+<a href="#section-5">Pick a useful unit</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Prepare → 24 independent batches → Merge</div></figure>
 <h2 id="concept">Count what can run together</h2>
@@ -347,6 +349,18 @@ nav div{width:min(1100px,94%)}
 def seconds(p):
     return 4 + 2*ceil(24/p)
 assert [seconds(p) for p in (1,4,8)] == [52,16,10]</code></pre>
+<h2 id="section-4">A concrete comparison</h2>
+<p>A function call in Python runs in the current process. The call blocks until its return value is ready. A remote task is submitted to a worker process. Its ObjectRef arrives immediately. The worker may start later, depending on available resources.</p>
+<pre tabindex="0"><code>import ray
+@ray.remote
+def square(x):
+    return x*x
+ref = square.remote(12)
+print(type(ref).__name__, ray.get(ref))</code></pre>
+<p>The driver prints an ObjectRef type followed by 144. The first value is a handle. ray.get waits and retrieves the result. If your application needs several independent values, submit them all before waiting.</p>
+<h2 id="section-5">Pick a useful unit</h2>
+<p>A task should do enough work to repay process communication and scheduling. Four arithmetic operations rarely need a distributed task. A batch that reads one file, validates it and computes summary statistics may be a useful unit. Measure both work and overhead.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>An uneven last batch can delay the report. Record both average duration and the slowest task.</p>
 
 <h2 id="exercise">Try it yourself</h2>

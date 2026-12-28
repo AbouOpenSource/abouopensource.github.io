@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Read the arrows</a>
 <a href="#section-2">Pass references directly</a>
 <a href="#section-3">Scale a reduction</a>
+<a href="#section-4">Use ray.wait to apply backpressure</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Decode → [ Price ∥ Volume ] → Join</div></figure>
 <h2 id="concept">Read the arrows</h2>
@@ -357,6 +358,20 @@ print(ray.get(result))</code></pre>
 <p>The branches compute the mean and mean square. Subtracting the squared mean gives the population variance. For 2, 3 and 7, the mean is 4. Squared deviations sum to 14. The answer is about 4.667.</p>
 <h2 id="section-3">Scale a reduction</h2>
 <p>MapReduce maps independent blocks to partial statistics and reduces them into a final answer. For unequal blocks, return a sum and count. Merge by adding both. Divide after merging. A tree of pairwise merges avoids giving every partial value to one worker at once.</p>
+<h2 id="section-4">Use ray.wait to apply backpressure</h2>
+<p>Submitting millions of tasks at once can fill metadata and object references before workers finish. Keep a bounded set of pending tasks. ray.wait returns completed references and leaves the rest in the pending list.</p>
+<pre tabindex="0"><code>@ray.remote
+def process(i): return i*i
+pending=[]; total=0
+for i in range(100):
+    pending.append(process.remote(i))
+    if len(pending)&gt;=8:
+        ready,pending=ray.wait(pending,num_returns=1)
+        total += ray.get(ready[0])
+total += sum(ray.get(pending))
+assert total==sum(i*i for i in range(100))</code></pre>
+<p>A window of one serializes result collection. A very large window raises memory demand. Compare several limits on the same inputs and report peak outstanding references, memory and elapsed time.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>Replacing a reference with a driver-side ray.get can introduce a barrier and an extra data transfer.</p>
 <figure id="lab" data-lab="graph"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

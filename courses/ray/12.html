@@ -331,6 +331,7 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Classify the failure</a>
 <a href="#section-2">Separate computation from commit</a>
 <a href="#section-3">Estimate reliability</a>
+<a href="#section-4">Search and stop weak trials</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Save state → Attempt → Commit once or replay</div></figure>
 <h2 id="concept">Classify the failure</h2>
@@ -352,6 +353,20 @@ assert sum(out.values()) == 13</code></pre>
 <div class="eq"><small>Failure probability and steady availability</small><div><math display="block"><msub><mi>P</mi><mrow><mi>fail</mi></mrow></msub><mo>=</mo><msup><mi>q</mi><mrow><mi>r</mi><mo>+</mo><mn>1</mn></mrow></msup></math></div>
 <div><math display="block"><mi>A</mi><mo>=</mo><mfrac><mrow><mi>MTBF</mi></mrow><mrow><mi>MTBF</mi><mo>+</mo><mi>MTTR</mi></mrow></mfrac></math></div></div>
 <p>Here mean time between failures (MTBF) denotes average operating time between repairs and the next failure. Mean time to repair (MTTR) is average downtime. Nine hours up and one down give 90% availability in a repeating repair cycle.</p>
+<h2 id="section-4">Search and stop weak trials</h2>
+<p>A Ray Tune trial is one configuration. A search algorithm selects configurations. A scheduler decides how much training time each receives. Grid search is reproducible and exhaustive for a small finite set. Random search samples broader spaces with a fixed seed.</p>
+<pre tabindex="0"><code>from ray import tune
+def trial(config):
+    score=(config[&quot;x&quot;]-.7)**2
+    tune.report({&quot;validation_loss&quot;:score})
+tuner=tune.Tuner(tune.with_resources(trial,{&quot;cpu&quot;:1}),
+    param_space={&quot;x&quot;:tune.grid_search([.1,.4,.7,1.])},
+    tune_config=tune.TuneConfig(metric=&quot;validation_loss&quot;,mode=&quot;min&quot;,
+                               max_concurrent_trials=2))
+result=tuner.fit()
+print(result.get_best_result().config)</code></pre>
+<p>An early-stopping scheduler needs intermediate measurements. If every trial reports only once, it cannot stop one early based on learning progress. Keep a final test set out of the search loop. Reusing the test score for repeated selection leaks information.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>An acknowledged result can be lost after a write. Retrying alone does not guarantee exactly one external effect.</p>
 <figure id="lab" data-lab="retry"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

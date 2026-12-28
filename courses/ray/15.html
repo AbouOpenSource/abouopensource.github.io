@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Separate fitting from selection</a>
 <a href="#section-2">Generate candidates</a>
 <a href="#section-3">Stop weak trials</a>
+<a href="#section-4">Instrument each stage</a>
+<a href="#section-5">Add one span per boundary</a>
 <a href="#example">Code</a><a href="#lab">Simulation</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Configurations → Validation scores → Selected trial → Test</div></figure>
 <h2 id="concept">Separate fitting from selection</h2>
@@ -346,6 +348,18 @@ random_space = {&quot;C&quot;: tune.loguniform(.01, 10.)}</code></pre>
 <h2 id="section-3">Stop weak trials</h2>
 <p>A search algorithm proposes configurations. A scheduler assigns training resources as scores arrive. Successive halving gives every candidate a short run and continues the strongest fraction. Hyperband combines schedules with different starting budgets. Asynchronous Successive Halving Algorithm (ASHA) makes decisions as individual reports arrive.</p>
 <p>Start with nine candidates at one epoch. Continue three to epoch three and one to epoch nine. Reusing earlier progress costs 9 + 3 × 2 + 1 × 6 = 21 trial-epochs. Running all nine to completion would cost 81.</p>
+<h2 id="section-4">Instrument each stage</h2>
+<p>A counter answers how many events occurred. A gauge answers what is true now. A histogram records a distribution such as request duration. Choose bounded label values. Avoid user IDs and request IDs as metric labels.</p>
+<pre tabindex="0"><code>from prometheus_client import Counter,Histogram
+requests=Counter(&quot;course_requests_total&quot;,&quot;Requests&quot;,[&quot;route&quot;,&quot;status&quot;])
+latency=Histogram(&quot;course_request_seconds&quot;,&quot;Duration&quot;,[&quot;route&quot;])
+requests.labels(route=&quot;risk&quot;,status=&quot;ok&quot;).inc()
+latency.labels(route=&quot;risk&quot;).observe(.02)
+print(requests.labels(route=&quot;risk&quot;,status=&quot;ok&quot;)._value.get())</code></pre>
+<h2 id="section-5">Add one span per boundary</h2>
+<p>Trace validation, task submission, worker execution, aggregation and response formatting as child spans. Propagate trace context into remote work where supported. Add task ID and retry count as span attributes. Metrics reveal a pattern. A trace explains one request.</p>
+<p>Tune or RLlib experiments need trial IDs, seeds and validation metrics in their logs. Ray Serve needs route, status, queue delay and handler duration. Keep each service’s measurements distinct.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>ASHA needs intermediate metrics. Notebook 12 reports once per completed logistic regression fit. Use a model with repeated training steps to study pruning.</p>
 <figure id="lab" data-lab="search"><noscript>Enable JavaScript for the interactive model.</noscript></figure>
 <h2 id="exercise">Try it yourself</h2>

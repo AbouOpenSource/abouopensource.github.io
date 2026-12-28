@@ -331,6 +331,8 @@ nav div{width:min(1100px,94%)}
 <div class="plan" id="plan"><a href="#concept">Define a decision process</a>
 <a href="#section-2">Learn from feedback</a>
 <a href="#section-3">Collect and evaluate episodes</a>
+<a href="#section-4">Plan for what can actually fail</a>
+<a href="#section-5">Make recovery measurable</a>
 <a href="#example">Code</a><a href="#exercise">Practice</a></div>
 <figure><small>Follow the data</small><div class="flow">Observation → Action → Queue transition → Reward ↺</div></figure>
 <h2 id="concept">Define a decision process</h2>
@@ -352,6 +354,23 @@ nav div{width:min(1100px,94%)}
 print([reward(2,3,c) for c in (1,2,3)])</code></pre>
 <h2 id="section-3">Collect and evaluate episodes</h2>
 <p>An episode lasts 24 decisions. RLlib environment runners can collect trajectories in parallel. The small CPU exercise uses a local runner. Compare the frozen policy with constant capacity and demand matching on identical unseen seeds. Report the average return, backlog and dropped jobs separately.</p>
+<h2 id="section-4">Plan for what can actually fail</h2>
+<p>A local runtime can test Python exceptions, actor restarts and task retries. It cannot prove recovery from a separate machine losing power. Separate application failures, worker-process exits and node loss in the test report.</p>
+<pre tabindex="0"><code>attempts={}
+def handle(key):
+    attempts[key]=attempts.get(key,0)+1
+    if attempts[key]==1: raise TimeoutError(&quot;once&quot;)
+    return key*key
+for attempt in range(2):
+    try:
+        value=handle(5);break
+    except TimeoutError:
+        pass
+assert value==25 and attempts[5]==2</code></pre>
+<h2 id="section-5">Make recovery measurable</h2>
+<p>Record detection time, retry delay and time until a valid report returns. Keep a stable chunk ID. Deduplicate results before aggregation. If a task writes to external storage, make the write idempotent or transactional.</p>
+<p>A checkpoint needs model or application state, the input position and enough metadata to validate the restart. Test by stopping at a known boundary and resuming.</p>
+<p></p>
 <p class="warning"><b>Watch out</b><br>Three PPO iterations test the learning loop. They are insufficient evidence of superiority. The environment changes simulated capacity only.</p>
 
 <h2 id="exercise">Try it yourself</h2>
