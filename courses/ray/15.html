@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -342,20 +345,20 @@ nav div{width:min(1100px,94%)}
 <p>The predicted probability pᵢ is for class one. A positive case scored at 0.8 contributes about 0.223. At 0.2 it contributes 1.609. Confident errors cost more. Select the configuration with the smallest validation mean.</p>
 <h2 id="section-2">Generate candidates</h2>
 <p>Grid search tries every listed combination. Five strengths and four depths yield twenty trials. Random search samples values from chosen distributions. A logarithmic scale is useful for orders of magnitude. Bayesian optimization fits a model of measured scores and uses uncertainty to guide the next trial.</p>
-<pre id="example" tabindex="0"><code>from ray import tune
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>from ray import tune
 grid = {&quot;C&quot;: tune.grid_search([.01, .1, 1., 10.])}
-random_space = {&quot;C&quot;: tune.loguniform(.01, 10.)}</code></pre>
+random_space = {&quot;C&quot;: tune.loguniform(.01, 10.)}</code></pre></div>
 <h2 id="section-3">Stop weak trials</h2>
 <p>A search algorithm proposes configurations. A scheduler assigns training resources as scores arrive. Successive halving gives every candidate a short run and continues the strongest fraction. Hyperband combines schedules with different starting budgets. Asynchronous Successive Halving Algorithm (ASHA) makes decisions as individual reports arrive.</p>
 <p>Start with nine candidates at one epoch. Continue three to epoch three and one to epoch nine. Reusing earlier progress costs 9 + 3 × 2 + 1 × 6 = 21 trial-epochs. Running all nine to completion would cost 81.</p>
 <h2 id="section-4">Instrument each stage</h2>
 <p>A counter answers how many events occurred. A gauge answers what is true now. A histogram records a distribution such as request duration. Choose bounded label values. Avoid user IDs and request IDs as metric labels.</p>
-<pre tabindex="0"><code>from prometheus_client import Counter,Histogram
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>from prometheus_client import Counter,Histogram
 requests=Counter(&quot;course_requests_total&quot;,&quot;Requests&quot;,[&quot;route&quot;,&quot;status&quot;])
 latency=Histogram(&quot;course_request_seconds&quot;,&quot;Duration&quot;,[&quot;route&quot;])
 requests.labels(route=&quot;risk&quot;,status=&quot;ok&quot;).inc()
 latency.labels(route=&quot;risk&quot;).observe(.02)
-print(requests.labels(route=&quot;risk&quot;,status=&quot;ok&quot;)._value.get())</code></pre>
+print(requests.labels(route=&quot;risk&quot;,status=&quot;ok&quot;)._value.get())</code></pre></div>
 <h2 id="section-5">Add one span per boundary</h2>
 <p>Trace validation, task submission, worker execution, aggregation and response formatting as child spans. Propagate trace context into remote work where supported. Add task ID and retry count as span attributes. Metrics reveal a pattern. A trace explains one request.</p>
 <p>Tune or RLlib experiments need trial IDs, seeds and validation metrics in their logs. Ray Serve needs route, status, queue delay and handler duration. Keep each service’s measurements distinct.</p>
@@ -513,4 +516,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

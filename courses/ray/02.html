@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -347,19 +350,19 @@ nav div{width:min(1100px,94%)}
 <h2 id="section-3">Change the question</h2>
 <p>Strong scaling keeps total work fixed. Weak scaling keeps work per worker fixed. Gustafson’s law asks how much larger a job could run in the same time. Let s be the serial share observed in the parallel run. Replaying all parallel work on one worker multiplies that part by p.</p>
 <div class="eq"><small>Scaled work speedup</small><div><math display="block"><msub><mi>S</mi><mrow><mi>scaled</mi></mrow></msub><mo>=</mo><mi>s</mi><mo>+</mo><mi>p</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo>)</mo></math></div></div>
-<pre id="example" tabindex="0"><code>def speed(p, f, overhead=0):
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>def speed(p, f, overhead=0):
     return 1 / (1-f+f/p+overhead)
-print(speed(4, .9), speed(4, .9, .05))</code></pre>
+print(speed(4, .9), speed(4, .9, .05))</code></pre></div>
 <p>A 5% overhead relative to the baseline lowers speedup to 2.67. With four workers and s = 0.1, the scaled work estimate is 3.7.</p>
 <h2 id="section-4">What ray.init actually starts</h2>
 <p>ray.init() starts or connects the driver to a local Ray runtime. The runtime starts background system processes and worker processes on the same machine. num_cpus is a logical scheduling limit. It does not create physical CPU cores. Ray.shutdown() disconnects and stops a runtime created by this driver.</p>
-<pre tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>import ray
 ctx = ray.init(address=&quot;local&quot;, num_cpus=2,
                include_dashboard=False,
                object_store_memory=256*1024**2)
 print(ctx.address_info[&quot;address&quot;])
 print(ray.cluster_resources()[&quot;CPU&quot;])
-ray.shutdown()</code></pre>
+ray.shutdown()</code></pre></div>
 <h2 id="section-5">Read the execution contract</h2>
 <p>A remote function must be serializable so Ray can send its definition to workers. The worker receives arguments, executes the function and stores or returns its result. Python globals are copied into a worker environment. Mutating a worker global does not update the driver’s copy.</p>
 <p>A worker can serve more than one task over time. Do not equate task count with process count. Use process IDs and node IDs to inspect placement.</p>
@@ -517,4 +520,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

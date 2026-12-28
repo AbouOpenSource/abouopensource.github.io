@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -342,19 +345,19 @@ nav div{width:min(1100px,94%)}
 <p>Consider a node with C = 8 logical CPU units and a working memory budget M = 10 GiB. Each job asks for c = 2 units and is estimated to use m = 3 GiB. Round each ratio down.</p>
 <div class="eq"><small>Conservative concurrency estimate</small><div><math display="block"><mi>p</mi><mo>=</mo><mi>min</mi><mo>(</mo><mo>⌊</mo><mfrac><mrow><mi>C</mi></mrow><mrow><mi>c</mi></mrow></mfrac><mo>⌋</mo><mo>,</mo><mo>⌊</mo><mfrac><mrow><mi>M</mi></mrow><mrow><mi>m</mi></mrow></mfrac><mo>⌋</mo><mo>)</mo></math></div></div>
 <p>CPU capacity allows four jobs. The memory estimate allows three. Three jobs reserve six CPU units. The reservation fraction is 75%. Actual utilization requires a separate measurement.</p>
-<pre id="example" tabindex="0"><code>def capacity(cpu, memory, per_cpu, per_memory):
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>def capacity(cpu, memory, per_cpu, per_memory):
     return min(cpu // per_cpu, memory // per_memory)
 assert capacity(8,10,2,3) == 3
-print(sum(capacity(4,5,2,3) for _ in range(2)))</code></pre>
+print(sum(capacity(4,5,2,3) for _ in range(2)))</code></pre></div>
 <p>Two smaller nodes admit only two jobs together. Each has 2 GiB left after the first job. Those fragments cannot accommodate another 3 GiB request.</p>
 <h2 id="section-3">Reserve a group</h2>
 <p>A placement group reserves bundles together. Each bundle must fit on a single node. PACK favors fewer nodes. SPREAD favors distribution. STRICT_PACK requires one node. STRICT_SPREAD requires different nodes. A reservation can wait if even one required bundle cannot fit. Set a deadline and release the group after use.</p>
 <h2 id="section-4">Retry only work that can be repeated safely</h2>
 <p>Ray can retry worker failures. Application exceptions have their own opt-in settings. A retry runs the function again, so a remote task should avoid irreversible side effects or protect them with an idempotency key.</p>
-<pre tabindex="0"><code>@ray.remote(max_retries=1)
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>@ray.remote(max_retries=1)
 def square_once(x):
     return x*x
-print(ray.get(square_once.remote(7)))</code></pre>
+print(ray.get(square_once.remote(7)))</code></pre></div>
 <h2 id="section-5">Separate three outcomes</h2>
 <p>A successful task returns a value. A task that raises returns an error to the caller. A worker that dies may be retried according to configured limits. A node failure can also make an object unavailable. Log these categories separately.</p>
 <p>Checkpoint a long computation at a known input position. On restart, resume from that position and validate completed chunk IDs before merging.</p>
@@ -512,4 +515,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

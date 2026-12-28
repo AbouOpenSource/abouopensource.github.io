@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -338,14 +341,14 @@ nav div{width:min(1100px,94%)}
 <h2 id="concept">Share a single input</h2>
 <p>A Ray object is immutable. An ObjectRef lets the driver or another worker refer to it. Put a reused array into the object store once with ray.put. A top-level reference passed to a task is resolved before the function runs. A reference nested in a list can remain a reference.</p>
 <p>NumPy arrays can use a read-only view over shared memory on the same node. This is a zero-copy read of the underlying array data. A writer needs its own writable copy. A remote node may first need a network transfer.</p>
-<pre id="example" tabindex="0"><code>import numpy as np, ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>import numpy as np, ray
 @ray.remote
 def shifted(a):
     private = a.copy()
     private += 1
     return float(private.mean())
 ref = ray.put(np.arange(100, dtype=float))
-print(ray.get([shifted.remote(ref) for _ in range(2)]))</code></pre>
+print(ray.get([shifted.remote(ref) for _ in range(2)]))</code></pre></div>
 <p>Both workers return 50.5. The original still averages 49.5. Sending the same reference avoids repeatedly putting an identical matrix into the store.</p>
 <h2 id="section-2">Estimate peak demand</h2>
 <p>Let S be the shared input, W the private bytes per active worker, p the concurrency and F the remaining runtime footprint. Count each shared block once. Summing process resident memory can count the same mapped pages repeatedly.</p>
@@ -355,7 +358,7 @@ print(ray.get([shifted.remote(ref) for _ in range(2)]))</code></pre>
 <p>Distributed reference counting tracks uses across processes. Pending tasks and live views can keep objects reachable. When the store fills, Ray can spill eligible objects to disk and restore them later. Restoring adds latency. Insufficient disk space can turn pressure into failures.</p>
 <h2 id="section-4">Build a dataflow instead of waiting early</h2>
 <p>A Ray task can receive another task’s ObjectRef as an argument. Ray resolves dependencies before invoking the downstream function. Passing references constructs a DAG. Calling ray.get in the middle blocks the driver and can prevent useful overlap.</p>
-<pre tabindex="0"><code>@ray.remote
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>@ray.remote
 def decode():
     return [2,3,7]
 @ray.remote
@@ -365,7 +368,7 @@ def count(xs): return len(xs)
 xs=decode.remote()
 result=total.remote(xs)
 n=count.remote(xs)
-print(ray.get(result)/ray.get(n))</code></pre>
+print(ray.get(result)/ray.get(n))</code></pre></div>
 <h2 id="section-5">Budget the critical path</h2>
 <p>Independent tasks can overlap. A task that depends on both branches must wait for the slower branch. Add serial stages and the longest dependency chain to estimate a lower bound. Transfer and scheduling add more time, so the estimate is optimistic.</p>
 <p></p>
@@ -522,4 +525,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -348,15 +351,15 @@ nav div{width:min(1100px,94%)}
 <div class="eq"><small>One learning step</small><div><math display="block"><mi>y</mi><mo>=</mo><mi>r</mi><mo>+</mo><mi>γ</mi><msub><mi>max</mi><mrow><mi>b</mi></mrow></msub><mi>Q</mi><mo>(</mo><mi>s</mi><mi>′</mi><mo>,</mo><mi>b</mi><mo>)</mo></math></div>
 <div><math display="block"><mi>Q</mi><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>←</mo><mi>Q</mi><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>+</mo><mi>η</mi><mo>(</mo><mi>y</mi><mo>−</mo><mi>Q</mi><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>)</mo></math></div></div>
 <p>A Deep Q-Network (DQN) predicts these values with a neural network. It can replay earlier transitions. Proximal Policy Optimization (PPO) updates a policy directly. It clips a probability ratio in its objective to reduce incentives for large changes.</p>
-<pre id="example" tabindex="0"><code>def reward(q, arrivals, capacity):
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>def reward(q, arrivals, capacity):
     u = max(0, q + arrivals - capacity)
     return -(min(u,12) + .35*capacity + 4*max(0,u-12))
-print([reward(2,3,c) for c in (1,2,3)])</code></pre>
+print([reward(2,3,c) for c in (1,2,3)])</code></pre></div>
 <h2 id="section-3">Collect and evaluate episodes</h2>
 <p>An episode lasts 24 decisions. RLlib environment runners can collect trajectories in parallel. The small CPU exercise uses a local runner. Compare the frozen policy with constant capacity and demand matching on identical unseen seeds. Report the average return, backlog and dropped jobs separately.</p>
 <h2 id="section-4">Plan for what can actually fail</h2>
 <p>A local runtime can test Python exceptions, actor restarts and task retries. It cannot prove recovery from a separate machine losing power. Separate application failures, worker-process exits and node loss in the test report.</p>
-<pre tabindex="0"><code>attempts={}
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>attempts={}
 def handle(key):
     attempts[key]=attempts.get(key,0)+1
     if attempts[key]==1: raise TimeoutError(&quot;once&quot;)
@@ -366,7 +369,7 @@ for attempt in range(2):
         value=handle(5);break
     except TimeoutError:
         pass
-assert value==25 and attempts[5]==2</code></pre>
+assert value==25 and attempts[5]==2</code></pre></div>
 <h2 id="section-5">Make recovery measurable</h2>
 <p>Record detection time, retry delay and time until a valid report returns. Keep a stable chunk ID. Deduplicate results before aggregation. If a task writes to external storage, make the write idempotent or transactional.</p>
 <p>A checkpoint needs model or application state, the input position and enough metadata to validate the restart. Test by stopping at a known boundary and resuming.</p>
@@ -422,4 +425,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

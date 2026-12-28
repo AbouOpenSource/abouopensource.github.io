@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -342,10 +345,10 @@ nav div{width:min(1100px,94%)}
 <p>Let B be the allowed pending result bytes. Reserve a margin m against forecast error. If each result needs at most b bytes and every task needs one CPU unit, a conservative active count is the smaller of available units C and the affordable number of results.</p>
 <div class="eq"><small>Conservative bound for equal tasks</small><div><math display="block"><mi>K</mi><mo>=</mo><mi>min</mi><mo>(</mo><mi>C</mi><mo>,</mo><mo>⌊</mo><mfrac><mrow><mi>B</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo>)</mo></mrow><mrow><mi>b</mi></mrow></mfrac><mo>⌋</mo><mo>)</mo></math></div></div>
 <p>For B = 100 MiB, m = 0.2 and C = 8, results of 10 MiB allow eight. Results of 25 MiB allow three. If no result fits, split the chunk or stop. A lower bound of one would violate the constraint.</p>
-<pre id="example" tabindex="0"><code>from math import floor
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>from math import floor
 def admit(b, budget=100, margin=.2, cpu=8):
     return min(cpu,floor(budget*(1-margin)/b))
-assert [admit(x) for x in (10,25,90)] == [8,3,0]</code></pre>
+assert [admit(x) for x in (10,25,90)] == [8,3,0]</code></pre></div>
 <h2 id="section-3">Compare two control rules</h2>
 <p>A predictive guard checks the next chunk before submission. A reactive rule adds one slot while pressure is low and halves the window after an excess. Already submitted jobs can still finish. Hysteresis uses separate upper and lower thresholds to reduce switching. A cooldown delays the next adjustment.</p>
 <p>The project uses the reactive rule. Its pressure signal is the predicted output size of pending calls. It excludes inputs, private workspaces and collected results. For a hard memory target, measure these costs and apply an independent guard before launching work.</p>
@@ -517,4 +520,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

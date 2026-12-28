@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -343,18 +346,18 @@ nav div{width:min(1100px,94%)}
 <div><math display="block"><mi>g</mi><mi>₁</mi><mo>=</mo><mn>25</mn><mo>(</mo><mi>w</mi><mo>−</mo><mn>2</mn><mo>)</mo></math></div>
 <div><math display="block"><mi>g</mi><mo>=</mo><mfrac><mrow><mi>g</mi><mi>₀</mi><mo>+</mo><mi>g</mi><mi>₁</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mn>15</mn><mo>(</mo><mi>w</mi><mo>−</mo><mn>2</mn><mo>)</mo></math></div></div>
 <p>Starting at zero gives a gradient of −30. A learning rate of 0.05 increases the slope to 1.5. Subtracting the target slope from both sides of the update shows that each step multiplies the error by 0.25.</p>
-<pre id="example" tabindex="0"><code>w = 0.
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>w = 0.
 for _ in range(12):
     local = [5*(w-2), 25*(w-2)]
     w -= .05 * sum(local)/2
 print(w)
-assert abs(w - 2) &lt; .001</code></pre>
+assert abs(w - 2) &lt; .001</code></pre></div>
 <h2 id="section-3">Move the calculation to workers</h2>
 <p>In notebook 11, TorchTrainer sets the worker count. prepare_model wraps the model for distributed training. Both ranks call backward the same number of times. Each rank reports once. Rank zero saves the final slope, which the driver reads back.</p>
 <p>Equal averaging is correct for equal local counts. With 30 and 10 observations the correct shares are 0.75 and 0.25. For a DDP average across two ranks, scale the local mean losses by 1.5 and 0.5 respectively.</p>
 <h2 id="section-4">A request lifecycle</h2>
 <p>A Ray Serve deployment is a class or function that can run as replicas. bind describes the application graph. serve.run starts it. An HTTP request reaches a route, waits for a replica if needed, runs the handler and receives a response.</p>
-<pre tabindex="0"><code>from ray import serve
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>from ray import serve
 import requests
 @serve.deployment(num_replicas=1,ray_actor_options={&quot;num_cpus&quot;:1})
 class Double:
@@ -367,7 +370,7 @@ try:
     r.raise_for_status()
     assert r.json()=={&quot;y&quot;:6.0}
 finally:
-    serve.shutdown()</code></pre>
+    serve.shutdown()</code></pre></div>
 <p>Bind to loopback for local exercises. For a real endpoint configure authentication, timeouts, request validation and bounded input sizes. Measure cold start separately from warmed requests.</p>
 <p></p>
 <p class="warning"><b>Watch out</b><br>To resume training, include optimizer state, step number, random generator state and data position. The demonstration saves only the parameter needed to check the prediction.</p>
@@ -421,4 +424,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

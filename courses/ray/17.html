@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -338,13 +341,13 @@ nav div{width:min(1100px,94%)}
 <h2 id="concept">Trace a request</h2>
 <p>An application programming interface (API) defines how clients send requests. Ray Serve can expose a route over Hypertext Transfer Protocol (HTTP). A deployment describes a callable and its configuration. A replica is one running copy. A request can wait in a queue until a replica is ready.</p>
 <p>Notebook 14 exposes a simple function that doubles a value. A client requests the score of 3 and receives 6. Start with this predictable output before replacing the function with a model.</p>
-<pre id="example" tabindex="0"><code>from ray import serve
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>from ray import serve
 @serve.deployment(num_replicas=1, ray_actor_options={&quot;num_cpus&quot;: 1})
 class Score:
     async def __call__(self, request):
         x = float(request.query_params[&quot;x&quot;])
         return {&quot;prediction&quot;: 2*x}
-app = Score.bind()</code></pre>
+app = Score.bind()</code></pre></div>
 <p>Binding describes the application. Notebook 14 starts a loopback listener, runs the application, sends requests and shuts down the service. An asynchronous method helps overlap waits. Long CPU computations can still occupy a replica.</p>
 <h2 id="section-2">Apply Little’s law</h2>
 <p>In a stable system, let λ be average completed requests per second. Let W be the mean time from entry to completion in seconds. The average number L inside that boundary includes queued and running requests.</p>
@@ -355,7 +358,7 @@ app = Score.bind()</code></pre>
 <p>Sort observed latencies. The nearest-rank 95th percentile of 100 observations is the 95th smallest. Report failures separately. A short average can hide slow requests.</p>
 <h2 id="section-4">Use the Ray Dashboard and state APIs</h2>
 <p>Ray emits system events about nodes, tasks and actors. The dashboard can show task states, worker logs and resource use when its optional dependencies are installed. The CLI and State API can inspect tasks without adding custom metrics.</p>
-<pre tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>import ray
 @ray.remote
 def wait_task():
     import time
@@ -363,7 +366,7 @@ def wait_task():
     return 1
 ref=wait_task.remote()
 print(ray.get(ref))
-print(ray.cluster_resources())</code></pre>
+print(ray.cluster_resources())</code></pre></div>
 <h2 id="section-5">Correlate system and application signals</h2>
 <p>Give application spans a stable task type and chunk ID. Use the same ID in structured logs. Check whether a slow request spent time queued, computing or waiting for input. Capture the Ray version and node resources with every benchmark.</p>
 <p>Dashboard absence should not prevent a small CPU exercise. The console logs, State API and application metrics still support a local investigation.</p>
@@ -419,4 +422,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

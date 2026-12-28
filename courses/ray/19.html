@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -349,7 +352,7 @@ nav div{width:min(1100px,94%)}
 <div><math display="block"><mi>h</mi><mo>=</mo><mi>n</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></math></div></div>
 <p>For losses 0, 0, 10 and 40 at 62.5% confidence, k is 3. VaR is 10. The tail contains 1.5 observations. Take all of 40 and half of 10.</p>
 <div class="eq"><small>Fractional boundary</small><div><math display="block"><mi>ES</mi><mo>=</mo><mfrac><mrow><mn>40</mn><mo>+</mo><mn>0.5</mn><mo>×</mo><mn>10</mn></mrow><mrow><mn>1.5</mn></mrow></mfrac><mo>=</mo><mn>30</mn></math></div></div>
-<pre id="example" tabindex="0"><code>from math import ceil
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>from math import ceil
 def empirical(values, p):
     from fractions import Fraction
     x = sorted(values)
@@ -360,7 +363,7 @@ def empirical(values, p):
     k = int(h)
     tail = sum(x[len(x)-k:]) + (h-k)*x[-k-1]
     return x[ceil(len(x)*p)-1], float(tail/h)
-assert empirical([0,0,10,40],.625) == (10,30)</code></pre>
+assert empirical([0,0,10,40],.625) == (10,30)</code></pre></div>
 <h2 id="section-3">Build the pipeline</h2>
 <p>Ray Data supplies the trades. A portfolio actor records their exposure. Each task receives a chunk identifier, an independent seed, a scenario count and the same portfolio value. The driver validates every identifier and size. It merges losses in identifier order before sorting. The Serve endpoint returns the precomputed 95% result for the final seed.</p>
 <div class="scroll"><table><thead><tr><th>Method</th><th>Experiment</th></tr></thead><tbody><tr><td>Sequential Python</td><td>Check the reference array</td></tr>
@@ -446,4 +449,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

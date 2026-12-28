@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -340,7 +343,7 @@ nav div{width:min(1100px,94%)}
 <h2 id="section-2">Replay a delivery</h2>
 <p>A position starts at zero. Trade A buys ten units. B sells four. A is delivered again. Adding every message gives sixteen. Storing one signed quantity per trade identifier gives six. An idempotent operation produces the same state when you apply the same request again.</p>
 <div class="eq"><small>Position over unique trades</small><div><math display="block"><mi>Q</mi><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>U</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi></mrow></msub></math></div></div>
-<pre id="example" tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>import ray
 @ray.remote(num_cpus=1)
 class Book:
     def __init__(self):
@@ -353,13 +356,13 @@ class Book:
 book = Book.remote()
 print(ray.get([book.record.remote(k,v)
                for k,v in [(&quot;A&quot;,10),(&quot;B&quot;,-4),(&quot;A&quot;,10)]]))
-ray.kill(book)</code></pre>
+ray.kill(book)</code></pre></div>
 <h2 id="section-3">Avoid a single bottleneck</h2>
 <p>If each method takes 5 ms, one serial actor handles at most about 200 calls per second with no overhead. An actor pool distributes work among several instances. Route each account consistently to one owner. A transfer across accounts still needs coordination.</p>
 <p>An asynchronous actor can let other methods run while waiting for I/O. Avoid reading mutable state, awaiting a response and then blindly overwriting newer state.</p>
 <h2 id="section-4">Bundle resources together</h2>
 <p>A placement group reserves a set of resource bundles as a unit. A task or actor can request a particular bundle. PACK tries to colocate bundles. SPREAD favors separate nodes. STRICT_PACK requires one node. STRICT_SPREAD requires distinct nodes.</p>
-<pre tabindex="0"><code>from ray.util.placement_group import placement_group, remove_placement_group
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>from ray.util.placement_group import placement_group, remove_placement_group
 from ray.util.scheduling_strategies import PlacementGroupSchedulingStrategy
 pg=placement_group([{&quot;CPU&quot;:1},{&quot;CPU&quot;:1}],strategy=&quot;PACK&quot;)
 ray.get(pg.ready())
@@ -367,7 +370,7 @@ task=ray.remote(num_cpus=1)(lambda: &quot;reserved&quot;)
 ref=task.options(scheduling_strategy=PlacementGroupSchedulingStrategy(
     placement_group=pg,placement_group_bundle_index=0)).remote()
 print(ray.get(ref))
-remove_placement_group(pg)</code></pre>
+remove_placement_group(pg)</code></pre></div>
 <p>Reservations do not enforce a memory cap on arbitrary Python allocations. Check node-level memory and object-store pressure separately. Release a placement group after its coordinated work ends.</p>
 <p></p>
 <p class="warning"><b>Watch out</b><br>A restart can recreate the class with empty fields. Persist an event log or a snapshot and the next sequence number.</p>
@@ -421,4 +424,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

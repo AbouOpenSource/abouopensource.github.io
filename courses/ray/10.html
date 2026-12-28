@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -343,23 +346,23 @@ nav div{width:min(1100px,94%)}
 <h2 id="section-2">Compare policies</h2>
 <p>Round Robin gives each runnable job a time slice and revisits unfinished jobs. Short slices can improve responsiveness while increasing switching costs. Priority scheduling chooses urgent jobs first. Aging gradually raises the priority of waiting work to limit starvation.</p>
 <p>On two workers, try list scheduling. Give the next job to the worker that becomes available first. A longest-first order can start a large job early enough to avoid a long final wait.</p>
-<pre id="example" tabindex="0"><code>def schedule(jobs):
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>def schedule(jobs):
     loads = [0,0]
     for seconds in jobs:
         worker = loads.index(min(loads))
         loads[worker] += seconds
     return loads
-print(schedule([2,2,8]), schedule([8,2,2]))</code></pre>
+print(schedule([2,2,8]), schedule([8,2,2]))</code></pre></div>
 <p>The first order finishes at 10 seconds. The second finishes at 8. This toy scheduler knows every duration in advance.</p>
 <h2 id="section-3">Add data locality</h2>
 <p>If a local worker is busy for 3 seconds, sending a job elsewhere seems appealing. Moving a large input might take 5 seconds. Waiting locally can then win. Ray considers feasibility and locality. A scheduling strategy such as SPREAD can distribute work across nodes.</p>
 <h2 id="section-4">Lazy execution and block sizing</h2>
 <p>A Ray Data Dataset describes a sequence of transformations. Many transformations build a plan first. A consuming operation such as iterating, taking rows or writing output triggers execution. map applies a transformation to rows. map_batches applies it to arrays or data frames in batches.</p>
-<pre tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>import ray
 ds=ray.data.range(100000,override_num_blocks=8)
 out=ds.map_batches(lambda batch: {&quot;square&quot;: batch[&quot;id&quot;]**2},
                    batch_format=&quot;numpy&quot;,batch_size=4096)
-print(out.count(),out.take(2))</code></pre>
+print(out.count(),out.take(2))</code></pre></div>
 <h2 id="section-5">Inspect cost and choose a format</h2>
 <p>Small blocks improve scheduling flexibility but create more task overhead. Large blocks reduce scheduling calls but use more memory per worker and may reduce parallelism. Benchmark a few block counts. A groupby may shuffle data between workers. A hot key can become a bottleneck.</p>
 <p>Use Parquet for typed, columnar data when a later stage needs only some columns. Avoid collecting raw data on the driver. Reduce each block to sums and counts, then combine these sufficient statistics.</p>
@@ -517,4 +520,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

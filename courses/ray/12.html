@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -339,14 +342,14 @@ nav div{width:min(1100px,94%)}
 <p>Ray supports retry limits for worker failures and opt-in retries for selected application exceptions. An object lost with a node can sometimes be reconstructed from its lineage, the chain of tasks that produced it. A value originally inserted with ray.put has no producing task to replay.</p>
 <h2 id="section-2">Separate computation from commit</h2>
 <p>Assign every chunk a stable identifier and a deterministic seed. Write each accepted result under that identifier. A duplicate with a different value deserves investigation. A checkpoint stores a consistent snapshot and the position in the input log. Restart from it and replay later entries.</p>
-<pre id="example" tabindex="0"><code>def commit(results,key,value):
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>def commit(results,key,value):
     if key in results and results[key] != value:
         raise ValueError(&quot;Conflicting replay&quot;)
     results[key] = value
 out = {}
 for k,v in [(1,4),(1,4),(2,9)]:
     commit(out,k,v)
-assert sum(out.values()) == 13</code></pre>
+assert sum(out.values()) == 13</code></pre></div>
 <p>This demonstration assumes one writer. Concurrent writers need an atomic operation in a durable store. An in-memory dictionary disappears with its owner.</p>
 <h2 id="section-3">Estimate reliability</h2>
 <p>If an independent attempt fails with probability q, exhausting one initial attempt and r retries requires r + 1 failures. For q = 0.1 and r = 2, that probability is 0.001. Correlated outages weaken the estimate.</p>
@@ -355,7 +358,7 @@ assert sum(out.values()) == 13</code></pre>
 <p>Here mean time between failures (MTBF) denotes average operating time between repairs and the next failure. Mean time to repair (MTTR) is average downtime. Nine hours up and one down give 90% availability in a repeating repair cycle.</p>
 <h2 id="section-4">Search and stop weak trials</h2>
 <p>A Ray Tune trial is one configuration. A search algorithm selects configurations. A scheduler decides how much training time each receives. Grid search is reproducible and exhaustive for a small finite set. Random search samples broader spaces with a fixed seed.</p>
-<pre tabindex="0"><code>from ray import tune
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>from ray import tune
 def trial(config):
     score=(config[&quot;x&quot;]-.7)**2
     tune.report({&quot;validation_loss&quot;:score})
@@ -364,7 +367,7 @@ tuner=tune.Tuner(tune.with_resources(trial,{&quot;cpu&quot;:1}),
     tune_config=tune.TuneConfig(metric=&quot;validation_loss&quot;,mode=&quot;min&quot;,
                                max_concurrent_trials=2))
 result=tuner.fit()
-print(result.get_best_result().config)</code></pre>
+print(result.get_best_result().config)</code></pre></div>
 <p>An early-stopping scheduler needs intermediate measurements. If every trial reports only once, it cannot stop one early based on learning progress. Keep a final test set out of the search loop. Reusing the test score for repeated selection leaks information.</p>
 <p></p>
 <p class="warning"><b>Watch out</b><br>An acknowledged result can be lost after a write. Retrying alone does not guarantee exactly one external effect.</p>
@@ -520,4 +523,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

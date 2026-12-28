@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -345,18 +348,18 @@ nav div{width:min(1100px,94%)}
 <p>Suppose each of 24 equal batches needs 2 seconds. Setup takes 3 seconds and the final reduction takes 1. With p workers, divide 24 by p and round up to count waves. Assume each worker handles one batch and there is no contention.</p>
 <div class="eq"><small>Elapsed time in seconds</small><div><math display="block"><msub><mi>T</mi><mrow><mi>p</mi></mrow></msub><mo>=</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>⌈</mo><mfrac><mrow><mn>24</mn></mrow><mrow><mi>p</mi></mrow></mfrac><mo>⌉</mo><mo>+</mo><mn>1</mn></math></div></div>
 <p>One worker takes 52 seconds. Four take 16 seconds. Throughput is completed batches per second, here 24 divided by 16, or 1.5. Latency is elapsed time for one request. A client waiting for the whole report sees 16 seconds.</p>
-<pre id="example" tabindex="0"><code>from math import ceil
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>from math import ceil
 def seconds(p):
     return 4 + 2*ceil(24/p)
-assert [seconds(p) for p in (1,4,8)] == [52,16,10]</code></pre>
+assert [seconds(p) for p in (1,4,8)] == [52,16,10]</code></pre></div>
 <h2 id="section-4">A concrete comparison</h2>
 <p>A function call in Python runs in the current process. The call blocks until its return value is ready. A remote task is submitted to a worker process. Its ObjectRef arrives immediately. The worker may start later, depending on available resources.</p>
-<pre tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>import ray
 @ray.remote
 def square(x):
     return x*x
 ref = square.remote(12)
-print(type(ref).__name__, ray.get(ref))</code></pre>
+print(type(ref).__name__, ray.get(ref))</code></pre></div>
 <p>The driver prints an ObjectRef type followed by 144. The first value is a handle. ray.get waits and retrieves the result. If your application needs several independent values, submit them all before waiting.</p>
 <h2 id="section-5">Pick a useful unit</h2>
 <p>A task should do enough work to repay process communication and scheduling. Four arithmetic operations rarely need a distributed task. A batch that reads one file, validates it and computes summary statistics may be a useful unit. Measure both work and overhead.</p>
@@ -412,4 +415,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

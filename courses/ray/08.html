@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -342,7 +345,7 @@ nav div{width:min(1100px,94%)}
 <p>No schedule can beat the longest dependency chain D. With p identical processors, total capacity also requires at least W divided by p seconds.</p>
 <div class="eq"><small>Lower bound without transfer costs</small><div><math display="block"><msub><mi>T</mi><mrow><mi>p</mi></mrow></msub><mo>≥</mo><mi>max</mi><mo>(</mo><mfrac><mrow><mi>W</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo>,</mo><mi>D</mi><mo>)</mo></math></div></div>
 <h2 id="section-2">Pass references directly</h2>
-<pre id="example" tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>import ray
 @ray.remote
 def read():
     return [2,3,7]
@@ -354,13 +357,13 @@ def join(mean,second):
     return second - mean**2
 x = read.remote()
 result = join.remote(moment.remote(x,1), moment.remote(x,2))
-print(ray.get(result))</code></pre>
+print(ray.get(result))</code></pre></div>
 <p>The branches compute the mean and mean square. Subtracting the squared mean gives the population variance. For 2, 3 and 7, the mean is 4. Squared deviations sum to 14. The answer is about 4.667.</p>
 <h2 id="section-3">Scale a reduction</h2>
 <p>MapReduce maps independent blocks to partial statistics and reduces them into a final answer. For unequal blocks, return a sum and count. Merge by adding both. Divide after merging. A tree of pairwise merges avoids giving every partial value to one worker at once.</p>
 <h2 id="section-4">Use ray.wait to apply backpressure</h2>
 <p>Submitting millions of tasks at once can fill metadata and object references before workers finish. Keep a bounded set of pending tasks. ray.wait returns completed references and leaves the rest in the pending list.</p>
-<pre tabindex="0"><code>@ray.remote
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>@ray.remote
 def process(i): return i*i
 pending=[]; total=0
 for i in range(100):
@@ -369,7 +372,7 @@ for i in range(100):
         ready,pending=ray.wait(pending,num_returns=1)
         total += ray.get(ready[0])
 total += sum(ray.get(pending))
-assert total==sum(i*i for i in range(100))</code></pre>
+assert total==sum(i*i for i in range(100))</code></pre></div>
 <p>A window of one serializes result collection. A very large window raises memory demand. Compare several limits on the same inputs and report peak outstanding references, memory and elapsed time.</p>
 <p></p>
 <p class="warning"><b>Watch out</b><br>Replacing a reference with a driver-side ray.get can introduce a barrier and an extra data transfer.</p>
@@ -525,4 +528,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

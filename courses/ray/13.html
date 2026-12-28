@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -337,7 +340,7 @@ nav div{width:min(1100px,94%)}
 <h2 id="concept">Read in blocks</h2>
 <p>A Dataset represents a collection of records. A block is a physical group of rows handled together. A batch is the slice passed to a transformation. A partition can also mean a logical grouping, such as a directory for one date. These boundaries need not match.</p>
 <p>Comma-separated values (CSV) store rows as text. Parquet stores columns with type information. Reading only price and quantity from Parquet can avoid loading unused columns. A filter removes invalid records. A map transforms a record. A batched map applies work to a group of rows at once.</p>
-<pre id="example" tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>import ray
 from ray.data.aggregate import Sum
 ds = ray.data.from_items([{&quot;venue&quot;:&quot;A&quot;,&quot;p&quot;:10,&quot;q&quot;:3},
                           {&quot;venue&quot;:&quot;A&quot;,&quot;p&quot;:14,&quot;q&quot;:1}])
@@ -346,7 +349,7 @@ ds = ds.map(lambda r: dict(r, cash=r[&quot;p&quot;]*r[&quot;q&quot;]))
 row = ds.groupby(&quot;venue&quot;).aggregate(
     Sum(&quot;cash&quot;, alias_name=&quot;turnover&quot;),
     Sum(&quot;q&quot;, alias_name=&quot;size&quot;)).take(1)[0]
-print(row[&quot;turnover&quot;] / row[&quot;size&quot;])</code></pre>
+print(row[&quot;turnover&quot;] / row[&quot;size&quot;])</code></pre></div>
 <h2 id="section-2">Aggregate without bias</h2>
 <p>Volume-weighted average price (VWAP) gives each traded unit equal influence. For each block compute the sum of price times quantity and the sum of quantities. Add the numerators across blocks. Do the same for the denominators.</p>
 <div class="eq"><small>Price per traded unit</small><div><math display="block"><mi>VWAP</mi><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mrow><mi>i</mi></mrow></msub><msub><mi>p</mi><mrow><mi>i</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi></mrow></msub></mrow><mrow><msub><mo>∑</mo><mrow><mi>i</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi></mrow></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>30</mn><mo>+</mo><mn>14</mn></mrow><mrow><mn>3</mn><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mn>11</mn></math></div></div>
@@ -355,7 +358,7 @@ print(row[&quot;turnover&quot;] / row[&quot;size&quot;])</code></pre>
 <p>Ray Data can stream blocks through compatible stages. Execution is lazy for many transformations. Consuming rows or writing output triggers work. Grouping by key can require a shuffle, which redistributes records or partial results among workers. A popular key can overload one partition.</p>
 <h2 id="section-4">Track the learning loop</h2>
 <p>RLlib separates environment interaction, rollout collection, learning and evaluation. An environment returns an observation, reward and termination flags. A policy maps observations to actions. A training algorithm updates that policy from collected experience.</p>
-<pre tabindex="0"><code>from ray.rllib.algorithms.ppo import PPOConfig
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>from ray.rllib.algorithms.ppo import PPOConfig
 cfg=(PPOConfig().environment(&quot;CartPole-v1&quot;).framework(&quot;torch&quot;)
      .env_runners(num_env_runners=0)
      .learners(num_learners=0,num_gpus_per_learner=0)
@@ -366,7 +369,7 @@ try:
     result=algo.train()
     print(result[&quot;training_iteration&quot;],result[&quot;env_runners&quot;][&quot;episode_return_mean&quot;])
 finally:
-    algo.stop()</code></pre>
+    algo.stop()</code></pre></div>
 <p>A short run checks integration, not policy quality. Compare the learned agent with a fixed baseline on held-out seeds. Report episode length and safety failures in addition to reward.</p>
 <p></p>
 <p class="warning"><b>Watch out</b><br>Taking all rows on the driver can undo the benefit of distribution. Collect small aggregates and write large outputs in blocks.</p>
@@ -420,4 +423,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

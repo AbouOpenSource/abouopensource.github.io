@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -340,7 +343,7 @@ nav div{width:min(1100px,94%)}
 <p>For h = 2 ms and c = 0.1 ms, one record gives about 4.8% useful work. With 80 records the useful part is 8 ms out of 10 ms. Very large batches leave fewer independent tasks and make retries more expensive.</p>
 <h2 id="section-2">Limit pending work</h2>
 <p>Backpressure slows a producer when the consumer falls behind. Pipelining overlaps stages such as reading, decoding and aggregation. A bounded window keeps enough work for overlap while limiting outstanding references.</p>
-<pre id="example" tabindex="0"><code>import ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>import ray
 @ray.remote
 def total(start):
     return sum(range(start,start+80))
@@ -351,14 +354,14 @@ for start in range(0,8000,80):
         ready,pending = ray.wait(pending,num_returns=1)
         answer += ray.get(ready[0])
 answer += sum(ray.get(pending))
-assert answer == sum(range(8000))</code></pre>
+assert answer == sum(range(8000))</code></pre></div>
 <p>The final line before the check drains the last pending tasks. Forgetting it would silently lose work. Reuse an ObjectRef for any large input shared by every batch.</p>
 <h2 id="section-3">Profile before tuning</h2>
 <p>Warm the workers. Measure time to submit, time until the first result and time to the last result. Record payload size, peak pending count and process memory. Compare five runs per setting. A long idle queue with busy workers suggests a different limit from idle workers waiting for disk.</p>
 <p>If each output uses 12 MiB, four outstanding outputs can occupy 48 MiB. A mebibyte (MiB) is 2²⁰ bytes. If the driver keeps all 100 results, it may retain 1,200 MiB despite the window.</p>
 <h2 id="section-4">Train the same model on several workers</h2>
 <p>Ray Train coordinates workers. A training loop executes on each worker. ScalingConfig chooses the worker count and whether accelerators are requested. prepare_model moves and wraps a PyTorch model for distributed synchronization.</p>
-<pre tabindex="0"><code>from ray import train
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>from ray import train
 from ray.train import ScalingConfig
 from ray.train.torch import TorchTrainer, prepare_model
 def loop(config):
@@ -373,7 +376,7 @@ def loop(config):
     train.report({&quot;loss&quot;:float(loss)})
 trainer=TorchTrainer(loop,scaling_config=ScalingConfig(num_workers=2))
 result=trainer.fit()
-print(result.metrics)</code></pre>
+print(result.metrics)</code></pre></div>
 <p>Each rank should process a distinct shard. Distributed data parallelism averages gradients across workers. If local batch sizes differ, scale each local mean by its share of the global example count before gradient averaging. Save checkpoints through the Train API and validate them after restoration.</p>
 <p></p>
 <p class="warning"><b>Watch out</b><br>Limiting pending calls is different from reserving worker resources. A window of four can still run on just two CPU units.</p>
@@ -529,4 +532,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

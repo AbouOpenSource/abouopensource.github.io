@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -341,7 +344,7 @@ nav div{width:min(1100px,94%)}
 <p>Draw x and y uniformly in the unit square. A point lies in the quarter circle when x² + y² ≤ 1. The probability of a hit is the quarter circle’s area divided by one. Multiply the observed fraction by four to estimate π.</p>
 <div class="eq"><small>Pool hit counts before dividing</small><div><math display="block"><mi>π̂</mi><mo>=</mo><mn>4</mn><mo>×</mo><mfrac><mrow><msub><mo>∑</mo><mrow><mi>i</mi></mrow></msub><msub><mi>hits</mi><mrow><mi>i</mi></mrow></msub></mrow><mrow><msub><mo>∑</mo><mrow><mi>i</mi></mrow></msub><msub><mi>n</mi><mrow><mi>i</mi></mrow></msub></mrow></mfrac></math></div></div>
 <p>Assume a 100-point chunk has 80 hits and a 20-point chunk has 12. The combined estimate is 4 × 92 divided by 120, or 3.067. Averaging the two estimates would give 2.8 because the small chunk gets too much influence.</p>
-<pre id="example" tabindex="0"><code>import random, ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>import random, ray
 @ray.remote
 def hits(seed, n):
     rng = random.Random(seed)
@@ -350,19 +353,19 @@ def hits(seed, n):
 sizes = [1000, 1000, 300]
 refs = [hits.remote(i, n) for i, n in enumerate(sizes)]
 ready, rest = ray.wait(refs, num_returns=1)
-print(4 * sum(ray.get(ready + rest)) / sum(sizes))</code></pre>
+print(4 * sum(ray.get(ready + rest)) / sum(sizes))</code></pre></div>
 <h2 id="section-3">Choose a chunk size</h2>
 <p>For independent samples the hit fraction has approximate standard error √(p(1 − p) divided by N). Here p is the hit probability and N the total draws. Quadrupling N roughly halves this uncertainty. Splitting N into more tasks changes scheduling overhead.</p>
 <h2 id="section-4">Send an update to the state owner</h2>
 <p>A remote actor handle is a proxy. Calling a method with .remote schedules a message to the actor. The actor owns its state and executes methods under its concurrency rules. The result is still an ObjectRef.</p>
-<pre tabindex="0"><code>@ray.remote
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>@ray.remote
 class Counter:
     def __init__(self): self.value=0
     def add(self,n):
         self.value += n
         return self.value
 counter=Counter.remote()
-print(ray.get([counter.add.remote(2),counter.add.remote(3)]))</code></pre>
+print(ray.get([counter.add.remote(2),counter.add.remote(3)]))</code></pre></div>
 <p>The values normally arrive in the submitted order from the same caller when the actor runs methods sequentially. Do not rely on this if you enable concurrent actor methods or send updates from several clients. Include sequence numbers or serialize updates explicitly.</p>
 <p>If an actor restarts, ordinary in-memory fields are rebuilt. Persist critical state outside the actor or restore it from a checkpoint.</p>
 <p></p>
@@ -417,4 +420,4 @@ document.querySelectorAll(".check").forEach(form => {
   })
   field.addEventListener("input", () => feedback.textContent = "")
 })
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>

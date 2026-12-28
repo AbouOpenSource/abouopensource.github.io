@@ -319,6 +319,9 @@ pre{white-space:pre;max-width:100%}
 summary{overflow-wrap:anywhere}
 nav div{width:min(1100px,94%)}
 @media print{pre{white-space:pre-wrap}}
+
+.code-panel{margin:18px 0;border:1px solid #d5dad3;background:#1b302c}.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#e7efe8;font:12px/1.5 "DM Mono",monospace;text-transform:uppercase;letter-spacing:.08em}.copy-code{padding:5px 9px;border-color:#789087;color:#fff;font-size:12px}.code-panel pre{margin:0;border:0}.code-panel pre code{font:inherit}
+@media print{.code-head{color:#222;background:#eee}.copy-code{display:none}}
 </style></head>
 <body id="top" class="lesson">
 <nav aria-label="Course navigation"><div>
@@ -339,27 +342,27 @@ nav div{width:min(1100px,94%)}
 <p>The Global Control Service (GCS) maintains cluster metadata such as node and actor information. Each node has a raylet. It manages local scheduling, worker processes and object management. A worker is a process that executes user code.</p>
 <h2 id="section-2">Trace a call</h2>
 <p>The driver submits a task and receives an ObjectRef, a handle to a result. Scheduling considers declared resources and placement. A worker runs the function once dependencies are ready. Small results may travel inline. Larger objects can enter the shared object store.</p>
-<pre id="example" tabindex="0"><code>import os, ray
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre id="example" tabindex="0"><code>import os, ray
 ray.init(address=&quot;local&quot;, num_cpus=2, include_dashboard=False)
 @ray.remote
 def locate():
     return os.getpid(), ray.get_runtime_context().get_node_id()
 print(&quot;driver&quot;, os.getpid())
 print(ray.get([locate.remote() for _ in range(4)]))
-ray.shutdown()</code></pre>
+ray.shutdown()</code></pre></div>
 <h2 id="section-3">Explain the elapsed time</h2>
 <p>For a simplified nonoverlapping trace, add submission time, queue delay, transfer time, execution time and result collection. Suppose these take 1, 8, 3, 5 and 1 milliseconds.</p>
 <div class="eq"><small>Latency of a call</small><div><math display="block"><mi>L</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>18</mn><mi>ms</mi></math></div></div>
 <p>Only 5 of 18 milliseconds are spent in the function. Cutting execution in half saves 2.5 milliseconds. Removing a six-millisecond wait would save more.</p>
 <h2 id="section-4">Distinguish putting from passing</h2>
 <p>ray.put(value) explicitly places a value into Ray’s object store and returns an ObjectRef. This is useful when the same large immutable input is passed to many tasks. For one small argument, direct passing is simpler.</p>
-<pre tabindex="0"><code>import numpy as np
+<div class="code-panel"><div class="code-head"><span>Python</span><button type="button" class="copy-code">Copy</button></div><pre tabindex="0"><code>import numpy as np
 x=np.arange(1000000,dtype=np.float64)
 ref=ray.put(x)
 @ray.remote
 def mean(a):
     return float(a.mean())
-print(ray.get([mean.remote(ref) for _ in range(3)]))</code></pre>
+print(ray.get([mean.remote(ref) for _ in range(3)]))</code></pre></div>
 <p>On one node, Ray can expose NumPy data through a read-only shared-memory view. A remote node may need a transfer. Mutation requires a private copy. Keep references only while downstream tasks need the object, because live references prevent release.</p>
 <p></p>
 <p class="warning"><b>Watch out</b><br>A process identifier can reappear when a worker is reused. Two CPU units grant scheduling capacity. They do not guarantee that two short tasks run simultaneously.</p>
@@ -515,4 +518,4 @@ function mount(figure) {
   render()
 }
 document.querySelectorAll("[data-lab]").forEach(mount)
-</script></body></html>
+</script><script>document.querySelectorAll(".copy-code").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-panel").querySelector("code").textContent);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400)}catch{b.textContent="Select code"}})</script></body></html>
