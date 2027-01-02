@@ -13,3 +13,7 @@
 !/courses/ray.html
 !/courses/ray/
 !/courses/ray/**/*.html
+
+# MET101 is an open course; keep its lesson pages in the public site.
+!/courses/metrologie.html
+!/courses/metrologie/**/*.html
